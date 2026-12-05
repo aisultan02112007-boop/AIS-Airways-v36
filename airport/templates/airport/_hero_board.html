@@ -89,9 +89,9 @@
       <svg class="hero-svg" viewBox="0 0 580 265" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <linearGradient id="zrhTailFin" x1="102" y1="54" x2="188" y2="170" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#1c2df0"/>
-            <stop offset="55%" stop-color="#111e8f"/>
-            <stop offset="100%" stop-color="#091133"/>
+            <stop offset="0%" stop-color="#1415fa"/>
+            <stop offset="55%" stop-color="#0d0dc0"/>
+            <stop offset="100%" stop-color="#0a0a82"/>
           </linearGradient>
           <linearGradient id="zrhFuselage" x1="296" y1="98" x2="306" y2="168" gradientUnits="userSpaceOnUse">
             <stop offset="0%" stop-color="#ffffff"/>
@@ -123,7 +123,7 @@
             <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
           </linearGradient>
           <filter id="planeSoftDrop" x="-12%" y="-12%" width="124%" height="132%">
-            <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#091133" flood-opacity="0.07"/>
+            <feDropShadow dx="0" dy="16" stdDeviation="12" flood-color="#0a0a82" flood-opacity="0.07"/>
           </filter>
         </defs>
 
@@ -131,7 +131,8 @@
         <path d="M18 222 C48 164 106 158 138 180 C172 142 242 144 274 180 C306 158 352 168 372 222 Z" fill="url(#zrhLocalCloud)"/>
         <path d="M342 224 C376 174 436 168 468 190 C502 162 552 170 576 224 Z" fill="url(#zrhLocalCloud)"/>
 
-        {# Самолёт в уверенном наборе высоты (+10.6° носом вверх) #}
+        {# Самолёт в горизонтальном полёте: нос смотрит прямо вперёд, на строку поиска #}
+        <g transform="rotate(9.6 290 132)">
         <g class="ais-plane-group" filter="url(#planeSoftDrop)">
           {# Дальнее стреловидное крыло и дальний стабилизатор #}
           <path d="M336 118 L244 68 L230 71 L286 127 Z" fill="url(#zrhFarWing)"/>
@@ -157,12 +158,12 @@
           <path d="M90 181 L108 184 L168 164 L162 162 L107 181 Z" fill="#cad3ea"/>
 
           {# Остекление кабины пилотов A350/A320 #}
-          <path d="M442 100 C453 99 463 100 470 103 L459 108 L447 108 L439 105 Z" fill="#091133"/>
+          <path d="M442 100 C453 99 463 100 470 103 L459 108 L447 108 L439 105 Z" fill="#0a0a82"/>
           <path d="M454 100 L455 108" stroke="#ffffff" stroke-width="0.9" opacity="0.65"/>
           <path d="M446 100 L447 108" stroke="#ffffff" stroke-width="0.9" opacity="0.65"/>
 
           {# Ровный ряд иллюминаторов вдоль линии подъёма (-10.6°) #}
-          <g fill="#091133" opacity="0.78">
+          <g fill="#0a0a82" opacity="0.78">
             <ellipse cx="210" cy="148.0" rx="1.45" ry="2.2" transform="rotate(-10.6 210 148.0)"/>
             <ellipse cx="222" cy="145.8" rx="1.45" ry="2.2" transform="rotate(-10.6 222 145.8)"/>
             <ellipse cx="234" cy="143.5" rx="1.45" ry="2.2" transform="rotate(-10.6 234 143.5)"/>
@@ -187,14 +188,15 @@
           <g transform="rotate(-10.6 308 166)">
             <path d="M282 158 C286 153 306 153 324 155 C332 156 336 162 336 169 C336 176 330 181 320 181 C304 181 286 178 282 171 C280 167 280 161 282 158 Z" fill="url(#zrhNacelle)"/>
             <ellipse cx="328" cy="168" rx="6.8" ry="11.2" fill="#dce3f2"/>
-            <ellipse cx="328.5" cy="168" rx="5.1" ry="8.9" fill="#091133"/>
+            <ellipse cx="328.5" cy="168" rx="5.1" ry="8.9" fill="#0a0a82"/>
             <ellipse cx="327.5" cy="168" rx="1.7" ry="2.3" fill="#94a3c4"/>
           </g>
 
           {# Ближнее стреловидное крыло (скошено назад к хвосту) с ультрамариновым винглетом #}
           <path d="M336 138 L174 198 L194 202 L292 149 Z" fill="url(#zrhNearWing)"/>
           <path d="M174 198 L194 202 L292 149 L285 148 L192 199 Z" fill="#cad3ea"/>
-          <path d="M174 198 L164 186 L173 186 L184 198 Z" fill="#1c2df0"/>
+          <path d="M174 198 L164 186 L173 186 L184 198 Z" fill="#1415fa"/>
+        </g>
         </g>
 
         {# Лёгкая передняя дымка облаков у кромки крыла #}

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat.cdn.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-<link rel="stylesheet" href="{% static 'css/style.css' %}?v=39">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=40">
 {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}" hx-boost="true" hx-target="#main-content" hx-select="#main-content" hx-swap="outerHTML">
@@ -244,9 +244,9 @@
     window.gsap.set(plane, { transformOrigin: "50% 50%" });
     window.gsap.to(plane, {
       keyframes: [
-        { y: -10, rotation: -1.8, x: 4, duration: 2.7, ease: "sine.inOut" },
-        { y: 2, rotation: 0.6, x: -2, duration: 2.9, ease: "sine.inOut" },
-        { y: 0, rotation: 0, x: 0, duration: 2.5, ease: "sine.inOut" }
+        { y: -4, rotation: -0.5, x: 1.5, duration: 3.2, ease: "sine.inOut" },
+        { y: 1, rotation: 0.2, x: -1, duration: 3.4, ease: "sine.inOut" },
+        { y: 0, rotation: 0, x: 0, duration: 3.0, ease: "sine.inOut" }
       ],
       repeat: -1
     });
@@ -441,9 +441,11 @@
         const plane = evt.target.querySelector("[data-flip-plane]");
         const search = evt.target.querySelector("[data-flip-search]");
         if (plane && search) {
+          const oldGrid = evt.target.querySelector(".hero-grid");
           heroFlipState = {
             plane: plane.getBoundingClientRect(),
-            search: search.getBoundingClientRect()
+            search: search.getBoundingClientRect(),
+            mirrored: !!oldGrid && !oldGrid.classList.contains("hero-reverse")
           };
         }
       }
@@ -517,26 +519,26 @@
             }
           });
 
-          // Воздушная дуга подъёма и мягкой посадки в поток с лёгким подъёмом носа
+          // Воздушная дуга: лёгкий подъём и мягкое возвращение в горизонтальный полёт
           if (planeGroup) {
             window.gsap.to(planeGroup, {
               keyframes: [
-                {
-                  y: goingRight ? -28 : -22,
-                  rotation: goingRight ? -4.8 : -2.4,
-                  scale: 1.04,
-                  duration: 0.42,
-                  ease: "sine.out"
-                },
-                {
-                  y: 0,
-                  rotation: 0,
-                  scale: 1,
-                  duration: 0.44,
-                  ease: "sine.inOut"
-                }
+                { y: -14, rotation: -2, scale: 1.02, duration: 0.42, ease: "sine.out" },
+                { y: 0, rotation: 0, scale: 1, duration: 0.44, ease: "sine.inOut" }
               ]
             });
+          }
+
+          // Разворот носом к поиску в конце перелёта
+          const heroSvg = newPlaneWrap.querySelector(".hero-svg");
+          const newGrid = evt.target.querySelector(".hero-grid");
+          const newMirrored = !!newGrid && !newGrid.classList.contains("hero-reverse");
+          if (heroSvg && newMirrored !== flip.mirrored) {
+            window.gsap.fromTo(
+              heroSvg,
+              { scaleX: flip.mirrored ? -1 : 1 },
+              { scaleX: newMirrored ? -1 : 1, duration: 0.4, delay: 0.46, ease: "power2.inOut", clearProps: "transform" }
+            );
           }
 
           // Мягкий параллакс облаков при перелёте между вкладками
