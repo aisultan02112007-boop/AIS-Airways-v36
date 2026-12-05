@@ -6,11 +6,11 @@
 <title>{% block title %}Справочная{% endblock %} · AIS Airways</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat.cdn.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-<link rel="stylesheet" href="{% static 'css/style.css' %}?v=36">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=37">
 {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}" hx-boost="true" hx-target="#main-content" hx-select="#main-content" hx-swap="outerHTML">
@@ -23,10 +23,9 @@
     </span>
     <div class="top-utility-right">
       <span>Справочная служба</span>
-      <span class="top-utility-sep" aria-hidden="true">·</span>
       <span class="top-clock" data-tooltip="Местное время (UTC+5)" data-side="bottom">
         <span class="top-clock-time"><span id="ops-clock-hm">--:--</span><span id="ops-clock-sec" class="clock-sec">:--</span></span>
-        <span>UTC+5</span>
+        <span class="top-clock-tz">UTC+5</span>
       </span>
     </div>
   </div>
@@ -35,9 +34,6 @@
 <header class="site-nav" id="site-nav">
   <div class="nav-in">
     <a class="brand" href="{% url 'flights' %}">
-      <span class="brand-mark" aria-hidden="true">
-        <img class="brand-mark-img" src="{% static 'img/ais_logo.png' %}?v=17" alt="">
-      </span>
       <span class="brand-title">AIS Airways</span>
     </a>
 
@@ -149,7 +145,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <img src="{% static 'img/ais_logo.png' %}?v=17" alt="AIS Airways" class="footer-logo">
+      <span class="brand-title footer-brand">AIS Airways</span>
       <span>© 2026 AIS Airways · Справочная служба аэропорта</span>
     </div>
   </div>
