@@ -1,4 +1,4 @@
-/* AIS Airways · Единая чистая таблица стилей (v37 — Zurich Airport Swiss Style) */
+/* AIS Airways · Единая чистая таблица стилей (v39 — Zurich Airport Swiss Style) */
 :root{
   --navy:#091133;
   --navy-2:#121e4d;
@@ -96,13 +96,13 @@ dialog.dialog{
   }
 }
 
-/* Верхняя сервисная полоска в стиле Zurich Airport (лавандовая с белой вкладкой статуса) */
+/* Верхняя сервисная полоска в стиле Zurich Airport (лавандовая с белой вкладкой Справочной службы и часами) */
 .top-utility{background:var(--subtle);font-size:13.5px;color:var(--muted)}
 .top-utility-in{
   width:100%;max-width:1540px;margin:0 auto;padding:0 48px;height:42px;
-  display:flex;align-items:stretch;justify-content:flex-end;gap:26px;
+  display:flex;align-items:stretch;justify-content:flex-end;gap:22px;
 }
-.top-utility-right{display:inline-flex;align-items:center;gap:24px;white-space:nowrap;color:#343f66;font-weight:500}
+.top-utility-right{display:inline-flex;align-items:center;gap:18px;white-space:nowrap;color:#343f66;font-weight:500}
 .live-badge{
   display:inline-flex;align-items:center;gap:9px;height:100%;padding:0 20px;
   background:#ffffff;color:var(--navy);
