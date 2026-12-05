@@ -4,7 +4,7 @@
 {% block content %}
 <div x-data="{ q: '', open: false }">
   {% url 'flight_add' as add_fl_url %}
-  {% include "airport/_hero_board.html" with hero_reverse=False hero_tab="flights" has_popover=False search_placeholder="Фильтр по расписанию: номер, город, авиакомпания" %}
+  {% include "airport/_hero_board.html" with hero_reverse=True hero_tab="flights" has_popover=False search_placeholder="Фильтр по расписанию: номер, город, авиакомпания" %}
 
   <nav class="big-tabs"
        aria-label="Разделы табло"

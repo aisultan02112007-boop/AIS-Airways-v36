@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat.cdn.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-<link rel="stylesheet" href="{% static 'css/style.css' %}?v=41">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=42">
 {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}" hx-boost="true" hx-target="#main-content" hx-select="#main-content" hx-swap="outerHTML">
@@ -238,12 +238,14 @@
     if (links) links.classList.remove("open");
   };
 
-  // Единый контроллер анимации Hero-самолёта и переходов вкладок (60fps, без конфликтов и утечек)
-  const HERO_MOTION_TARGETS = ".ais-plane-glide, .ais-plane-group, .hero-art, .hero-svg, .hero-clouds-svg, .board-controls, .scroll";
+  // Единый контроллер анимации Hero-самолёта и перелёта между вкладками (60fps, без 360° вращений и рывков)
+  const HERO_MOTION_TARGETS = ".ais-plane-glide, .ais-plane-group, .hero-art, .hero-search-wrap, .hero-svg, .hero-clouds-svg, .board-controls, .scroll";
 
   window.HeroMotion = {
     idleTl: null,
-    glideTl: null,
+    flightTl: null,
+    arcTl: null,
+    searchTween: null,
     cloudTween: null,
     boardTween: null,
     tickerReady: false,
@@ -277,7 +279,9 @@
     },
 
     killAll: function(clearStyles, root) {
-      if (this.glideTl) { this.glideTl.kill(); this.glideTl = null; }
+      if (this.flightTl) { this.flightTl.kill(); this.flightTl = null; }
+      if (this.arcTl) { this.arcTl.kill(); this.arcTl = null; }
+      if (this.searchTween) { this.searchTween.kill(); this.searchTween = null; }
       if (this.idleTl) { this.idleTl.kill(); this.idleTl = null; }
       if (this.cloudTween) { this.cloudTween.kill(); this.cloudTween = null; }
       if (this.boardTween) { this.boardTween.kill(); this.boardTween = null; }
@@ -317,60 +321,107 @@
       }
     },
 
-    playTabGlide: function(resumeProgress) {
-      const hero = document.querySelector("[data-hero-board]");
+    playTabFlight: function(flip) {
+      const main = document.getElementById("main-content") || document;
+      const hero = main.querySelector("[data-hero-board]");
       if (!hero) return;
-      this.killAll(true, hero.parentElement || document);
+      this.killAll(true, main);
       if (prefersReducedMotion() || !window.gsap) return;
       this.ensureTicker();
 
-      // Непрерывное спокойное парение на внутреннем слое без скачка фазы
-      this.startIdle(resumeProgress);
-
-      // Плавное естественное скольжение вперёд по курсу и мягкий возврат на внешнем слое
+      const planeWrap = hero.querySelector("[data-flip-plane]");
+      const searchWrap = hero.querySelector("[data-flip-search]");
       const glide = hero.querySelector(".ais-plane-glide");
-      if (glide) {
-        window.gsap.set(glide, { x: 0, y: 0, rotation: 0, transformOrigin: "50% 50%", force3D: true });
-        this.glideTl = window.gsap.timeline({
-          defaults: { force3D: true },
-          onComplete: function() {
-            window.gsap.set(glide, { clearProps: "transform" });
-            window.HeroMotion.glideTl = null;
-          }
-        });
-        this.glideTl
-          .to(glide, { x: 34, y: -5, rotation: -1.1, duration: 0.46, ease: "power2.out" })
-          .to(glide, { x: 0, y: 0, rotation: 0, duration: 0.74, ease: "power2.inOut" });
-      }
-
-      // Деликатный GPU-параллакс облаков
       const cloudsSvg = hero.querySelector(".hero-clouds-svg");
-      if (cloudsSvg) {
-        this.cloudTween = window.gsap.fromTo(
-          cloudsSvg,
-          { x: 16, force3D: true },
-          {
+
+      // Бесшовное парение на внутреннем слое
+      this.startIdle(flip.idleProgress);
+
+      if (planeWrap && searchWrap && flip.plane && flip.search) {
+        const nextPlaneRect = planeWrap.getBoundingClientRect();
+        const nextSearchRect = searchWrap.getBoundingClientRect();
+        const dxPlane = flip.plane.left - nextPlaneRect.left;
+        const dyPlane = flip.plane.top - nextPlaneRect.top;
+        const dxSearch = flip.search.left - nextSearchRect.left;
+        const dySearch = flip.search.top - nextSearchRect.top;
+
+        if (Math.abs(dxPlane) > 40) {
+          const goingRight = dxPlane < 0;
+
+          // Мгновенно ставим стартовые координаты FLIP в этом же кадре без мигания
+          window.gsap.set(planeWrap, { x: dxPlane, y: dyPlane, force3D: true });
+          window.gsap.set(searchWrap, { x: dxSearch, y: dySearch, force3D: true });
+          planeWrap.classList.add("is-flying");
+
+          // Плавный перелёт самолёта с одной стороны экрана на другую (без scaleX-переворотов и 360° вращений)
+          this.flightTl = window.gsap.to(planeWrap, {
             x: 0,
-            duration: 1.05,
-            ease: "power2.out",
+            y: 0,
+            duration: 0.78,
+            ease: "power3.inOut",
             force3D: true,
             clearProps: "transform",
-            onComplete: function() { window.HeroMotion.cloudTween = null; }
+            onComplete: function() {
+              planeWrap.classList.remove("is-flying");
+              window.HeroMotion.flightTl = null;
+            }
+          });
+
+          // Лёгкая воздушная дуга набора высоты и мягкая посадка в точку покоя
+          if (glide) {
+            window.gsap.set(glide, { x: 0, y: 0, rotation: 0, transformOrigin: "50% 50%", force3D: true });
+            this.arcTl = window.gsap.timeline({
+              defaults: { force3D: true },
+              onComplete: function() {
+                window.gsap.set(glide, { clearProps: "transform" });
+                window.HeroMotion.arcTl = null;
+              }
+            });
+            this.arcTl
+              .to(glide, { y: -22, rotation: goingRight ? -2.2 : 2.2, duration: 0.36, ease: "sine.out" })
+              .to(glide, { y: 0, rotation: 0, duration: 0.42, ease: "sine.inOut" });
           }
-        );
+
+          // Плавный встречный переезд строки поиска
+          this.searchTween = window.gsap.to(searchWrap, {
+            x: 0,
+            y: 0,
+            duration: 0.74,
+            ease: "power3.inOut",
+            force3D: true,
+            clearProps: "transform",
+            onComplete: function() { window.HeroMotion.searchTween = null; }
+          });
+
+          // Деликатный GPU-параллакс облаков
+          if (cloudsSvg) {
+            this.cloudTween = window.gsap.fromTo(
+              cloudsSvg,
+              { x: goingRight ? 22 : -22, force3D: true },
+              {
+                x: 0,
+                duration: 0.86,
+                ease: "power2.out",
+                force3D: true,
+                clearProps: "transform",
+                onComplete: function() { window.HeroMotion.cloudTween = null; }
+              }
+            );
+          }
+        }
       }
 
-      // Лёгкое бесшовное проявление контента без пустой вспышки и без задержки
-      const main = document.getElementById("main-content");
-      const bodyBlocks = main ? main.querySelectorAll(".board-controls, .scroll") : [];
+      // Мягкое проявление таблицы без пустой вспышки
+      const bodyBlocks = main.querySelectorAll(".board-controls, .scroll");
       if (bodyBlocks.length > 0) {
         this.boardTween = window.gsap.fromTo(
           bodyBlocks,
-          { opacity: 0.92, y: 6, force3D: true },
+          { opacity: 0.9, y: 8, force3D: true },
           {
             opacity: 1,
             y: 0,
-            duration: 0.24,
+            duration: 0.28,
+            delay: 0.08,
             ease: "power2.out",
             force3D: true,
             clearProps: "transform,opacity",
@@ -389,7 +440,9 @@
 
     pause: function() {
       if (this.idleTl) this.idleTl.pause();
-      if (this.glideTl) this.glideTl.pause();
+      if (this.flightTl) this.flightTl.pause();
+      if (this.arcTl) this.arcTl.pause();
+      if (this.searchTween) this.searchTween.pause();
       if (this.cloudTween) this.cloudTween.pause();
       if (this.boardTween) this.boardTween.pause();
     },
@@ -399,13 +452,15 @@
         this.killAll(true, document);
         return;
       }
-      // Если вкладка была скрыта посреди перелёта — чисто возвращаем самолёт в покой
-      if (this.glideTl || this.cloudTween || this.boardTween) {
-        if (this.glideTl) { this.glideTl.kill(); this.glideTl = null; }
+      if (this.flightTl || this.arcTl || this.searchTween || this.cloudTween || this.boardTween) {
+        if (this.flightTl) { this.flightTl.kill(); this.flightTl = null; }
+        if (this.arcTl) { this.arcTl.kill(); this.arcTl = null; }
+        if (this.searchTween) { this.searchTween.kill(); this.searchTween = null; }
         if (this.cloudTween) { this.cloudTween.kill(); this.cloudTween = null; }
         if (this.boardTween) { this.boardTween.kill(); this.boardTween = null; }
         const scope = document.getElementById("main-content") || document;
-        const nodes = scope.querySelectorAll(".ais-plane-glide, .hero-clouds-svg, .board-controls, .scroll");
+        const nodes = scope.querySelectorAll(".hero-art, .hero-search-wrap, .ais-plane-glide, .hero-clouds-svg, .board-controls, .scroll");
+        nodes.forEach(function(el) { el.classList.remove("is-flying"); });
         if (nodes.length) {
           window.gsap.set(nodes, { clearProps: "transform,opacity" });
         }
@@ -644,9 +699,13 @@
 
     if (evt.target.id === "main-content") {
       const oldHero = evt.target.querySelector("[data-hero-board]");
+      const oldPlane = evt.target.querySelector("[data-flip-plane]");
+      const oldSearch = evt.target.querySelector("[data-flip-search]");
       pendingTabState = {
         tab: oldHero ? (oldHero.dataset.heroTab || "") : "",
-        idleProgress: window.HeroMotion.captureIdleProgress()
+        idleProgress: window.HeroMotion.captureIdleProgress(),
+        plane: oldPlane ? oldPlane.getBoundingClientRect() : null,
+        search: oldSearch ? oldSearch.getBoundingClientRect() : null
       };
       window.HeroMotion.killAll(false, evt.target);
       return;
@@ -673,7 +732,7 @@
 
       if (newHero) {
         if (prev && prev.tab && nextTab && prev.tab !== nextTab) {
-          window.HeroMotion.playTabGlide(prev.idleProgress);
+          window.HeroMotion.playTabFlight(prev);
         } else {
           window.HeroMotion.killAll(true, evt.target);
           window.HeroMotion.startIdle(prev ? prev.idleProgress : 0);

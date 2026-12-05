@@ -1,4 +1,4 @@
-/* AIS Airways · Единая чистая таблица стилей (v41 — Zurich Airport Swiss Style) */
+/* AIS Airways · Единая чистая таблица стилей (v42 — Zurich Airport Swiss Style) */
 :root{
   /* Точные токены Zurich Airport (:root flughafen-zuerich.ch) */
   --navy:#0a0a82;
@@ -301,6 +301,8 @@ form.inline{display:inline;margin:0}
 .search-popover-empty{padding:28px 20px;text-align:center;color:var(--muted);font-size:14.5px}
 
 /* Самолёт AIS Airways + плавный GPU-дрейф облаков (безопасные видимые дефолты без конфликтов с GSAP) */
+.hero-art.is-flying{z-index:25}
+.hero-search-wrap{transition:none}
 .hero-art{
   position:relative;display:flex;align-items:center;justify-content:center;
   height:255px;min-height:255px;z-index:4;opacity:1;visibility:visible;transition:none;
