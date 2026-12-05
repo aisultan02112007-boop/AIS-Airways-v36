@@ -27,7 +27,7 @@
 }" @keydown.escape.window="open = false">
 
   {% url 'departure_add' as add_dep_url %}
-  {% include "airport/_hero_board.html" with hero_reverse=False has_popover=True search_placeholder="Номер рейса, город, авиакомпания" %}
+  {% include "airport/_hero_board.html" with hero_reverse=False hero_tab="departures" has_popover=True search_placeholder="Номер рейса, город, авиакомпания" %}
 
   <nav class="big-tabs"
        aria-label="Разделы табло"

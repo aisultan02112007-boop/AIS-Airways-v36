@@ -1,4 +1,4 @@
-/* AIS Airways · Единая чистая таблица стилей (v39 — Zurich Airport Swiss Style) */
+/* AIS Airways · Единая чистая таблица стилей (v41 — Zurich Airport Swiss Style) */
 :root{
   /* Точные токены Zurich Airport (:root flughafen-zuerich.ch) */
   --navy:#0a0a82;
@@ -227,7 +227,8 @@ form.inline{display:inline;margin:0}
 .hero-departures{
   position:relative;
   width:100vw;margin-left:calc(50% - 50vw);margin-top:-28px;
-  padding:32px 0 26px;overflow:visible;
+  min-height:314px;padding:32px 0 26px;overflow:visible;
+  contain:layout style;
   background:linear-gradient(180deg,#ffffff 0%,#f5f7fd 44%,#edf1fb 68%,#ffffff 100%);
 }
 .hero-clouds-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
@@ -241,7 +242,7 @@ form.inline{display:inline;margin:0}
 .hero-left{position:relative;z-index:5;display:flex;flex-direction:column;justify-content:center}
 .hero-grid.hero-reverse .hero-left{align-items:flex-start}
 
-.hero-search-wrap{position:relative;max-width:620px;width:100%;will-change:transform}
+.hero-search-wrap{position:relative;max-width:620px;width:100%}
 .hero-search-pill{
   display:flex;align-items:center;gap:14px;
   width:100%;height:64px;padding:0 26px 0 30px;
@@ -299,15 +300,25 @@ form.inline{display:inline;margin:0}
 .sp-chevron{color:var(--navy-3)}
 .search-popover-empty{padding:28px 20px;text-align:center;color:var(--muted);font-size:14.5px}
 
-/* Самолёт AIS Airways + плавный дрейф облаков */
-.hero-art{position:relative;display:flex;align-items:center;justify-content:center;min-height:255px;z-index:4;will-change:transform}
-.hero-art.is-flying{z-index:25}
-.hero-svg{width:100%;max-width:560px;height:auto;display:block;overflow:visible}
+/* Самолёт AIS Airways + плавный GPU-дрейф облаков (безопасные видимые дефолты без конфликтов с GSAP) */
+.hero-art{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  height:255px;min-height:255px;z-index:4;opacity:1;visibility:visible;transition:none;
+}
+.hero-svg{
+  width:100%;max-width:560px;height:auto;display:block;overflow:visible;
+  opacity:1;visibility:visible;transition:none;
+}
+.ais-plane-glide,.ais-plane-group{
+  transform-box:fill-box;transform-origin:center;
+  opacity:1;visibility:visible;transition:none;
+}
+.hero-clouds-svg{transition:none}
 .ais-cloud-back{animation:ais-cloud-drift 48s ease-in-out infinite}
 .ais-cloud-front{animation:ais-cloud-drift 40s ease-in-out infinite reverse}
 @keyframes ais-cloud-drift{
-  0%,100%{transform:translateX(0px)}
-  50%{transform:translateX(-14px)}
+  0%,100%{transform:translate3d(0,0,0)}
+  50%{transform:translate3d(-14px,0,0)}
 }
 
 /* Нос самолёта всегда смотрит на поиск: на «Вылетах» самолёт справа — зеркалим его влево */
@@ -316,6 +327,7 @@ form.inline{display:inline;margin:0}
 /* Крупные вкладки Вылеты / Расписание в стиле Zurich Airport (на уровне глаз) */
 .big-tabs{
   width:100vw;margin-left:calc(50% - 50vw);
+  min-height:76px;contain:layout style;
   display:flex;align-items:center;justify-content:center;gap:24px;
   position:sticky;top:0;z-index:40;
   background:#ffffff;border-bottom:1px solid var(--line);margin-bottom:0;padding:4px 16px 0;
@@ -343,7 +355,7 @@ form.inline{display:inline;margin:0}
 /* Панель управления и единый пагинатор ← 1/5 → */
 /* Воздушная полоса под вкладками (градиент Zurich --gradients-gradient-03 во всю ширину) */
 .board-controls{
-  position:relative;isolation:isolate;
+  position:relative;isolation:isolate;opacity:1;transition:none;
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;
   padding:24px 0;margin-bottom:8px;
 }
@@ -434,7 +446,7 @@ form.inline{display:inline;margin:0}
 }
 
 /* Таблицы (чистый белый лист, 1px линии) */
-.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#ffffff}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;background:#ffffff;opacity:1;transition:none}
 table{width:100%;border-collapse:collapse;background:#ffffff}
 .plain th,.board th{
   font-size:14px;font-weight:600;color:var(--muted);background:transparent;
@@ -842,7 +854,8 @@ dialog.dialog .dialog-close:hover{background:var(--subtle);color:var(--navy);bor
   .nav-toggle{display:inline-flex}
   .toolbar-sep{display:none}
   .hero-grid{grid-template-columns:1fr;gap:18px}
-  .hero-art{order:-1;min-height:175px}
+  .hero-departures{min-height:0}
+  .hero-art{order:-1;height:175px;min-height:175px}
   .hero-svg{max-width:390px}
   .big-tab{min-width:180px;font-size:22px;padding:14px 20px 16px}
   .big-tab svg,.big-tab .big-tab-icon{width:30px;height:25px}
@@ -861,7 +874,7 @@ dialog.dialog .dialog-close:hover{background:var(--subtle);color:var(--navy);bor
   .hero-departures{padding:16px 0 20px;margin-top:-28px}
   .hero-search-pill{height:54px;padding:0 18px 0 22px}
   .hero-search-pill input[type="text"]{font-size:15.5px}
-  .hero-art{min-height:135px}
+  .hero-art{height:135px;min-height:135px}
   .hero-svg{max-width:280px}
   .big-tabs{gap:8px;padding:0 8px}
   .big-tab{min-width:0;flex:1;padding:12px 8px 14px;font-size:18px;gap:10px}

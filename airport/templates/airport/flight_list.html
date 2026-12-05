@@ -4,7 +4,7 @@
 {% block content %}
 <div x-data="{ q: '', open: false }">
   {% url 'flight_add' as add_fl_url %}
-  {% include "airport/_hero_board.html" with hero_reverse=True has_popover=False search_placeholder="Фильтр по расписанию: номер, город, авиакомпания" %}
+  {% include "airport/_hero_board.html" with hero_reverse=False hero_tab="flights" has_popover=False search_placeholder="Фильтр по расписанию: номер, город, авиакомпания" %}
 
   <nav class="big-tabs"
        aria-label="Разделы табло"
@@ -174,23 +174,5 @@
     </button>
   </div>
 </dialog>
-{% endif %}
-{% endblock %}
-
-{% block extra_scripts %}
-{% if user.role != 'viewer' %}
-<script>
-document.addEventListener("click", function(evt) {
-  const btn = evt.target.closest("[data-archive-trigger]");
-  if (!btn) return;
-  const dialog = document.getElementById("archive-flight-dialog");
-  const form = document.getElementById("archive-flight-form");
-  const label = document.getElementById("archive-flight-label");
-  if (!dialog || !form || !label) return;
-  form.action = btn.dataset.action;
-  label.textContent = btn.dataset.flight;
-  dialog.showModal();
-});
-</script>
 {% endif %}
 {% endblock %}
