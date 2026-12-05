@@ -1,0 +1,112 @@
+{% extends "airport/base.html" %}
+{% load airline_tags %}
+{% block title %}Рейс {{ flight.full_number }}{% endblock %}
+{% block content %}
+<article class="flight-card">
+  <header class="fc-head">
+    <div class="fc-carrier">
+      <span class="carrier-box">
+        <img src="{% airline_logo_url flight.airline.code %}" alt="Логотип {{ flight.airline.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+        <span class="carrier-fallback">{{ flight.airline.code }}</span>
+      </span>
+      <div>
+        <div class="fc-num">{{ flight.full_number }}</div>
+        <div class="fc-airline">{{ flight.airline.name }}</div>
+      </div>
+    </div>
+    <div class="fc-actions">
+      {% if flight.active %}
+      <span class="st st-scheduled"><span class="st-dot" aria-hidden="true"></span> Действует</span>
+      {% else %}
+      <span class="st st-departed"><i data-lucide="archive" aria-hidden="true"></i> В архиве</span>
+      {% endif %}
+      {% if user.role != 'viewer' %}
+      <a class="btn ghost" href="{% url 'flight_edit' flight.pk %}">Изменить</a>
+      {% endif %}
+    </div>
+  </header>
+
+  <section class="fc-route-banner" aria-label="Маршрут рейса">
+    <div class="fc-point">
+      <div class="fc-iata">{{ flight.origin.code }}</div>
+      <div class="fc-city">{{ flight.origin.city }}</div>
+      <div class="fc-airport">{{ flight.origin.name }}</div>
+    </div>
+
+    <div class="fc-track" aria-hidden="true">
+      <div class="fc-track-line"><i data-lucide="plane" class="icon-md"></i></div>
+      <span class="fc-track-meta">
+        {% if stops %}Посадок: {{ stops|length }}{% else %}Прямой рейс{% endif %}
+      </span>
+    </div>
+
+    <div class="fc-point end">
+      <div class="fc-iata">{{ flight.destination.code }}</div>
+      <div class="fc-city">{{ flight.destination.city }}</div>
+      <div class="fc-airport">{{ flight.destination.name }}</div>
+    </div>
+  </section>
+
+  <section class="fc-facts">
+    <div>
+      <span class="fc-fact-label">Вылет (местное)</span>
+      <div class="fc-fact-val"><span class="fc-time-big">{{ flight.local_time|time:"H:i" }}</span></div>
+    </div>
+    <div>
+      <span class="fc-fact-label">Дни выполнения</span>
+      <div class="fc-fact-val">
+        <span class="wd wd-inline">{% for name, on in flight.weekday_flags %}<i{% if on %} class="on"{% endif %}>{{ name }}</i>{% endfor %}</span>
+      </div>
+    </div>
+    <div>
+      <span class="fc-fact-label">Часовой пояс отправления</span>
+      <div class="fc-fact-val"><span class="num">{{ flight.origin.timezone }}</span></div>
+    </div>
+  </section>
+
+  {% if stops %}
+  <section class="fc-stops">
+    <h2>Промежуточные посадки</h2>
+    <ol class="route">
+      <li><b>{{ flight.origin.code }}</b>{{ flight.origin.name }}</li>
+      {% for s in stops %}<li><b>{{ s.airport.code }}</b>{{ s.airport.city }} <small class="help help-inline">· посадка {{ s.sequence_no }}</small></li>{% endfor %}
+      <li class="end"><b>{{ flight.destination.code }}</b>{{ flight.destination.name }}</li>
+    </ol>
+  </section>
+  {% endif %}
+</article>
+
+<h2>Последние вылеты</h2>
+<div class="scroll">
+  <table class="plain">
+    <thead>
+      <tr>
+        <th scope="col">Дата</th>
+        <th scope="col">Время</th>
+        <th scope="col">Цена</th>
+        <th scope="col">Статус</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in departures %}
+      <tr>
+        <td>{{ d.local_dt|date:"d.m.Y" }}</td>
+        <td class="num">{{ d.local_dt|date:"H:i" }}</td>
+        <td class="num">{{ d.price_kzt|floatformat:0 }} ₸</td>
+        <td>
+          <span class="st st-{{ d.status }}">
+            {% if d.status == 'scheduled' %}<span class="st-dot" aria-hidden="true"></span>
+            {% elif d.status == 'delayed' %}<i data-lucide="clock-alert" aria-hidden="true"></i>
+            {% elif d.status == 'cancelled' %}<i data-lucide="x" aria-hidden="true"></i>
+            {% else %}<i data-lucide="check" aria-hidden="true"></i>{% endif %}
+            {{ d.get_status_display }}
+          </span>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" class="empty-cell">Вылетов нет.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

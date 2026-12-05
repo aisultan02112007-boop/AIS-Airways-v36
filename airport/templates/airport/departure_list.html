@@ -1,0 +1,83 @@
+{% extends "airport/base.html" %}
+{% load static airline_tags %}
+{% block title %}Вылеты{% endblock %}
+{% block content %}
+<div x-data="{
+  q: '',
+  open: false,
+  items: [
+    {% for d in page %}
+    {
+      time: '{{ d.local_dt|date:"H:i" }}',
+      city: '{{ d.flight.destination.city|escapejs }}',
+      num: '{{ d.flight.full_number|escapejs }}',
+      airline: '{{ d.flight.airline.name|escapejs }}',
+      code: '{{ d.flight.airline.code|escapejs }}',
+      logo: '{% airline_logo_url d.flight.airline.code %}',
+      url: '{% url "flight_detail" d.flight.pk %}',
+      search: '{{ d.flight.full_number|escapejs }} {{ d.flight.airline.name|escapejs }} {{ d.flight.origin.city|escapejs }} {{ d.flight.destination.city|escapejs }} {{ d.flight.origin.code|escapejs }} {{ d.flight.destination.code|escapejs }} {{ d.get_status_display|escapejs }}'.toLowerCase()
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ],
+  filtered() {
+    const s = this.q.trim().toLowerCase();
+    if (!s) return this.items.slice(0, 8);
+    return this.items.filter(i => i.search.includes(s)).slice(0, 10);
+  }
+}" @keydown.escape.window="open = false">
+
+  {% url 'departure_add' as add_dep_url %}
+  {% include "airport/_hero_board.html" with hero_reverse=False has_popover=True add_url=add_dep_url add_label="Добавить вылет" search_placeholder="Номер рейса, город, авиакомпания" %}
+
+  <nav class="big-tabs"
+       aria-label="Разделы табло"
+       hx-boost="true"
+       hx-target="#main-content"
+       hx-select="#main-content"
+       hx-swap="outerHTML">
+    <a href="{% url 'departures' %}" class="big-tab active" aria-current="page">
+      <i data-lucide="plane-takeoff" aria-hidden="true"></i>
+      <span>Вылеты</span>
+    </a>
+    <a href="{% url 'flights' %}" class="big-tab">
+      <i data-lucide="calendar-days" aria-hidden="true"></i>
+      <span>Расписание</span>
+    </a>
+  </nav>
+
+  <div id="board-container"
+       hx-get="{{ request.get_full_path }}"
+       hx-trigger="every 30s"
+       hx-select="#board-container"
+       hx-swap="outerHTML">
+    <div class="board-controls">
+      <div class="seg" role="group" aria-label="Сортировка вылетов">
+        <a href="?sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
+        <a href="?sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
+        <a href="?sort=price" {% if sort == 'price' %}class="active"{% endif %}>Цена</a>
+        <a href="?sort=status" {% if sort == 'status' %}class="active"{% endif %}>Статус</a>
+      </div>
+
+      <div class="pager-pill" aria-label="Страницы табло">
+        {% if page.has_previous %}
+        <a class="pager-arrow" href="?sort={{ sort }}&page={{ page.previous_page_number }}" aria-label="Предыдущая страница">
+          <i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i>
+        </a>
+        {% else %}
+        <span class="pager-arrow disabled" aria-disabled="true"><i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i></span>
+        {% endif %}
+        <span class="pager-mid">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}
+        <a class="pager-arrow" href="?sort={{ sort }}&page={{ page.next_page_number }}" aria-label="Следующая страница">
+          <i data-lucide="arrow-right" class="icon-sm" aria-hidden="true"></i>
+        </a>
+        {% else %}
+        <span class="pager-arrow disabled" aria-disabled="true"><i data-lucide="arrow-right" class="icon-sm" aria-hidden="true"></i></span>
+        {% endif %}
+      </div>
+    </div>
+
+    {% include "airport/_board.html" with edit=user.can_edit %}
+  </div>
+</div>
+{% endblock %}

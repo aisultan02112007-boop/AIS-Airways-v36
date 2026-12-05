@@ -1,0 +1,123 @@
+{% extends "airport/base.html" %}
+{% block title %}Поиск и справки{% endblock %}
+{% block content %}
+<div class="page-title-row">
+  <div><h1>Поиск рейсов и справки</h1></div>
+</div>
+
+<form method="get"
+      class="q-search-card"
+      x-data="{
+        mode: '{% if form.number.value %}number{% else %}route{% endif %}',
+        appliedCount() {
+          let n = 0;
+          this.$el.querySelectorAll('input[name], select[name]').forEach(el => {
+            if (el.value && el.value.trim() !== '') n++;
+          });
+          return n;
+        },
+        swapRoute() {
+          const orig = this.$el.querySelector('#id_origin');
+          const dest = this.$el.querySelector('#id_destination');
+          if (!orig || !dest) return;
+          const v1 = orig.tomselect ? orig.tomselect.getValue() : orig.value;
+          const v2 = dest.tomselect ? dest.tomselect.getValue() : dest.value;
+          if (orig.tomselect && dest.tomselect) {
+            if (v2) { orig.tomselect.setValue(v2, true); } else { orig.tomselect.clear(true); }
+            if (v1) { dest.tomselect.setValue(v1, true); } else { dest.tomselect.clear(true); }
+          } else {
+            orig.value = v2;
+            dest.value = v1;
+          }
+        }
+      }">
+  <div class="q-tabs">
+    <div class="q-tab-list" role="tablist" aria-label="Режим поиска">
+      <button type="button" role="tab" class="q-tab" :class="{ active: mode === 'route' }" @click="mode = 'route'">По маршруту</button>
+      <button type="button" role="tab" class="q-tab" :class="{ active: mode === 'number' }" @click="mode = 'number'">По номеру рейса</button>
+    </div>
+    <a class="q-reset-link" href="{% url 'search' %}">Сбросить фильтры</a>
+  </div>
+
+  <div class="q-row">
+    <div class="q-bar" :class="{ 'q-bar-num': mode === 'number' }">
+      <div class="q-seg" x-show="mode === 'route'">
+        <label for="{{ form.origin.id_for_label }}">{{ form.origin.label }}</label>
+        {{ form.origin }}
+        {{ form.origin.errors }}
+      </div>
+
+      <div class="q-swap-cell" x-show="mode === 'route'">
+        <button type="button"
+                class="q-swap-btn"
+                @click="swapRoute()"
+                data-tooltip="Поменять местами"
+                data-side="top"
+                aria-label="Поменять аэропорты отправления и назначения местами">
+          <i data-lucide="arrow-left-right" class="icon-sm" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="q-seg" x-show="mode === 'route'">
+        <label for="{{ form.destination.id_for_label }}">{{ form.destination.label }}</label>
+        {{ form.destination }}
+        {{ form.destination.errors }}
+      </div>
+
+      <div class="q-seg" x-show="mode === 'number'" x-cloak>
+        <label for="{{ form.number.id_for_label }}">{{ form.number.label }}</label>
+        {{ form.number }}
+        {{ form.number.errors }}
+      </div>
+
+      <div class="q-seg">
+        <label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
+        {{ form.date }}
+        {{ form.date.errors }}
+      </div>
+
+      <div class="q-seg">
+        <label for="{{ form.weekday.id_for_label }}">{{ form.weekday.label }}</label>
+        {{ form.weekday }}
+        {{ form.weekday.errors }}
+      </div>
+
+      <div class="q-seg">
+        <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+        {{ form.status }}
+        {{ form.status.errors }}
+      </div>
+    </div>
+
+    <button type="submit" class="q-submit"><i data-lucide="search" aria-hidden="true"></i> Найти</button>
+  </div>
+
+  {% if request.GET %}
+  <div class="finder-meta">
+    <span>Применено фильтров: <b class="num" x-text="appliedCount()">0</b></span>
+  </div>
+  {% endif %}
+</form>
+
+{% if page %}
+<div class="toolbar">
+  <div class="toolbar-left">
+    <strong class="search-count">Найдено: <span class="num">{{ count }}</span></strong>
+    <span class="toolbar-sep" aria-hidden="true"></span>
+    <div class="seg" role="group" aria-label="Сортировка">
+      <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
+      <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
+      <a href="?{% if query %}{{ query }}&{% endif %}sort=price" {% if sort == 'price' %}class="active"{% endif %}>Цена</a>
+      <a href="?{% if query %}{{ query }}&{% endif %}sort=status" {% if sort == 'status' %}class="active"{% endif %}>Статус</a>
+    </div>
+  </div>
+  <a class="btn" href="{% url 'search_pdf' %}?{{ query }}{% if sort %}&sort={{ sort }}{% endif %}" hx-boost="false">
+    <i data-lucide="file-down" aria-hidden="true"></i> Справка в PDF
+  </a>
+</div>
+{% include "airport/_board.html" with edit=False %}
+{% include "airport/_pager.html" %}
+{% elif request.GET %}
+<div class="empty">По заданным условиям рейсов не найдено. Измените или сбросьте фильтры.</div>
+{% endif %}
+{% endblock %}

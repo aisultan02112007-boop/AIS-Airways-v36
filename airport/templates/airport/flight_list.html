@@ -1,0 +1,186 @@
+{% extends "airport/base.html" %}
+{% load airline_tags %}
+{% block title %}Рейсы{% endblock %}
+{% block content %}
+<div x-data="{ q: '', open: false }">
+  {% url 'flight_add' as add_fl_url %}
+  {% include "airport/_hero_board.html" with hero_reverse=True has_popover=False add_url=add_fl_url add_label="Добавить рейс" search_placeholder="Фильтр по расписанию: номер, город, авиакомпания" %}
+
+  <nav class="big-tabs"
+       aria-label="Разделы табло"
+       hx-boost="true"
+       hx-target="#main-content"
+       hx-select="#main-content"
+       hx-swap="outerHTML">
+    <a href="{% url 'departures' %}" class="big-tab">
+      <i data-lucide="plane-takeoff" aria-hidden="true"></i>
+      <span>Вылеты</span>
+    </a>
+    <a href="{% url 'flights' %}" class="big-tab active" aria-current="page">
+      <i data-lucide="calendar-days" aria-hidden="true"></i>
+      <span>Расписание</span>
+    </a>
+  </nav>
+
+  <div class="board-controls">
+    <div class="toolbar-left">
+      <div class="seg" role="group" aria-label="Статус рейсов">
+        <a href="?sort={{ sort }}&active=all" {% if active_filter == 'all' %}class="active"{% endif %}>
+          <span>Все</span>
+          <span class="seg-count">{{ stats.total_count }}</span>
+        </a>
+        <a href="?sort={{ sort }}&active=1" {% if active_filter == '1' %}class="active"{% endif %}>
+          <span class="seg-dot ok" aria-hidden="true"></span>
+          <span>Действующие</span>
+          <span class="seg-count">{{ stats.active_count }}</span>
+        </a>
+        <a href="?sort={{ sort }}&active=0" {% if active_filter == '0' %}class="active"{% endif %}>
+          <span class="seg-dot off" aria-hidden="true"></span>
+          <span>В архиве</span>
+          <span class="seg-count">{{ stats.archived_count }}</span>
+        </a>
+      </div>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <div class="seg" role="group" aria-label="Сортировка">
+        <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
+        <a href="?{% if query %}{{ query }}&{% endif %}sort=route" {% if sort == 'route' %}class="active"{% endif %}>Маршрут</a>
+        <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
+      </div>
+    </div>
+
+    {% if page.paginator.num_pages > 1 %}
+    <div class="pager-pill" aria-label="Страницы расписания">
+      {% if page.has_previous %}
+      <a class="pager-arrow" href="?{% if query %}{{ query }}&{% endif %}sort={{ sort }}&page={{ page.previous_page_number }}" aria-label="Предыдущая страница">
+        <i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i>
+      </a>
+      {% else %}
+      <span class="pager-arrow disabled" aria-disabled="true"><i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i></span>
+      {% endif %}
+      <span class="pager-mid">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+      {% if page.has_next %}
+      <a class="pager-arrow" href="?{% if query %}{{ query }}&{% endif %}sort={{ sort }}&page={{ page.next_page_number }}" aria-label="Следующая страница">
+        <i data-lucide="arrow-right" class="icon-sm" aria-hidden="true"></i>
+      </a>
+      {% else %}
+      <span class="pager-arrow disabled" aria-disabled="true"><i data-lucide="arrow-right" class="icon-sm" aria-hidden="true"></i></span>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="scroll">
+    <table class="plain">
+      <thead>
+        <tr>
+          <th scope="col">Вылет</th>
+          <th scope="col">Маршрут</th>
+          <th scope="col">Рейс</th>
+          <th scope="col">Дни</th>
+          <th scope="col"><span data-tooltip="Количество промежуточных посадок" data-side="top">Посадок</span></th>
+          <th scope="col">Статус</th>
+          <th scope="col"><span class="sr-only">Действия</span></th>
+        </tr>
+      </thead>
+      <tbody data-auto-animate data-filter-body data-colspan="7">
+        {% for f in page %}
+        <tr class="{% if not f.active %}dim{% endif %}"
+            data-filter-row
+            data-search-text="{{ f.full_number }} {{ f.airline.name }} {{ f.airline.code }} {{ f.origin.city }} {{ f.destination.city }} {{ f.origin.code }} {{ f.destination.code }} {% if f.active %}Действует{% else %}В архиве{% endif %}">
+          <td><span class="flight-time-main">{{ f.local_time|time:"H:i" }}</span></td>
+          <td>
+            <span class="route-city-main">{{ f.origin.city }} → {{ f.destination.city }}</span>
+            <span class="route-sub">{{ f.origin.code }} — {{ f.destination.code }}</span>
+          </td>
+          <td>
+            <div class="flight-cell">
+              <span class="carrier-box">
+                <img src="{% airline_logo_url f.airline.code %}" alt="Логотип {{ f.airline.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+                <span class="carrier-fallback">{{ f.airline.code }}</span>
+              </span>
+              <div>
+                <a class="flight-num-link" href="{% url 'flight_detail' f.pk %}">{{ f.full_number }}</a><br>
+                <small>{{ f.airline.name }}</small>
+              </div>
+            </div>
+          </td>
+          <td class="wd">{% for name, on in f.weekday_flags %}<i{% if on %} class="on"{% endif %}>{{ name }}</i>{% endfor %}</td>
+          <td><span class="num">{{ f.stops_count }}</span></td>
+          <td>
+            {% if f.active %}
+            <span class="st st-scheduled"><span class="st-dot" aria-hidden="true"></span> Действует</span>
+            {% else %}
+            <span class="st st-departed"><i data-lucide="archive" aria-hidden="true"></i> В архиве</span>
+            {% endif %}
+          </td>
+          <td class="acts">
+            {% if user.role != 'viewer' %}
+            <a href="{% url 'flight_edit' f.pk %}">Изменить</a>
+            {% if f.active %}
+            <button type="button"
+                    class="link"
+                    data-archive-trigger
+                    data-action="{% url 'flight_archive' f.pk %}"
+                    data-flight="{{ f.full_number }} ({{ f.origin.code }} → {{ f.destination.code }})">В архив</button>
+            {% else %}
+            <form class="inline" method="post" action="{% url 'flight_archive' f.pk %}">
+              {% csrf_token %}
+              <button class="link">Вернуть</button>
+            </form>
+            {% endif %}
+            {% endif %}
+            <a class="row-chevron" href="{% url 'flight_detail' f.pk %}" aria-label="Открыть рейс {{ f.full_number }}"><i data-lucide="chevron-right" class="icon-md" aria-hidden="true"></i></a>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="empty-cell">Рейсов нет.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if user.role != 'viewer' %}
+<dialog id="archive-flight-dialog"
+        class="dialog"
+        aria-labelledby="archive-flight-title"
+        aria-describedby="archive-flight-description"
+        onpointerdown="this.dataset.backdropPress = event.target === this"
+        onclick="if (event.target === this && this.dataset.backdropPress === 'true') this.close()">
+  <div class="dialog-inner">
+    <header>
+      <h2 id="archive-flight-title">Отправить рейс в архив?</h2>
+      <p id="archive-flight-description">Рейс <strong id="archive-flight-label"></strong> будет перенесён в архив. Его можно будет вернуть в расписание позже.</p>
+    </header>
+    <footer>
+      <button type="button" class="btn ghost" onclick="this.closest('dialog').close()">Отмена</button>
+      <form id="archive-flight-form" method="post" action="" class="inline">
+        {% csrf_token %}
+        <button type="submit" class="btn danger">В архив</button>
+      </form>
+    </footer>
+    <button type="button" class="dialog-close" aria-label="Закрыть диалог" onclick="this.closest('dialog').close()">
+      <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+    </button>
+  </div>
+</dialog>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+{% if user.role != 'viewer' %}
+<script>
+document.addEventListener("click", function(evt) {
+  const btn = evt.target.closest("[data-archive-trigger]");
+  if (!btn) return;
+  const dialog = document.getElementById("archive-flight-dialog");
+  const form = document.getElementById("archive-flight-form");
+  const label = document.getElementById("archive-flight-label");
+  if (!dialog || !form || !label) return;
+  form.action = btn.dataset.action;
+  label.textContent = btn.dataset.flight;
+  dialog.showModal();
+});
+</script>
+{% endif %}
+{% endblock %}

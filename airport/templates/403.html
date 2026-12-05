@@ -1,0 +1,4 @@
+{% extends "airport/base.html" %}
+{% block title %}Доступ запрещён{% endblock %}
+{% block content %}<h1>Доступ запрещён</h1><p class="sub">У вашей роли нет прав для этого действия. Данные не изменены.</p>
+<a class="btn ghost" href="{% url 'flights' %}">К расписанию</a>{% endblock %}

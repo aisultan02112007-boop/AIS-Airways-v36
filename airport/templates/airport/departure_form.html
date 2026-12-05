@@ -1,0 +1,69 @@
+{% extends "airport/base.html" %}
+{% block title %}{% if departure %}Изменить вылет{% else %}Новый вылет{% endif %}{% endblock %}
+{% block content %}
+<div class="form-shell">
+  <a class="back-link" href="{% url 'departures' %}">
+    <i data-lucide="arrow-left" aria-hidden="true"></i>
+    <span>К табло вылетов</span>
+  </a>
+
+  <div class="page-title-row">
+    <div>
+      <h1>{% if departure %}Изменить вылет{% else %}Новый вылет{% endif %}</h1>
+      <p class="sub">Время вылета указывается местное, по часовому поясу аэропорта отправления.</p>
+    </div>
+  </div>
+
+  <form method="post" class="form-card panel" hx-boost="false">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="form-section">
+      <div class="auth-alert" role="alert">{{ form.non_field_errors }}</div>
+    </div>
+    {% endif %}
+
+    <div class="form-section">
+      <h2 class="form-section-title">Рейс и дата</h2>
+      <div class="form-grid-2">
+        <div class="field form-span-2">
+          <label for="{{ form.flight.id_for_label }}">{{ form.flight.label }}</label>
+          {{ form.flight }}
+          {{ form.flight.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.date.id_for_label }}">{{ form.date.label }}</label>
+          {{ form.date }}
+          {{ form.date.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.time.id_for_label }}">{{ form.time.label }}</label>
+          {{ form.time }}
+          {{ form.time.errors }}
+          {% if form.time.help_text %}<span class="help">{{ form.time.help_text }}</span>{% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2 class="form-section-title">Тариф и статус</h2>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="{{ form.price_kzt.id_for_label }}">{{ form.price_kzt.label }}</label>
+          {{ form.price_kzt }}
+          {{ form.price_kzt.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.status.id_for_label }}">{{ form.status.label }}</label>
+          {{ form.status }}
+          {{ form.status.errors }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn ghost" href="{% url 'departures' %}">Отмена</a>
+      <button type="submit" class="primary">Сохранить вылет</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,112 @@
+{% extends "airport/base.html" %}
+{% block title %}Пользователи{% endblock %}
+{% block content %}
+<div class="page-title-row">
+  <div>
+    <h1>Персонал и аудит</h1>
+  </div>
+  <a class="btn primary" href="/admin/airport/user/"><i data-lucide="user-cog" aria-hidden="true"></i> Управление в админке</a>
+</div>
+
+<div x-data="{ tab: 'all', q: '' }">
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <div class="sliding-tabs" data-sliding-tabs role="tablist" aria-label="Раздел персонала">
+        <span class="sliding-thumb" aria-hidden="true"></span>
+        <button type="button"
+                role="tab"
+                class="sliding-tab"
+                :class="{ active: tab === 'all' }"
+                :aria-selected="tab === 'all'"
+                @click="tab = 'all'; $nextTick(() => window.updateSlidingThumb($el.closest('[data-sliding-tabs]')))">Все</button>
+        <button type="button"
+                role="tab"
+                class="sliding-tab"
+                :class="{ active: tab === 'staff' }"
+                :aria-selected="tab === 'staff'"
+                @click="tab = 'staff'; $nextTick(() => window.updateSlidingThumb($el.closest('[data-sliding-tabs]')))">
+          <span>Сотрудники</span>
+          <span class="seg-count">{{ users|length }}</span>
+        </button>
+        <button type="button"
+                role="tab"
+                class="sliding-tab"
+                :class="{ active: tab === 'audit' }"
+                :aria-selected="tab === 'audit'"
+                @click="tab = 'audit'; $nextTick(() => window.updateSlidingThumb($el.closest('[data-sliding-tabs]')))">
+          <span>Журнал действий</span>
+          <span class="seg-count">{{ log|length }}</span>
+        </button>
+      </div>
+    </div>
+    {% include "airport/_quick_search.html" with label="Фильтр по персоналу и журналу" %}
+  </div>
+
+  <section class="staff-section" x-show="tab === 'all' || tab === 'staff'" x-transition.opacity.duration.200ms>
+    <div class="section-cap">Учётные записи · <span class="cap-count">{{ users|length }}</span></div>
+    <div class="scroll">
+      <table class="plain">
+        <thead>
+          <tr>
+            <th scope="col">Сотрудник</th>
+            <th scope="col">Роль в системе</th>
+            <th scope="col">Статус</th>
+          </tr>
+        </thead>
+        <tbody data-auto-animate data-filter-body data-colspan="3">
+          {% for u in users %}
+          <tr data-filter-row data-search-text="{{ u.username }} {{ u.get_role_display }} {% if u.is_active %}Активен{% else %}Отключён{% endif %}">
+            <td>
+              <div class="actor-cell">
+                <span class="who-avatar">{{ u.username|slice:":1"|upper }}</span>
+                <b>{{ u.username }}</b>
+              </div>
+            </td>
+            <td><span class="role-pill role-{{ u.role }}">{{ u.get_role_display }}</span></td>
+            <td>
+              {% if u.is_active %}
+              <span class="st st-scheduled"><span class="st-dot" aria-hidden="true"></span> Активен</span>
+              {% else %}
+              <span class="st st-departed"><i data-lucide="x" aria-hidden="true"></i> Отключён</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section x-show="tab === 'all' || tab === 'audit'" x-transition.opacity.duration.200ms>
+    <div class="section-cap">Журнал действий · <span class="cap-count">последние {{ log|length }}</span></div>
+    <div class="scroll">
+      <table class="plain">
+        <thead>
+          <tr>
+            <th scope="col">Время</th>
+            <th scope="col">Кто изменил</th>
+            <th scope="col">Действие</th>
+            <th scope="col">Запись</th>
+          </tr>
+        </thead>
+        <tbody data-auto-animate data-filter-body data-colspan="4">
+          {% for l in log %}
+          <tr data-filter-row data-search-text="{{ l.created_at|date:'d.m.Y H:i' }} {{ l.user|default:'' }} {{ l.action }} {{ l.object_repr }}">
+            <td class="num log-time">{{ l.created_at|date:"d.m.Y H:i" }}</td>
+            <td>
+              {% if l.user %}
+              <div class="actor-cell"><span class="who-avatar sm">{{ l.user.username|slice:":1"|upper }}</span><span>{{ l.user }}</span></div>
+              {% else %}—{% endif %}
+            </td>
+            <td><span class="action-pill">{{ l.action }}</span></td>
+            <td><b>{{ l.object_repr }}</b></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="4" class="empty-cell">Записей нет.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "airport/base.html" %}
+{% load static %}
+{% block title %}Вход{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block chrome_top %}{% endblock %}
+{% block chrome_bottom %}{% endblock %}
+{% block content %}
+<div class="auth-shell">
+  <div class="auth-card">
+    <div class="auth-pane-form">
+      <span class="auth-mark-only" aria-hidden="true">
+        <img src="{% static 'img/ais_logo.png' %}?v=17" alt="">
+      </span>
+      <h1 class="auth-heading">Вход</h1>
+
+      {% if form.non_field_errors %}
+      <div class="auth-alert" role="alert">
+        {{ form.non_field_errors }}
+      </div>
+      {% endif %}
+
+      <form method="post" class="auth-form" hx-boost="false" x-data="{ showPw: false }">
+        {% csrf_token %}
+        <div class="field">
+          <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          {{ form.username }}
+          {{ form.username.errors }}
+        </div>
+
+        <div class="field">
+          <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+          <div class="pw-wrap">
+            <input :type="showPw ? 'text' : 'password'"
+                   name="{{ form.password.html_name }}"
+                   id="{{ form.password.id_for_label }}"
+                   autocomplete="current-password"
+                   required>
+            <button type="button"
+                    class="pw-toggle"
+                    @click="showPw = !showPw"
+                    :aria-label="showPw ? 'Скрыть пароль' : 'Показать пароль'">
+              <i data-lucide="eye" x-show="!showPw" class="icon-sm" aria-hidden="true"></i>
+              <i data-lucide="eye-off" x-show="showPw" x-cloak class="icon-sm" aria-hidden="true"></i>
+            </button>
+          </div>
+          {{ form.password.errors }}
+        </div>
+
+        <button type="submit" class="auth-submit">Войти</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

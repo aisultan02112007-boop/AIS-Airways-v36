@@ -1,0 +1,616 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Справочная{% endblock %} · AIS Airways</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat.cdn.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=34">
+{% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}" hx-boost="true" hx-target="#main-content" hx-select="#main-content" hx-swap="outerHTML">
+{% block chrome_top %}
+<div class="top-utility">
+  <div class="top-utility-in">
+    <span class="live-badge">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span>Обновлено <span id="board-updated-at">--:--:--</span> · авто 30 с</span>
+    </span>
+    <div class="top-utility-right">
+      <span>Справочная служба</span>
+      <span class="top-utility-sep" aria-hidden="true">·</span>
+      <span class="top-clock" data-tooltip="Местное время (UTC+5)" data-side="bottom">
+        <span class="top-clock-time"><span id="ops-clock-hm">--:--</span><span id="ops-clock-sec" class="clock-sec">:--</span></span>
+        <span>UTC+5</span>
+      </span>
+    </div>
+  </div>
+</div>
+
+<header class="site-nav" id="site-nav">
+  <div class="nav-in">
+    <a class="brand" href="{% url 'flights' %}">
+      <span class="brand-mark" aria-hidden="true">
+        <img class="brand-mark-img" src="{% static 'img/ais_logo.png' %}?v=17" alt="">
+      </span>
+      <span class="brand-title">AIS Airways</span>
+    </a>
+
+    {% if user.is_authenticated %}
+    <nav class="nav-links" id="nav-links" aria-label="Основная навигация">
+      <a href="{% url 'flights' %}" data-nav="flights" {% if request.path == '/' or '/flights/' in request.path %}class="on"{% endif %}>Рейсы</a>
+      <a href="{% url 'departures' %}" data-nav="departures" {% if '/departures/' in request.path %}class="on"{% endif %}>Вылеты</a>
+      <a href="{% url 'search' %}" data-nav="search" {% if '/search/' in request.path %}class="on"{% endif %}>Поиск</a>
+      <a href="{% url 'references' %}" data-nav="references" {% if '/references/' in request.path %}class="on"{% endif %}>Справочники</a>
+      {% if user.role == 'admin' %}
+      <a href="{% url 'users' %}" data-nav="users" {% if '/users/' in request.path %}class="on"{% endif %}>Пользователи</a>
+      {% endif %}
+    </nav>
+    {% endif %}
+
+    <div class="nav-right">
+      {% if user.is_authenticated %}
+      <div id="user-menu" class="dropdown-menu">
+        <button type="button"
+                id="user-menu-trigger"
+                class="nav-pill-btn"
+                aria-haspopup="menu"
+                aria-controls="user-menu-menu"
+                aria-expanded="false"
+                aria-label="Меню пользователя">
+          <i data-lucide="user" aria-hidden="true"></i>
+          <span class="who-name">{{ user.username }}</span>
+        </button>
+        <div id="user-menu-popover" data-popover data-side="bottom" data-align="end" aria-hidden="true">
+          <div role="menu" id="user-menu-menu" aria-labelledby="user-menu-trigger">
+            <div role="group" aria-labelledby="user-menu-account">
+              <div role="heading" id="user-menu-account">{{ user.username }} · {{ user.get_role_display }}</div>
+              {% if user.role == 'admin' %}
+              <a href="/admin/" role="menuitem" hx-boost="false">
+                <i data-lucide="sliders-horizontal" aria-hidden="true"></i>
+                <span>Админ-панель</span>
+              </a>
+              <a href="{% url 'users' %}" role="menuitem">
+                <i data-lucide="users" aria-hidden="true"></i>
+                <span>Персонал и аудит</span>
+              </a>
+              {% endif %}
+            </div>
+            {% if user.role == 'admin' %}<hr role="separator">{% endif %}
+            <form method="post" action="{% url 'logout' %}" hx-boost="false">
+              {% csrf_token %}
+              <button type="submit" role="menuitem" class="ud-danger">
+                <i data-lucide="log-out" aria-hidden="true"></i>
+                <span>Выйти</span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+      <a href="{% url 'search' %}"
+         class="nav-pill-btn nav-pill-icon"
+         data-tooltip="Поиск рейсов"
+         data-side="bottom"
+         aria-label="Поиск рейсов">
+        <i data-lucide="search" aria-hidden="true"></i>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Открыть меню"><i data-lucide="menu" aria-hidden="true"></i></button>
+      {% endif %}
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+<main id="main-content">
+  {% block content %}{% endblock %}
+</main>
+
+<ol id="toaster" class="toaster" role="list" aria-label="Уведомления">
+  {% for m in messages %}
+  <li class="toast"
+      role="{% if 'error' in m.tags %}alert{% else %}status{% endif %}"
+      data-category="{% if 'error' in m.tags %}error{% elif 'warning' in m.tags %}warning{% else %}success{% endif %}"
+      data-duration="4500">
+    <div class="toast-content">
+      <section>
+        <p>{{ m }}</p>
+      </section>
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+
+{% block chrome_bottom %}
+<footer class="site-footer">
+  <div class="footer-in">
+    <div class="footer-grid">
+      <div>
+        <h4>Разделы системы</h4>
+        <ul>
+          <li><a href="{% url 'flights' %}">Расписание рейсов</a></li>
+          <li><a href="{% url 'departures' %}">Табло вылетов</a></li>
+          <li><a href="{% url 'search' %}">Поиск и справки</a></li>
+          <li><a href="{% url 'references' %}">Справочники</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Эксплуатация</h4>
+        <ul>
+          <li><span>Время вылета: местное (IANA)</span></li>
+          <li><span>Валюта тарифов: KZT (₸)</span></li>
+          <li><span>Выгрузка PDF: до 1 000 записей</span></li>
+          {% if user.role == 'admin' %}<li><a href="{% url 'users' %}">Журнал действий</a></li>{% endif %}
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <img src="{% static 'img/ais_logo.png' %}?v=17" alt="AIS Airways" class="footer-logo">
+      <span>© 2026 AIS Airways · Справочная служба аэропорта</span>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+<script defer src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
+<script defer src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<script defer src="https://unpkg.com/alpinejs@3.14.8/dist/cdn.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/js/basecoat.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/js/dropdown-menu.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/js/toast.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/js/tom-select.complete.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/ru.js"></script>
+<script type="module">
+  import autoAnimate from "https://unpkg.com/@formkit/auto-animate@0.8.2/index.mjs";
+  window.autoAnimate = autoAnimate;
+  window.dispatchEvent(new Event("autoanimate:ready"));
+</script>
+<script>
+(function(){
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Инициализация иконок Lucide
+  window.initIcons = function() {
+    if (window.lucide) {
+      window.lucide.createIcons({ attrs: { "stroke-width": 1.65 } });
+    }
+  };
+
+  // Инициализация Tom Select и Flatpickr для селектов и дат
+  window.initRichControls = function() {
+    if (window.TomSelect) {
+      document.querySelectorAll(".q-search-card select, .panel select").forEach(function(sel) {
+        if (sel.tomselect || sel.closest("template")) return;
+        new window.TomSelect(sel, {
+          create: false,
+          allowEmptyOption: true,
+          maxOptions: 200
+        });
+      });
+    }
+    if (window.flatpickr) {
+      const ruLocale = (window.flatpickr.l10ns && window.flatpickr.l10ns.ru) ? window.flatpickr.l10ns.ru : "default";
+      document.querySelectorAll('.q-search-card input[type="date"], .panel input[type="date"]').forEach(function(inp) {
+        if (inp._flatpickr) return;
+        window.flatpickr(inp, {
+          locale: ruLocale,
+          dateFormat: "Y-m-d",
+          altInput: true,
+          altFormat: "j F Y",
+          allowInput: true,
+          disableMobile: true
+        });
+      });
+    }
+  };
+
+  // Синхронизация активного пункта меню при SPA-переходах HTMX
+  window.syncActiveNav = function() {
+    const path = window.location.pathname;
+    document.querySelectorAll("#nav-links a[data-nav]").forEach(function(a) {
+      const key = a.dataset.nav;
+      const isOn = (key === "flights" && (path === "/" || path.includes("/flights/")))
+        || (key !== "flights" && path.includes("/" + key + "/"));
+      a.classList.toggle("on", isOn);
+    });
+    const links = document.getElementById("nav-links");
+    if (links) links.classList.remove("open");
+  };
+
+  // Органичное живое парение самолёта на месте
+  window.startIdlePlane = function() {
+    if (reduceMotion || !window.gsap) return;
+    const plane = document.querySelector(".ais-plane-group");
+    if (!plane) return;
+    window.gsap.killTweensOf(plane);
+    window.gsap.to(plane, { y: -7, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    window.gsap.to(plane, { rotation: 1.4, duration: 3.4, ease: "sine.inOut", yoyo: true, repeat: -1 });
+    window.gsap.to(plane, { x: 3, duration: 4.1, ease: "sine.inOut", yoyo: true, repeat: -1 });
+  };
+
+  // Позиционирование и перетаскивание («тянущийся ползунок») для .sliding-tabs
+  window.updateSlidingThumb = function(container) {
+    if (!container) return;
+    const thumb = container.querySelector(".sliding-thumb");
+    const active = container.querySelector(".sliding-tab.active");
+    if (!thumb || !active) return;
+    thumb.style.width = active.offsetWidth + "px";
+    thumb.style.transform = "translateX(" + active.offsetLeft + "px)";
+  };
+
+  window.initSlidingTabs = function() {
+    document.querySelectorAll("[data-sliding-tabs]").forEach(function(container) {
+      requestAnimationFrame(function() {
+        window.updateSlidingThumb(container);
+      });
+      if (container.dataset.dragInit) return;
+      container.dataset.dragInit = "1";
+
+      const thumb = container.querySelector(".sliding-thumb");
+      const tabs = Array.from(container.querySelectorAll(".sliding-tab"));
+      if (!thumb || tabs.length === 0) return;
+
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+
+      container.addEventListener("pointerdown", function(e) {
+        if (e.button !== 0) return;
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        container.classList.add("is-dragging");
+        container.setPointerCapture(e.pointerId);
+      });
+
+      container.addEventListener("pointermove", function(e) {
+        if (!dragging) return;
+        if (Math.abs(e.clientX - startX) > 6) moved = true;
+        if (!moved) return;
+
+        const rect = container.getBoundingClientRect();
+        const relX = Math.max(4, Math.min(e.clientX - rect.left, rect.width - 4));
+        const maxLeft = rect.width - thumb.offsetWidth - 4;
+        const clampedLeft = Math.max(4, Math.min(relX - thumb.offsetWidth / 2, maxLeft));
+        thumb.style.transform = "translateX(" + clampedLeft + "px)";
+
+        const targetTab = tabs.find(function(t) {
+          return relX >= t.offsetLeft && relX <= t.offsetLeft + t.offsetWidth;
+        });
+        if (targetTab && !targetTab.classList.contains("active")) {
+          targetTab.click();
+        }
+      });
+
+      function stopDrag() {
+        if (!dragging) return;
+        dragging = false;
+        container.classList.remove("is-dragging");
+        requestAnimationFrame(function() {
+          window.updateSlidingThumb(container);
+        });
+      }
+
+      container.addEventListener("pointerup", stopDrag);
+      container.addEventListener("pointercancel", stopDrag);
+    });
+  };
+
+  // Обновление времени последнего обновления табло
+  window.updateRefreshTimestamp = function() {
+    const el = document.getElementById("board-updated-at");
+    if (el) {
+      el.textContent = new Date().toLocaleTimeString("ru-RU", {
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      });
+    }
+  };
+
+  // Подсветка рейсов, вылетающих в ближайшие 60 минут
+  window.highlightImminentDepartures = function() {
+    const now = Date.now();
+    const limit = 60 * 60 * 1000;
+    document.querySelectorAll("tr[data-scheduled-iso]").forEach(function(tr) {
+      const status = tr.dataset.status;
+      if (status === "cancelled" || status === "departed") {
+        tr.classList.remove("is-imminent");
+        return;
+      }
+      const ts = Date.parse(tr.dataset.scheduledIso);
+      const diff = ts - now;
+      tr.classList.toggle("is-imminent", !isNaN(ts) && diff >= 0 && diff <= limit);
+    });
+  };
+
+  // Подключение AutoAnimate ко всем фильтруемым таблицам
+  window.attachBoardAutoAnimate = function() {
+    if (reduceMotion || typeof window.autoAnimate !== "function") return;
+    document.querySelectorAll("tbody[data-auto-animate]").forEach(function(tbody) {
+      if (!tbody.dataset.aaAttached) {
+        window.autoAnimate(tbody, { duration: 180, easing: "ease-out" });
+        tbody.dataset.aaAttached = "1";
+      }
+    });
+  };
+
+  // Снимок и живая фильтрация строк
+  window.BoardFilter = {
+    tables: [],
+    snapshot: function() {
+      const tbodies = document.querySelectorAll("tbody[data-filter-body]");
+      this.tables = [];
+      tbodies.forEach((tbody) => {
+        const colspan = parseInt(tbody.dataset.colspan || "6", 10);
+        const groups = [];
+        const allRows = [];
+        let currentGroup = null;
+        Array.from(tbody.children).forEach((tr) => {
+          if (tr.classList.contains("empty-filter-row")) return;
+          if (tr.classList.contains("day")) {
+            currentGroup = { dayEl: tr, rows: [] };
+            groups.push(currentGroup);
+          } else if (tr.dataset.filterRow !== undefined) {
+            const item = { el: tr, text: (tr.dataset.searchText || tr.textContent).toLowerCase() };
+            if (currentGroup) {
+              currentGroup.rows.push(item);
+            } else {
+              allRows.push(item);
+            }
+          }
+        });
+        this.tables.push({
+          tbody: tbody,
+          colspan: colspan,
+          mode: groups.length > 0 ? "grouped" : "plain",
+          groups: groups,
+          allRows: allRows
+        });
+      });
+    },
+    apply: function(query) {
+      if (this.tables.length === 0) {
+        this.snapshot();
+      }
+      const q = String(query || "").trim().toLowerCase();
+      this.tables.forEach((t) => {
+        const nextNodes = [];
+        if (t.mode === "grouped") {
+          t.groups.forEach((g) => {
+            const matched = g.rows.filter((r) => !q || r.text.includes(q));
+            if (matched.length > 0) {
+              nextNodes.push(g.dayEl);
+              matched.forEach((r) => nextNodes.push(r.el));
+            }
+          });
+        } else {
+          t.allRows.forEach((r) => {
+            if (!q || r.text.includes(q)) {
+              nextNodes.push(r.el);
+            }
+          });
+        }
+        if (nextNodes.length === 0 && (t.groups.length > 0 || t.allRows.length > 0)) {
+          const emptyTr = document.createElement("tr");
+          emptyTr.className = "empty-filter-row";
+          const td = document.createElement("td");
+          td.colSpan = t.colspan;
+          td.className = "empty-cell";
+          td.textContent = "Ничего не найдено";
+          emptyTr.appendChild(td);
+          nextNodes.push(emptyTr);
+        }
+        t.tbody.replaceChildren.apply(t.tbody, nextNodes);
+      });
+    }
+  };
+
+  // Сохранение координат самолёта/поиска (Flip) и статусов перед HTMX-заменой
+  let prevStatuses = {};
+  let heroFlipState = null;
+
+  document.body.addEventListener("htmx:beforeSwap", function(evt) {
+    if (!evt.target) return;
+
+    if (evt.target.id === "main-content") {
+      heroFlipState = null;
+      if (!reduceMotion && window.gsap) {
+        const plane = evt.target.querySelector("[data-flip-plane]");
+        const search = evt.target.querySelector("[data-flip-search]");
+        if (plane && search) {
+          heroFlipState = {
+            plane: plane.getBoundingClientRect(),
+            search: search.getBoundingClientRect()
+          };
+        }
+      }
+      return;
+    }
+
+    if (evt.target.id === "board-container") {
+      prevStatuses = {};
+      evt.target.querySelectorAll("tr[data-dep-id]").forEach(function(tr) {
+        prevStatuses[tr.dataset.depId] = tr.dataset.status;
+      });
+    }
+  });
+
+  // Бесшовная инициализация и Flip-перелёт после HTMX-замены без скачка кадра
+  document.body.addEventListener("htmx:afterSwap", function(evt) {
+    if (!evt.target) return;
+
+    if (evt.target.id === "main-content") {
+      window.syncActiveNav();
+      window.initIcons();
+      if (window.basecoat && typeof window.basecoat.initAll === "function") {
+        window.basecoat.initAll();
+      }
+      window.initRichControls();
+      window.updateRefreshTimestamp();
+      window.highlightImminentDepartures();
+      window.BoardFilter.snapshot();
+      window.attachBoardAutoAnimate();
+      window.initSlidingTabs();
+
+      const newPlaneWrap = evt.target.querySelector("[data-flip-plane]");
+      const newSearch = evt.target.querySelector("[data-flip-search]");
+      const flip = heroFlipState;
+      heroFlipState = null;
+
+      if (!reduceMotion && window.gsap && flip && newPlaneWrap && newSearch) {
+        const nextPlaneRect = newPlaneWrap.getBoundingClientRect();
+        const nextSearchRect = newSearch.getBoundingClientRect();
+        const dxPlane = flip.plane.left - nextPlaneRect.left;
+        const dyPlane = flip.plane.top - nextPlaneRect.top;
+
+        if (Math.abs(dxPlane) > 80) {
+          const dxSearch = flip.search.left - nextSearchRect.left;
+          const dySearch = flip.search.top - nextSearchRect.top;
+          const goingRight = dxPlane < 0;
+
+          // Сразу фиксируем начальные координаты в том же тике — без мигания 1 кадра
+          window.gsap.set(newPlaneWrap, { x: dxPlane, y: dyPlane, rotation: 0, scale: 0.97 });
+          window.gsap.set(newSearch, { x: dxSearch, y: dySearch });
+
+          newPlaneWrap.classList.add("is-flying");
+          const tl = window.gsap.timeline({
+            onComplete: function() {
+              newPlaneWrap.classList.remove("is-flying");
+              window.startIdlePlane();
+            }
+          });
+
+          tl.to(newPlaneWrap, {
+            x: dxPlane * 0.45,
+            y: dyPlane * 0.4 - 18,
+            rotation: goingRight ? 5 : -5,
+            scale: 1.03,
+            duration: 0.30,
+            ease: "power2.in"
+          }).to(newPlaneWrap, {
+            x: 0, y: 0, rotation: 0, scale: 1,
+            duration: 0.42, ease: "power3.out", clearProps: "transform"
+          });
+
+          window.gsap.to(newSearch, {
+            x: 0, y: 0, duration: 0.62, delay: 0.03, ease: "power3.inOut", clearProps: "transform"
+          });
+
+          const bodyBlocks = evt.target.querySelectorAll(".board-controls, .scroll");
+          if (bodyBlocks.length > 0) {
+            window.gsap.fromTo(
+              bodyBlocks,
+              { opacity: 0, y: 10 },
+              { opacity: 1, y: 0, duration: 0.32, delay: 0.24, ease: "power2.out", clearProps: "transform,opacity" }
+            );
+          }
+          return;
+        }
+      }
+
+      window.startIdlePlane();
+      if (!reduceMotion && window.gsap) {
+        window.gsap.fromTo(
+          evt.target,
+          { opacity: 0.35 },
+          { opacity: 1, duration: 0.20, ease: "power2.out", clearProps: "opacity" }
+        );
+      }
+      return;
+    }
+
+    if (evt.target.id !== "board-container") return;
+    window.initIcons();
+    if (window.basecoat && typeof window.basecoat.initAll === "function") {
+      window.basecoat.initAll();
+    }
+    window.updateRefreshTimestamp();
+    window.highlightImminentDepartures();
+    window.BoardFilter.snapshot();
+    const input = document.querySelector("[data-live-filter]");
+    window.BoardFilter.apply(input ? input.value : "");
+    window.attachBoardAutoAnimate();
+
+    if (!reduceMotion && window.gsap) {
+      evt.target.querySelectorAll("tr[data-dep-id]").forEach(function(tr) {
+        const id = tr.dataset.depId;
+        const nextStatus = tr.dataset.status;
+        if (prevStatuses[id] && prevStatuses[id] !== nextStatus) {
+          const badge = tr.querySelector(".st");
+          if (badge) {
+            window.gsap.fromTo(
+              badge,
+              { rotateX: -90, opacity: 0, transformPerspective: 400 },
+              { rotateX: 0, opacity: 1, duration: 0.38, ease: "power2.out" }
+            );
+          }
+        }
+      });
+    }
+  });
+
+  // Фокус на поле быстрого поиска по клавише "/"
+  document.addEventListener("keydown", function(evt) {
+    if (evt.key !== "/" || evt.ctrlKey || evt.metaKey || evt.altKey) return;
+    const tag = evt.target && evt.target.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (evt.target && evt.target.isContentEditable)) {
+      return;
+    }
+    const input = document.querySelector("[data-live-filter]");
+    if (input) {
+      evt.preventDefault();
+      input.focus();
+      input.select();
+    }
+  });
+
+  document.addEventListener("DOMContentLoaded", function() {
+    window.initIcons();
+    window.initRichControls();
+    window.updateRefreshTimestamp();
+    window.highlightImminentDepartures();
+    window.BoardFilter.snapshot();
+    window.attachBoardAutoAnimate();
+    window.initSlidingTabs();
+    window.startIdlePlane();
+
+    const nav = document.getElementById("site-nav");
+    if (nav) {
+      window.addEventListener("scroll", function() {
+        nav.classList.toggle("scrolled", window.scrollY > 8);
+      }, { passive: true });
+    }
+
+    const toggle = document.getElementById("nav-toggle");
+    const links = document.getElementById("nav-links");
+    if (toggle && links) {
+      toggle.addEventListener("click", function() {
+        links.classList.toggle("open");
+      });
+    }
+
+    const hmEl = document.getElementById("ops-clock-hm");
+    const secEl = document.getElementById("ops-clock-sec");
+    if (hmEl && secEl) {
+      const tick = function() {
+        const now = new Date();
+        hmEl.textContent = now.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        secEl.textContent = ":" + String(now.getSeconds()).padStart(2, "0");
+      };
+      tick();
+      setInterval(tick, 1000);
+    }
+  });
+
+  window.addEventListener("resize", window.initSlidingTabs);
+  window.addEventListener("autoanimate:ready", window.attachBoardAutoAnimate);
+})();
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

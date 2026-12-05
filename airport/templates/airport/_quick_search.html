@@ -1,0 +1,21 @@
+{# Единое поле быстрого поиска для таблиц (40px, очистка и горячая клавиша "/") #}
+<div class="quick-box">
+  <i data-lucide="search" aria-hidden="true"></i>
+  <input type="text"
+         data-live-filter
+         x-model="q"
+         @input="window.BoardFilter.apply(q)"
+         placeholder="Код, город или название"
+         aria-label="{{ label|default:'Код, город или название' }}">
+  <button type="button"
+          class="quick-clear"
+          x-show="q"
+          x-cloak
+          @click="q = ''; window.BoardFilter.apply('')"
+          data-tooltip="Очистить поиск"
+          data-side="bottom"
+          aria-label="Очистить поиск">
+    <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+  </button>
+  <kbd class="key-hint" x-show="!q" aria-hidden="true">/</kbd>
+</div>

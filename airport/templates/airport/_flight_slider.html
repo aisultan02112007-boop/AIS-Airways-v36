@@ -1,0 +1,13 @@
+{# Единый ползунок «Открыть рейс» (~96px, клик / Enter / Space / перетаскивание >= 70%) #}
+<div class="flight-slider" data-flight-slider>
+  <a class="flight-slider-link"
+     href="{% url 'flight_detail' flight.pk %}"
+     aria-label="Открыть рейс {{ flight.full_number }}">
+    <span class="flight-slider-track" aria-hidden="true">
+      <span class="flight-slider-label">Открыть</span>
+      <span class="flight-slider-knob">
+        <i data-lucide="chevron-right" class="icon-sm" aria-hidden="true"></i>
+      </span>
+    </span>
+  </a>
+</div>

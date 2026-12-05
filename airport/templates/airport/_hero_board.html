@@ -1,0 +1,133 @@
+{# Общий Hero с пилюлей живого поиска и самолётом AIS Airways (зеркальный для «Расписания» и «Вылетов») #}
+<section class="hero-departures" aria-label="Поиск по расписанию и вылетам">
+  <div class="hero-clouds-bg" aria-hidden="true">
+    <svg class="hero-clouds-svg" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g class="ais-cloud-back">
+        <path d="M-40 230 C10 180 90 175 135 205 C185 150 285 150 330 200 C385 170 465 180 490 230 Z" fill="#f1f5f9"/>
+        <path d="M520 240 C570 195 645 190 690 215 C740 165 835 168 875 210 C930 180 1005 195 1030 240 Z" fill="#f4f7fb"/>
+        <path d="M1050 225 C1105 170 1200 165 1250 200 C1305 155 1405 160 1480 225 Z" fill="#f1f5f9"/>
+      </g>
+      <g class="ais-cloud-front">
+        <path d="M120 265 C175 215 255 215 300 245 C355 200 445 205 485 250 C540 220 610 235 635 270 L120 270 Z" fill="#f8fafc"/>
+        <path d="M780 265 C835 210 925 208 975 242 C1030 198 1135 202 1185 248 C1245 218 1335 225 1370 265 Z" fill="#f8fafc"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="hero-grid {% if hero_reverse %}hero-reverse{% endif %}">
+    <div class="hero-left">
+      <div class="hero-search-wrap" data-flip-search @click.outside="open = false">
+        <div class="hero-search-pill">
+          <input type="text"
+                 data-live-filter
+                 x-model="q"
+                 @focus="open = true"
+                 @input="open = true; window.BoardFilter.apply(q)"
+                 placeholder="{{ search_placeholder|default:'Номер рейса, город, авиакомпания' }}"
+                 aria-label="{{ search_placeholder|default:'Номер рейса, город, авиакомпания' }}">
+          <button type="button"
+                  class="quick-clear"
+                  x-show="q"
+                  x-cloak
+                  @click="q = ''; window.BoardFilter.apply('')"
+                  aria-label="Очистить поиск">
+            <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+          </button>
+          <i data-lucide="search" class="hero-search-icon" aria-hidden="true"></i>
+        </div>
+
+        {% if has_popover %}
+        <div class="search-popover" x-show="open" x-transition.opacity.duration.150ms x-cloak>
+          <div class="search-popover-top">
+            <input type="text"
+                   x-model="q"
+                   @input="window.BoardFilter.apply(q)"
+                   placeholder="{{ search_placeholder|default:'Номер рейса, город, авиакомпания' }}"
+                   aria-label="Быстрый поиск">
+            <button type="button" class="search-popover-close" @click="open = false" aria-label="Закрыть поиск">
+              <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+            </button>
+          </div>
+          <div class="search-popover-bar">
+            <span class="search-popover-hint">Совпадения на текущей странице</span>
+            <a href="{% url 'search' %}" class="search-popover-hint">Расширенный поиск →</a>
+          </div>
+          <div class="search-popover-list">
+            <template x-for="item in filtered()" :key="item.num + item.time">
+              <a :href="item.url" class="search-popover-item">
+                <span class="sp-time" x-text="item.time"></span>
+                <span>
+                  <span class="sp-city" x-text="item.city"></span>
+                  <span class="sp-num" x-text="item.num"></span>
+                </span>
+                <span class="sp-logo">
+                  <img :src="item.logo" :alt="item.code" loading="lazy">
+                </span>
+                <i data-lucide="chevron-right" class="icon-sm sp-chevron" aria-hidden="true"></i>
+              </a>
+            </template>
+            <div class="search-popover-empty" x-show="filtered().length === 0">
+              Ничего не найдено
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if user.role != 'viewer' and add_url %}
+      <div class="hero-add-row">
+        <a class="btn primary" href="{{ add_url }}"><i data-lucide="plus" aria-hidden="true"></i> {{ add_label }}</a>
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="hero-art" data-flip-plane aria-hidden="true">
+      <svg class="hero-svg" viewBox="0 0 500 225" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="aisBodyGrad" x1="95" y1="160" x2="390" y2="55" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#036296"/>
+            <stop offset="50%" stop-color="#0D8FC9"/>
+            <stop offset="100%" stop-color="#50C2ED"/>
+          </linearGradient>
+          <linearGradient id="aisWingGrad" x1="160" y1="130" x2="310" y2="185" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#036296"/>
+            <stop offset="100%" stop-color="#50C2ED"/>
+          </linearGradient>
+          <linearGradient id="aisTrailGrad" x1="10" y1="135" x2="140" y2="135" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#50C2ED" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#0D8FC9" stop-opacity="0.55"/>
+          </linearGradient>
+        </defs>
+
+        <g class="ais-plane-group">
+          {# Воздушный инверсионный шлейф за хвостом и крылом #}
+          <g class="ais-contrails">
+            <path d="M16 126 Q66 124 118 128" stroke="url(#aisTrailGrad)" stroke-width="2.5" stroke-linecap="round" class="ais-contrail"/>
+            <path d="M28 139 Q78 138 124 136" stroke="url(#aisTrailGrad)" stroke-width="1.8" stroke-linecap="round" class="ais-contrail slow"/>
+            <path d="M72 174 Q120 173 168 172" stroke="url(#aisTrailGrad)" stroke-width="2" stroke-linecap="round" class="ais-contrail"/>
+            <circle cx="88" cy="127" r="4" fill="#E8F4FC" opacity="0.85"/>
+            <circle cx="66" cy="130" r="3" fill="#E8F4FC" opacity="0.65"/>
+            <circle cx="132" cy="173" r="3.5" fill="#E8F4FC" opacity="0.75"/>
+          </g>
+
+          <path d="M244 109 L268 67 L286 65 L282 109 Z" fill="#0D8FC9" opacity="0.86"/>
+          <path d="M138 119 L106 47 L134 43 L182 111 Z" fill="url(#aisBodyGrad)"/>
+          <path d="M118 67 C124 56 131 55 138 64 C142 69 147 68 151 64 C155 61 160 63 160 68 C155 68 152 72 152 77 C146 75 138 73 130 68 C126 66 122 67 118 67 Z" fill="#ffffff" opacity="0.95"/>
+          <path d="M136 121 L94 123 L104 111 L154 111 Z" fill="#08162c"/>
+          <path d="M126 123 C166 111 266 101 364 113 C402 117 426 129 434 141 C436 148 424 157 396 155 C316 149 206 141 132 133 C122 132 120 125 126 123 Z" fill="#ffffff" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="M132 131 C210 137 316 145 396 151 C418 153 430 148 433 143 C424 151 404 157 376 155 C298 149 202 141 132 133 Z" fill="url(#aisBodyGrad)"/>
+          <text x="206" y="125" fill="#036296" font-family="Cinzel, Georgia, serif" font-size="9.5" font-weight="700" letter-spacing="1.6">AIS AIRWAYS</text>
+          <path d="M396 126 C407 127 416 130 422 135 L408 137 C401 135 397 131 396 126 Z" fill="#08162c"/>
+          <g fill="#08162c" opacity="0.65">
+            <circle cx="378" cy="129" r="1.8"/><circle cx="366" cy="128" r="1.8"/><circle cx="354" cy="127" r="1.8"/>
+            <circle cx="342" cy="126" r="1.8"/><circle cx="330" cy="125" r="1.8"/><circle cx="318" cy="125" r="1.8"/>
+            <circle cx="306" cy="124" r="1.8"/><circle cx="294" cy="124" r="1.8"/><circle cx="282" cy="124" r="1.8"/>
+          </g>
+          <path d="M254 133 L168 171 L196 179 L314 137 Z" fill="url(#aisWingGrad)"/>
+          <ellipse cx="238" cy="163" rx="15" ry="9" transform="rotate(-12 238 163)" fill="#08162c"/>
+          <ellipse cx="245" cy="162" rx="10" ry="6" transform="rotate(-12 245 162)" fill="#50C2ED"/>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>

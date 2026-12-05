@@ -1,0 +1,142 @@
+{% extends "airport/base.html" %}
+{% block title %}{% if flight %}Рейс {{ flight.full_number }}{% else %}Новый рейс{% endif %}{% endblock %}
+{% block content %}
+<div class="form-shell">
+  <a class="back-link" href="{% url 'flights' %}">
+    <i data-lucide="arrow-left" aria-hidden="true"></i>
+    <span>К расписанию рейсов</span>
+  </a>
+
+  <div class="page-title-row">
+    <div>
+      <h1>{% if flight %}Рейс {{ flight.full_number }}{% else %}Новый рейс{% endif %}</h1>
+      <p class="sub">Постоянное описание маршрута. Цена и статус задаются у конкретных вылетов.</p>
+    </div>
+  </div>
+
+  <form method="post" class="form-card panel" hx-boost="false">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+    <div class="form-section">
+      <div class="auth-alert" role="alert">{{ form.non_field_errors }}</div>
+    </div>
+    {% endif %}
+
+    <div class="form-section">
+      <h2 class="form-section-title">Перевозчик и маршрут</h2>
+      <div class="form-grid-2">
+        <div class="field">
+          <label for="{{ form.airline.id_for_label }}">{{ form.airline.label }}</label>
+          {{ form.airline }}
+          {{ form.airline.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.number.id_for_label }}">{{ form.number.label }}</label>
+          {{ form.number }}
+          {{ form.number.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.origin.id_for_label }}">{{ form.origin.label }}</label>
+          {{ form.origin }}
+          {{ form.origin.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.destination.id_for_label }}">{{ form.destination.label }}</label>
+          {{ form.destination }}
+          {{ form.destination.errors }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2 class="form-section-title">Расписание вылета</h2>
+      <div class="form-grid-2">
+        <div class="field form-span-2 wd-pills">
+          <label>{{ form.weekdays.label }}</label>
+          {{ form.weekdays }}
+          {{ form.weekdays.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.local_time.id_for_label }}">{{ form.local_time.label }}</label>
+          {{ form.local_time }}
+          {{ form.local_time.errors }}
+        </div>
+        <div class="field">
+          <label for="{{ form.active.id_for_label }}">Статус в расписании</label>
+          <label class="toggle-row" for="{{ form.active.id_for_label }}">
+            {{ form.active }}
+            <span>{{ form.active.label }}</span>
+          </label>
+          {{ form.active.errors }}
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2 class="form-section-title">Промежуточные посадки</h2>
+      {{ formset.management_form }}
+      {% if formset.non_form_errors %}
+      <div class="auth-alert" role="alert">{{ formset.non_form_errors }}</div>
+      {% endif %}
+
+      <div class="stops-box">
+        <table class="plain" id="stops-table">
+          <thead>
+            <tr>
+              <th scope="col">Аэропорт посадки</th>
+              <th scope="col" class="seq-cell">Порядок</th>
+              <th scope="col" class="del-cell">Удалить</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in formset %}
+            <tr>{{ f.id }}
+              <td>{{ f.airport }}{{ f.airport.errors }}</td>
+              <td class="seq-cell">{{ f.sequence_no }}{{ f.sequence_no.errors }}{{ f.non_field_errors }}</td>
+              <td class="del-cell">{% if f.instance.pk %}{{ f.DELETE }}{% else %}—{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+
+      <template id="empty-stop-row">
+        <tr>{{ formset.empty_form.id }}
+          <td>{{ formset.empty_form.airport }}</td>
+          <td class="seq-cell">{{ formset.empty_form.sequence_no }}</td>
+          <td class="del-cell">—</td>
+        </tr>
+      </template>
+
+      <button type="button" class="btn ghost" id="add-stop-btn">
+        <i data-lucide="plus" aria-hidden="true"></i> Добавить посадку
+      </button>
+    </div>
+
+    <div class="form-actions">
+      <a class="btn ghost" href="{% url 'flights' %}">Отмена</a>
+      <button type="submit" class="primary">Сохранить рейс</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener("click", function(evt) {
+  const btn = evt.target.closest("#add-stop-btn");
+  if (!btn) return;
+  const totalInput = document.getElementById("id_stops-TOTAL_FORMS");
+  const tplEl = document.getElementById("empty-stop-row");
+  const tbody = document.querySelector("#stops-table tbody");
+  if (!totalInput || !tplEl || !tbody) return;
+  const idx = parseInt(totalInput.value, 10);
+  const html = tplEl.innerHTML.replaceAll("__prefix__", idx);
+  tbody.insertAdjacentHTML("beforeend", html);
+  totalInput.value = idx + 1;
+  if (typeof window.initRichControls === "function") {
+    window.initRichControls();
+  }
+});
+</script>
+{% endblock %}
