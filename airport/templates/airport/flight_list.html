@@ -111,7 +111,7 @@
                       data-search-text="{{ f.full_number }} {{ f.airline.name }} {{ f.airline.code }} {{ f.origin.city }} {{ f.destination.city }} {{ f.origin.code }} {{ f.destination.code }} {% if f.active %}Действует{% else %}В архиве{% endif %}">
                     <td class="col-time"><span class="flight-time-main">{{ f.local_time|time:"H:i" }}</span></td>
                     <td class="col-route">
-                      <span class="route-city-main">{{ f.origin.city }} → {{ f.destination.city }}</span>
+                      <span class="route-city-main">{{ f.origin.city }} <span class="route-arrow" aria-hidden="true">→</span> {{ f.destination.city }}</span>
                       <span class="route-sub">{{ f.origin.code }} — {{ f.destination.code }}</span>
                     </td>
                     <td class="col-flight">
@@ -120,9 +120,9 @@
                           <img src="{% airline_logo_url f.airline.code %}" alt="Логотип {{ f.airline.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
                           <span class="carrier-fallback">{{ f.airline.code }}</span>
                         </span>
-                        <div>
-                          <a class="flight-num-link" href="{% url 'flight_detail' f.pk %}">{{ f.full_number }}</a><br>
-                          <small>{{ f.airline.name }}</small>
+                        <div class="flight-meta">
+                          <a class="flight-num-link" href="{% url 'flight_detail' f.pk %}">{{ f.full_number }}</a>
+                          <small class="carrier-name">{{ f.airline.name }}</small>
                         </div>
                       </div>
                     </td>
