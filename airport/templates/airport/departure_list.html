@@ -46,7 +46,7 @@
               <div class="board-zone-in">
                 <div class="board-controls">
                   <div class="toolbar-left">
-                    <div class="seg" role="group" aria-label="Фильтр по статусу" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
+                    <div class="seg" role="group" aria-label="Фильтр по статусу" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML" hx-push-url="true">
                       <a href="?sort={{ sort }}&status=all" {% if status_filter == 'all' %}class="active"{% endif %}>
                         <span>Все</span>
                         <span class="seg-count">{{ stats.total_count }}</span>
@@ -70,7 +70,7 @@
                       {% endif %}
                     </div>
                     <span class="toolbar-sep" aria-hidden="true"></span>
-                    <div class="seg" role="group" aria-label="Сортировка вылетов" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
+                    <div class="seg" role="group" aria-label="Сортировка вылетов" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML" hx-push-url="true">
                       <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
                       <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
                       <a href="?{% if query %}{{ query }}&{% endif %}sort=price" {% if sort == 'price' %}class="active"{% endif %}>Цена</a>
@@ -82,7 +82,7 @@
                     {% if user.role != 'viewer' %}
                     <a class="btn primary" href="{{ add_dep_url }}"><i data-lucide="plus" aria-hidden="true"></i> Добавить вылет</a>
                     {% endif %}
-                    <div class="pager-pill" aria-label="Страницы табло" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
+                    <div class="pager-pill" aria-label="Страницы табло" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML" hx-push-url="true">
                       {% if page.has_previous %}
                       <a class="pager-arrow" href="?{% if query %}{{ query }}&{% endif %}sort={{ sort }}&page={{ page.previous_page_number }}" aria-label="Предыдущая страница">
                         <i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i>

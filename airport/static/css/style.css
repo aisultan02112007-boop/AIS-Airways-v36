@@ -1,45 +1,46 @@
-/* AIS Airways · Единая чистая таблица стилей (v48 — Zurich Close-Focus & Sticky FIDS Frame) */
+/* AIS Airways · Единая чистая таблица стилей (v49 — Open Zurich Board & Strict 60-30-10 Hierarchy) */
 :root{
   --corridor:1140px;
-  --sticky-bar-h:65px;
-  /* Точные токены Zurich Airport (:root flughafen-zuerich.ch) */
-  --navy:#0a0a82;
-  --navy-2:#08086a;
-  --navy-3:#0a0a82;
+  --sticky-bar-h:64px;
+  /* Строгая схема 60-30-10: 60% чистый белый, 30% графит/серый, 10% дозированный брендовый синий */
+  --navy:#18181b;
+  --navy-2:#27272a;
+  --navy-3:#3f3f46;
   --signal:#1415fa;
   --signal-hover:#0f10d6;
   --brand:#1415fa;
   --brand-dark:#0f10d6;
   --brand-light:#5b5cfb;
-  --brand-wash:#f0f0ff;
+  --brand-wash:#f4f5ff;
 
   --bg:#ffffff;
-  --subtle:#f7f7fb;
+  --subtle:#f6f7f9;
   --surface:#ffffff;
-  --surface-alt:#f7f7fb;
-  --ink:#141432;
-  --muted:#636f99;
-  --line:#d9dce7;
-  --line-strong:#d9dce7;
+  --surface-alt:#f6f7f9;
+  --ink:#18181b;
+  --muted:#71717a;
+  --line:#eef0f4;
+  --line-strong:#e4e7ec;
 
-  --ok-fg:#047857; --ok-bg:#ecfdf5; --ok-bd:#a7f3d0;
+  --ok-fg:#065f46; --ok-bg:#f0fdf4; --ok-bd:#bbf7d0;
   --warn-fg:#b45309; --warn-bg:#fffbeb; --warn-bd:#fde68a;
   --bad-fg:#b91c1c; --bad-bg:#fef2f2; --bad-bd:#fecaca;
-  --off-fg:#636f99; --off-bg:#f7f7fb; --off-bd:#d9dce7;
+  --off-fg:#71717a; --off-bg:#f6f7f9; --off-bd:#e4e7ec;
 
-  --shadow:0 2px 16px rgba(10,10,130,.06);
-  --shadow-lg:0 16px 42px rgba(10,10,130,.10);
-  --shadow-pill:0 2px 16px rgba(10,10,130,.08),0 1px 2px rgba(10,10,130,.16);
-  --shadow-pill-hover:0 4px 20px rgba(10,10,130,.12),0 1px 2px rgba(10,10,130,.18),0 0 0 12px rgba(217,220,231,.2);
-  --shadow-card:0 2px 24px rgba(10,10,130,.07),0 1px 2px rgba(10,10,130,.10);
-  --dur-2:0.10s;
+  --shadow:0 2px 14px rgba(15,23,42,.05);
+  --shadow-lg:0 16px 40px rgba(15,23,42,.08);
+  --shadow-pill:0 1px 3px rgba(15,23,42,.05);
+  --shadow-pill-hover:0 3px 10px rgba(15,23,42,.08);
+  --shadow-card:0 2px 20px rgba(15,23,42,.05);
+  --dur-2:0.12s;
   --dur-3:0.16s;
   --dur-4:0.22s;
   --ease:cubic-bezier(0.22, 1, 0.36, 1);
 
   --sans:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   --brand-font:var(--sans);
-  --mono:"JetBrains Mono",ui-monospace,"SF Mono","Cascadia Mono",Consolas,monospace;
+  /* Единый чистый швейцарский гротеск без программистского моноширинного нуля */
+  --mono:var(--sans);
 
   /* Переменные Basecoat под палитру Zurich Airport */
   --background:#ffffff;
@@ -217,20 +218,20 @@ main{width:100%;max-width:var(--corridor);margin:0 auto;padding:24px 28px 68px}
 }
 .page-title-row .terminal-sign{margin-bottom:0}
 .terminal-sign-badge{
-  width:50px;height:50px;border-radius:14px;flex-shrink:0;
-  background:var(--brand-wash);border:1px solid rgba(20,21,250,.15);
-  color:var(--brand);display:inline-flex;align-items:center;justify-content:center;
+  width:48px;height:48px;border-radius:12px;flex-shrink:0;
+  background:#f6f7f9;border:1px solid #e4e7ec;
+  color:#18181b;display:inline-flex;align-items:center;justify-content:center;
 }
-.terminal-sign-icon{width:31px;height:27px;display:block;color:currentColor}
-.terminal-sign-lucide{width:26px;height:26px;color:currentColor}
+.terminal-sign-icon{width:30px;height:26px;display:block;color:currentColor}
+.terminal-sign-lucide{width:24px;height:24px;color:currentColor}
 .terminal-sign-title{
-  margin:0;font-size:38px;line-height:1.06;font-weight:800;letter-spacing:-.03em;color:var(--navy);
+  margin:0;font-size:36px;line-height:1.08;font-weight:700;letter-spacing:-.028em;color:#111827;
 }
 .terminal-sign-count{
   display:inline-flex;align-items:center;justify-content:center;
-  height:30px;min-width:36px;padding:0 11px;border-radius:999px;
-  background:#eef2fb;border:1px solid #d5ddec;
-  font-family:var(--mono);font-size:14px;font-weight:700;color:var(--navy);
+  height:28px;min-width:34px;padding:0 10px;border-radius:999px;
+  background:#f6f7f9;border:1px solid #e4e7ec;
+  font-family:var(--sans);font-size:13.5px;font-weight:500;color:#71717a;
   font-variant-numeric:tabular-nums;
 }
 
@@ -248,8 +249,8 @@ main{width:100%;max-width:var(--corridor);margin:0 auto;padding:24px 28px 68px}
 .btn.primary:hover,button.primary:hover{background:var(--brand-dark);border-color:var(--brand-dark);color:#ffffff}
 .btn.ghost,button.ghost{background:#fff;color:var(--ink);border:1px solid var(--line-strong)}
 .btn.ghost:hover,button.ghost:hover{background:var(--surface-alt);border-color:var(--brand);color:var(--brand-dark)}
-button.link{height:auto;padding:0;background:none;border:0;color:var(--brand-dark);font-weight:600;font-size:14.5px;cursor:pointer;border-radius:4px}
-button.link:hover{background:none;text-decoration:underline;color:var(--brand)}
+button.link{height:auto;padding:5px 9px;background:none;border:0;color:#71717a;font-weight:400;font-size:14.5px;cursor:pointer;border-radius:6px}
+button.link:hover{background:#eceef2;text-decoration:none;color:#111827}
 form.inline{display:inline;margin:0}
 
 /* Hero секция Zurich Airport (мягкая воздушная дымка и чисто-белые облака #FFFFFF, как на референсе) */
@@ -401,67 +402,70 @@ form.inline{display:inline;margin:0}
 .big-tab.active{color:var(--brand)}
 .big-tab.active::after{background:var(--brand)}
 
-/* Рабочая секция табло: фиксированная верхняя рамка при прокрутке и собранный центральный коридор */
+/* Открытая воздушная зона табло на чистом белом фоне #FFFFFF без внешних коробок (Flughafen Zürich) */
 .board-zone{
   width:100vw;margin-left:calc(50% - 50vw);
   margin-bottom:-68px;padding:0 0 64px;
-  min-height:460px;
-  border-top:1px solid #d8e0ef;
-  background:linear-gradient(180deg,#f1f5fc 0%,#f7f9fd 240px,#ffffff 100%);
+  min-height:420px;
+  border-top:1px solid #eef0f4;
+  background:#ffffff;
 }
 .board-zone-in{
   width:100%;max-width:var(--corridor);margin:0 auto;padding:0 28px;
 }
 .board-sticky-bar{
   position:sticky;top:0;z-index:38;
-  background:#f3f6fc;
-  border-bottom:1px solid #d5ddec;
-  margin-bottom:18px;
+  background:rgba(255,255,255,.97);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+  border-bottom:1px solid #eef0f4;
+  box-shadow:0 4px 16px rgba(15,23,42,.025);
+  margin-bottom:6px;
 }
 .board-controls{
   position:relative;opacity:1;transition:none;
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;
-  min-height:64px;padding:10px 0;margin-bottom:0;
+  min-height:62px;padding:10px 0;margin-bottom:0;
 }
 .board-controls-right{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
 .board-controls .btn{height:40px;padding:0 18px;font-size:14.5px}
 .pager-pill{
-  display:inline-flex;align-items:center;height:40px;
-  background:#ffffff;border:1px solid #d5ddec;border-radius:999px;
-  box-shadow:0 1px 3px rgba(10,10,130,.06);overflow:hidden;
+  display:inline-flex;align-items:center;height:38px;
+  background:#ffffff;border:1px solid #e4e7ec;border-radius:999px;
+  box-shadow:none;overflow:hidden;
 }
 .pager-arrow{
   display:inline-flex;align-items:center;justify-content:center;
-  width:42px;height:100%;color:var(--navy);text-decoration:none;
+  width:40px;height:100%;color:#52525b;text-decoration:none;
   transition:background-color var(--dur-3) var(--ease),color var(--dur-3) var(--ease);
 }
-.pager-arrow:hover{background:var(--brand-wash);color:var(--brand-dark);text-decoration:none}
-.pager-arrow.disabled{opacity:.35;cursor:not-allowed;pointer-events:none}
+.pager-arrow:hover{background:#f6f7f9;color:#111827;text-decoration:none}
+.pager-arrow.disabled{opacity:.32;cursor:not-allowed;pointer-events:none}
 .pager-mid{
   display:inline-flex;align-items:center;justify-content:center;height:100%;padding:0 12px;
-  border-left:1px solid var(--line);border-right:1px solid var(--line);
-  font-family:var(--mono);font-size:13.5px;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;
+  border-left:1px solid #eef0f4;border-right:1px solid #eef0f4;
+  font-family:var(--sans);font-size:13.5px;font-weight:400;color:#52525b;font-variant-numeric:tabular-nums;
 }
 
-/* Цельная терминальная рамка табло (устойчива даже при 3–5 рейсах) */
+/* Открытый лист табло без внешней рамки-коробки */
 .board-frame{
   background:#ffffff;
-  border:1px solid #d5ddec;
-  border-radius:16px;
-  box-shadow:0 8px 28px rgba(10,10,130,.05);
+  border:0;
+  border-radius:0;
+  box-shadow:none;
 }
 .board-frame .scroll{
-  border:0;border-radius:16px 16px 0 0;
+  border:0;border-radius:0;
 }
 .board-frame-foot{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 18px;
-  padding:13px 20px;
-  background:#f8fafd;
-  border-top:1px solid #dce3f0;
-  border-radius:0 0 16px 16px;
-  font-size:13px;font-weight:500;color:#586589;
+  padding:18px 8px 4px;
+  background:transparent;
+  border-top:1px solid #eef0f4;
+  border-radius:0;
+  font-size:13px;font-weight:400;color:#8e95a2;
 }
-.board-frame-foot .num{font-size:13px;font-weight:700;color:var(--navy)}
+.board-frame-foot .num{font-size:13px;font-weight:500;color:#52525b}
 
 /* Перетаскиваемые вкладки (Справочники / Пользователи) */
 .sliding-tabs{
@@ -493,15 +497,17 @@ form.inline{display:inline;margin:0}
 .toolbar-left{display:flex;align-items:center;flex-wrap:wrap;gap:12px 18px}
 .toolbar-sep{width:1px;height:22px;background:var(--line-strong)}
 
-.seg{display:inline-flex;align-items:center;gap:3px;min-height:38px;flex-wrap:wrap}
+/* Лёгкие и воздушные кнопки фильтров (30% нейтральная палитра без тяжёлого давления) */
+.seg{display:inline-flex;align-items:center;gap:4px;min-height:36px;flex-wrap:wrap}
 .seg a{
-  display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border-radius:999px;
-  font-size:14.5px;font-weight:600;color:#3b476b;text-decoration:none;border:1px solid transparent;
+  display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:999px;
+  font-size:14px;font-weight:400;color:#71717a;text-decoration:none;border:1px solid transparent;
   transition:background-color var(--dur-3) var(--ease),color var(--dur-3) var(--ease),border-color var(--dur-3) var(--ease);
 }
-.seg a:hover{color:var(--navy);background:rgba(255,255,255,.78);text-decoration:none}
-.seg a.active{background:#ffffff;color:var(--navy);font-weight:700;border-color:#cfd8ea;box-shadow:0 2px 6px rgba(10,10,130,.07)}
-.seg-count{font-family:var(--mono);font-size:12.5px;font-weight:500;font-variant-numeric:tabular-nums;opacity:.82}
+.seg a:hover{color:#18181b;background:#f6f7f9;text-decoration:none}
+.seg a.active{background:#f4f5f7;color:#111827;font-weight:600;border-color:#e4e7ec;box-shadow:none}
+.seg-count{font-family:var(--sans);font-size:12.5px;font-weight:400;color:#8e95a2;font-variant-numeric:tabular-nums}
+.seg a.active .seg-count{color:#52525b}
 .seg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
 .seg-dot.ok{background:var(--ok-fg)}
 .seg-dot.off{background:var(--off-fg)}
@@ -526,154 +532,177 @@ form.inline{display:inline;margin:0}
   font-family:var(--mono);font-size:11.5px;font-weight:600;color:var(--muted);flex-shrink:0;user-select:none;
 }
 
-/* Таблицы (собранная плотная вёрстка, фиксированная шапка колонок и горизонтальная сцепка строк) */
+/* Открытый список рейсов в стиле табло Flughafen Zürich (чистый белый лист, 0 коробок, акцент ТОЛЬКО на городе) */
 .scroll{
   overflow-x:auto;-webkit-overflow-scrolling:touch;background:#ffffff;opacity:1;transition:none;
-  border:1px solid #d5ddec;border-radius:16px;
+  border:0;border-radius:0;
 }
-/* На десктопе открываем поток, чтобы thead th фиксировался строго под .board-sticky-bar при прокрутке */
 @media (min-width:861px){
   .board-zone .scroll{overflow:visible}
   .board-zone .plain th,
   .board-zone .board th{
     position:sticky;
-    top:var(--sticky-bar-h, 65px);
+    top:var(--sticky-bar-h, 64px);
     z-index:36;
     background:#ffffff;
-    box-shadow:inset 0 -1.5px 0 #cbd5e1, 0 4px 10px rgba(10,10,130,.04);
+    box-shadow:inset 0 -1px 0 #eef0f4;
   }
-  .board-zone .plain thead th:first-child,
-  .board-zone .board thead th:first-child{border-top-left-radius:15px}
-  .board-zone .plain thead th:last-child,
-  .board-zone .board thead th:last-child{border-top-right-radius:15px}
 }
 table{width:100%;border-collapse:collapse;background:#ffffff}
 .plain th,.board th{
-  font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;
-  color:#526085;background:#ffffff;
-  text-align:left;padding:14px 16px;border-bottom:1.5px solid #cbd5e1;white-space:nowrap;
+  font-size:13px;font-weight:400;text-transform:none;letter-spacing:0;
+  color:#8e95a2;background:#ffffff;
+  text-align:left;padding:12px 16px;border-bottom:1px solid #eef0f4;white-space:nowrap;
 }
 .plain td,.board td{
-  padding:17px 16px;border-bottom:1px solid #dce3f0;vertical-align:middle;background:#ffffff;
-  transition:background-color var(--dur-2) var(--ease),box-shadow var(--dur-2) var(--ease);
+  padding:22px 16px;border-bottom:1px solid #eef0f4;vertical-align:middle;background:#ffffff;
+  transition:background-color var(--dur-2) var(--ease);
 }
-/* Мягкое чередование тонов строк для уверенного ведения взгляда по горизонтали */
-.plain tbody tr:nth-child(even):not(.empty-filter-row) td{background:#fafbfd}
-.board tbody tr:nth-child(even):not(.day):not(.empty-filter-row) td{background:#fafbfd}
-.plain tbody tr:last-child td,.board tbody tr:last-child td{border-bottom:0}
+.plain tbody tr:last-child td,.board tbody tr:last-child td{border-bottom:1px solid #eef0f4}
+/* Спокойная мягкая светло-серая подсветка строки при наведении (как строка Prague у Цюриха — без рамок и без синих полос) */
 .plain tbody tr:not(.empty-filter-row):hover td,
 .board tbody tr:not(.day):not(.empty-filter-row):hover td,
-.board tbody tr:not(.day):not(.empty-filter-row):focus-within td{background:#eef3ff}
-.plain tbody tr:not(.empty-filter-row):hover td:first-child,
-.board tbody tr:not(.day):not(.empty-filter-row):hover td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
-.plain tr.dim td{opacity:.58}
+.board tbody tr:not(.day):not(.empty-filter-row):focus-within td{background:#f5f6f8}
+@media (min-width:641px){
+  .plain tbody tr:not(.empty-filter-row) td:first-child,
+  .board tbody tr:not(.day):not(.empty-filter-row) td:first-child{border-radius:10px 0 0 10px}
+  .plain tbody tr:not(.empty-filter-row) td:last-child,
+  .board tbody tr:not(.day):not(.empty-filter-row) td:last-child{border-radius:0 10px 10px 0}
+}
+.plain tr.dim td{opacity:.56}
 
-/* Компактные сближенные пропорции колонок внутри 1140px коридора */
-.board .col-time{width:116px}
-.board .col-dest{width:28%}
+/* Пропорции колонок внутри 1140px коридора */
+.board .col-time{width:118px}
+.board .col-dest{width:30%}
 .board .col-flight{width:24%}
 .board .col-price{width:136px}
-.board .col-status{width:162px}
-.board .col-acts{width:120px}
+.board .col-status{width:154px}
+.board .col-acts{width:118px}
 
-.schedule-table .col-time{width:96px}
-.schedule-table .col-route{width:26%}
+.schedule-table .col-time{width:104px}
+.schedule-table .col-route{width:28%}
 .schedule-table .col-flight{width:21%}
-.schedule-table .col-days{width:206px}
-.schedule-table .col-stops{width:82px;text-align:center}
-.schedule-table .col-status{width:142px}
-.schedule-table .col-acts{width:166px}
+.schedule-table .col-days{width:204px}
+.schedule-table .col-stops{width:80px;text-align:center}
+.schedule-table .col-status{width:136px}
+.schedule-table .col-acts{width:162px}
 
-.num{font-family:var(--mono);font-weight:600;font-size:15.5px;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
-.flight-time-main{
-  font-family:var(--sans);font-size:24px;font-weight:700;letter-spacing:-.025em;
-  color:var(--navy);white-space:nowrap;font-feature-settings:"tnum" on,"lnum" on;
+/* Строгая иерархия весов: время, рейс и цена — 400 regular; город/маршрут — единственный 700 bold */
+.num{
+  font-family:var(--sans);font-weight:400;font-size:16.5px;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" on,"lnum" on;
+  white-space:nowrap;color:#27272a;
 }
-.route-city-main{font-size:19.5px;font-weight:700;color:var(--navy);letter-spacing:-.015em}
-.route-sub{display:block;margin-top:3px;font-family:var(--mono);font-size:13px;color:#526085;font-weight:500}
+.flight-time-main{
+  font-family:var(--sans);font-size:24px;font-weight:400;letter-spacing:-.02em;
+  color:#18181b;white-space:nowrap;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" on,"lnum" on;
+}
+.route-city-main{font-size:20.5px;font-weight:700;color:#111827;letter-spacing:-.018em}
+.route-sub{
+  display:block;margin-top:4px;font-family:var(--sans);font-size:13.5px;
+  color:#71717a;font-weight:400;font-variant-numeric:tabular-nums;
+}
 
-.flight-cell{display:flex;align-items:center;gap:12px}
+.flight-cell{display:flex;align-items:center;gap:14px}
+/* Мягкая едва заметная светлая подложка логотипа авиакомпании без грубой рамки */
 .carrier-box{
-  display:inline-flex;align-items:center;justify-content:center;width:54px;height:40px;
-  border-radius:7px;flex-shrink:0;background:#ffffff;border:1px solid #d5ddec;padding:4px 7px;
+  display:inline-flex;align-items:center;justify-content:center;width:52px;height:36px;
+  border-radius:8px;flex-shrink:0;background:#f8f9fb;border:1px solid #f1f3f6;padding:4px 7px;
 }
 .carrier-box img{width:100%;height:100%;object-fit:contain;display:block}
-.carrier-fallback{display:none;font-family:var(--mono);font-size:12px;font-weight:700;color:var(--navy)}
-td small{color:#5a678c;font-size:13px;font-weight:500}
+.carrier-fallback{display:none;font-family:var(--sans);font-size:12px;font-weight:600;color:#3f3f46}
+td small{color:#71717a;font-size:13.5px;font-weight:400}
 
-/* Колонка «Дни»: уверенная читаемость без тяжёлой тёмно-синей заливки и без растворения на фоне */
+/* Колонка «Дни»: спокойная нейтральная 30%-палитра */
 .wd{white-space:nowrap}
 .wd-inline{text-transform:none;letter-spacing:0}
 .wd i{
-  display:inline-block;width:26px;height:24px;line-height:22px;text-align:center;
-  font:500 11.5px/22px var(--sans);font-style:normal;margin-right:2px;border-radius:5px;
-  color:#94a3b8;border:1px solid #e2e8f0;background:#f8fafc;
+  display:inline-block;width:25px;height:23px;line-height:21px;text-align:center;
+  font:400 11.5px/21px var(--sans);font-style:normal;margin-right:2px;border-radius:5px;
+  color:#cbd5e1;border:1px solid transparent;background:transparent;
 }
 .wd i.on{
-  background:#e6edfc;border-color:#93a5cf;color:#0f172a;font-weight:700;
+  background:#f3f4f6;border-color:#e5e7eb;color:#27272a;font-weight:500;
 }
 
+/* Второстепенные служебные действия в строках: спокойный 30%-серый в покое, темнеют только при наведении */
 .acts{white-space:nowrap;text-align:right}
-.acts>*{margin-left:12px;font-size:14px;font-weight:600;vertical-align:middle}
+.acts>*{margin-left:8px;font-size:14.5px;font-weight:400;vertical-align:middle}
+.acts a:not(.row-chevron):not(.row-arrow){
+  display:inline-flex;align-items:center;padding:5px 9px;border-radius:6px;
+  color:#71717a;font-weight:400;text-decoration:none;
+  transition:background-color var(--dur-2) var(--ease),color var(--dur-2) var(--ease);
+}
+.acts a:not(.row-chevron):not(.row-arrow):hover{
+  background:#eceef2;color:#111827;text-decoration:none;
+}
 
-/* Табло вылетов: «близкие к глазу» крупные данные */
+/* Табло вылетов: чистый открытый ритм строк и разделителей дат */
 .board{table-layout:auto}
 .board tr.day td{
-  background:#eef2fa;color:#27345c;font-size:13px;font-weight:700;letter-spacing:.01em;
-  padding:11px 16px;border-bottom:1px solid #cfd8ea;
+  background:#ffffff;color:#71717a;font-size:13.5px;font-weight:500;letter-spacing:0;
+  padding:28px 16px 10px;border-bottom:1px solid #eef0f4;
 }
-.board tbody tr:not(.day):not(.empty-filter-row){height:82px}
+.board tr.day:first-child td{padding-top:16px}
+.board tbody tr:not(.day):not(.empty-filter-row){height:88px}
 .board .time{
-  font-family:var(--sans);font-size:24px;font-weight:700;letter-spacing:-.025em;
-  color:var(--navy);white-space:nowrap;font-feature-settings:"tnum" on,"lnum" on;
+  font-family:var(--sans);font-size:24px;font-weight:400;letter-spacing:-.02em;
+  color:#18181b;white-space:nowrap;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" on,"lnum" on;
 }
-.board .tz-tag{font-family:var(--mono);font-size:12px;color:#64748b;font-weight:500;margin-left:5px}
-.board .dest{font-size:20.5px;font-weight:700;letter-spacing:-.015em;color:var(--navy);transition:color var(--dur-3) var(--ease)}
-.board tbody tr:not(.day):not(.empty-filter-row):hover .dest,
-.board tbody tr:not(.day):not(.empty-filter-row):focus-within .dest{color:var(--brand-dark)}
+.board .tz-tag{font-family:var(--sans);font-size:12px;color:#8e95a2;font-weight:400;margin-left:5px}
+.board .dest{font-size:21px;font-weight:700;letter-spacing:-.018em;color:#111827}
 .flight-num-link,.board .flight-num-link{
-  font-family:var(--mono);font-size:16.5px;font-weight:700;color:var(--navy);letter-spacing:-.01em;
+  font-family:var(--sans);font-size:16.5px;font-weight:400;color:#27272a;letter-spacing:0;text-decoration:none;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" on,"lnum" on;
 }
-.flight-num-link:hover,.board .flight-num-link:hover{color:var(--brand-dark)}
-.board tr.st-cancelled .dest,.board tr.st-cancelled .time{text-decoration:line-through;opacity:.55}
-.board tr.st-departed td{opacity:.70}
+.flight-num-link:hover,.board .flight-num-link:hover{color:#111827;text-decoration:underline}
+.board tr.st-cancelled .dest,.board tr.st-cancelled .time{text-decoration:line-through;opacity:.52}
+.board tr.st-departed td{opacity:.66}
 .board .price{
-  font-family:var(--mono);font-weight:700;white-space:nowrap;color:#0f172a;font-size:17px;
-  font-variant-numeric:tabular-nums;
+  font-family:var(--sans);font-weight:400;white-space:nowrap;color:#27272a;font-size:17px;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" on,"lnum" on;
 }
 
-.board tr.is-imminent td{background:var(--brand-wash)}
-.board tr.is-imminent td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+.board tr.is-imminent td{background:#fffbeb}
 .imminent-tag{
-  display:none;margin-top:3px;font-family:var(--mono);font-size:11px;font-weight:600;
-  letter-spacing:.03em;text-transform:uppercase;color:var(--brand-dark);
+  display:none;margin-top:3px;font-family:var(--sans);font-size:11px;font-weight:500;
+  letter-spacing:.02em;color:#b45309;
 }
 .board tr.is-imminent .imminent-tag{display:block}
 
 .row-chevron{
-  display:inline-flex;align-items:center;justify-content:center;min-width:36px;min-height:36px;
-  color:var(--muted);transition:transform var(--dur-3) var(--ease),color var(--dur-3) var(--ease);
+  display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:6px;
+  color:#9ca3af;transition:background-color var(--dur-2) var(--ease),color var(--dur-2) var(--ease),transform var(--dur-3) var(--ease);
 }
-.row-arrow{display:inline-flex;align-items:center;gap:4px;color:var(--brand-dark);transition:transform var(--dur-3) var(--ease)}
+.row-arrow{
+  display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:6px;
+  color:#71717a;font-weight:400;text-decoration:none;
+  transition:background-color var(--dur-2) var(--ease),color var(--dur-2) var(--ease);
+}
 .board tbody tr:hover .row-chevron,.plain tbody tr:hover .row-chevron,
-.board tbody tr:focus-within .row-chevron,.plain tbody tr:focus-within .row-chevron,
+.board tbody tr:focus-within .row-chevron,.plain tbody tr:focus-within .row-chevron{color:#3f3f46;transform:translateX(2px)}
 .board tbody tr:hover .row-arrow,.plain tbody tr:hover .row-arrow,
-.board tbody tr:focus-within .row-arrow,.plain tbody tr:focus-within .row-arrow{transform:translateX(4px);color:var(--brand-dark)}
-.empty-cell{text-align:center;color:var(--muted);padding:40px 16px;font-size:15.5px}
+.board tbody tr:hover .acts a:not(.row-chevron),
+.plain tbody tr:hover .acts button.link{color:#3f3f46}
+.row-chevron:hover{background:#eceef2;color:#111827 !important}
+.row-arrow:hover{background:#eceef2;color:#111827 !important;text-decoration:none}
+.empty-cell{text-align:center;color:#71717a;padding:44px 16px;font-size:15.5px}
 
-/* Статусы: уверенные читаемые семантические капсулы (изумрудный для «Действует» / «По расписанию») */
+/* Спокойные лёгкие статусы без визуального перегруза */
 .st{
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap;
-  min-width:118px;height:32px;padding:0 12px;border-radius:8px;font-size:13.5px;font-weight:600;border:1px solid transparent;
+  display:inline-flex;align-items:center;justify-content:flex-start;gap:7px;white-space:nowrap;
+  height:30px;padding:0 10px;border-radius:6px;font-size:13.5px;font-weight:400;border:1px solid transparent;
 }
 .st svg{width:14px;height:14px;flex-shrink:0}
-.st-dot{width:8px;height:8px;border-radius:50%;background:#10b981;flex-shrink:0}
+.st-dot{width:7px;height:7px;border-radius:50%;background:#10b981;flex-shrink:0}
 .st-scheduled .st,.st.st-scheduled{
-  color:#065f46;background:#ecfdf5;border-color:#a7f3d0;
+  color:#3f3f46;background:transparent;border-color:transparent;padding-left:0;
 }
-.st-delayed .st,.st.st-delayed{color:var(--warn-fg);background:var(--warn-bg);border-color:var(--warn-bd);font-weight:600}
-.st-cancelled .st,.st.st-cancelled{color:var(--bad-fg);background:var(--bad-bg);border-color:var(--bad-bd);font-weight:600}
-.st-departed .st,.st.st-departed{color:#475569;background:#f1f5f9;border-color:#cbd5e1}
+.st-delayed .st,.st.st-delayed{color:var(--warn-fg);background:var(--warn-bg);border-color:var(--warn-bd);font-weight:500}
+.st-cancelled .st,.st.st-cancelled{color:var(--bad-fg);background:var(--bad-bg);border-color:var(--bad-bd);font-weight:500}
+.st-departed .st,.st.st-departed{color:#71717a;background:#f6f7f9;border-color:#e4e7ec}
 
 /* Поиск в стиле Qatar Airways */
 .q-search-card{
