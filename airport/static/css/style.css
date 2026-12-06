@@ -1,6 +1,6 @@
-/* AIS Airways · Единая чистая таблица стилей (v50 — Pure Zurich Open Sheet & Calm Grotesk Typography) */
+/* AIS Airways · Единая чистая таблица стилей (v51 — Zurich Wide Header & Light 400 Nav Typography) */
 :root{
-  --corridor:1200px;
+  --corridor:1340px;
   --sticky-bar-h:62px;
   /* Строгая схема 60-30-10: 60% чистый белый, 30% мягкий графит/серый, 10% дозированный синий */
   --navy:#18181b;
@@ -103,21 +103,21 @@ dialog.dialog{
   }
 }
 
-/* Верхняя сервисная полоска в стиле Zurich Airport (лавандовая с белой вкладкой Справочной службы и часами) */
-.top-utility{background:var(--subtle);font-size:13.5px;color:var(--muted)}
+/* Верхняя сервисная полоска в стиле Zurich Airport (единая ось 1340px, правый край UTC+5 строго над кнопкой admin) */
+.top-utility{background:#f5f6fa;font-size:13px;color:#525d7a;-webkit-font-smoothing:antialiased}
 .top-utility-in{
-  width:100%;max-width:var(--corridor);margin:0 auto;padding:0 28px;height:38px;
-  display:flex;align-items:stretch;justify-content:flex-end;gap:20px;
+  width:100%;max-width:var(--corridor);margin:0 auto;padding:0 32px;height:36px;
+  display:flex;align-items:stretch;justify-content:flex-end;gap:22px;
 }
-.top-utility-right{display:inline-flex;align-items:center;gap:18px;white-space:nowrap;color:#343f66;font-weight:500}
+.top-utility-right{display:inline-flex;align-items:center;gap:18px;white-space:nowrap;color:#0d133a;font-weight:400}
 .live-badge{
-  display:inline-flex;align-items:center;gap:9px;height:100%;padding:0 20px;
-  background:#ffffff;color:#334155;
-  font-family:var(--sans);font-size:14px;font-weight:500;letter-spacing:-.005em;
+  display:inline-flex;align-items:center;gap:8px;height:100%;padding:0 18px;
+  background:#ffffff;color:#0d133a;
+  font-family:var(--sans);font-size:13px;font-weight:400;letter-spacing:0;
   font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 .live-dot{
-  width:7.5px;height:7.5px;border-radius:50%;background:#10b981;flex-shrink:0;
+  width:7px;height:7px;border-radius:50%;background:#10b981;flex-shrink:0;
 }
 @keyframes ais-pulse-dot{
   0%,100%{opacity:1;transform:scale(1)}
@@ -125,88 +125,92 @@ dialog.dialog{
 }
 .top-clock{
   display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
-  font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--navy);
-  font-variant-numeric:tabular-nums;
+  font-family:var(--sans);font-size:13px;font-weight:400;color:#0d133a;
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"lnum" 1,"zero" 0;
 }
 .top-clock-time{display:inline;white-space:nowrap}
-.clock-sec{opacity:.58}
-.top-clock-tz{color:var(--muted);font-weight:500}
+.clock-sec{opacity:.55}
+.top-clock-tz{color:#64748b;font-weight:400}
 
-/* Главная шапка (Qatar Airways + Zurich Airport: крупно на уровне глаз, синее лого + 3 зоны) */
+/* Главная шапка в точных пропорциях Flughafen Zürich (1340px, высота 80px, лёгкий Inter 400 без полос) */
 .site-nav{
   position:relative;z-index:50;
   background:#ffffff;
   border-bottom:0;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
   transition:box-shadow var(--dur-4) var(--ease),border-color var(--dur-4) var(--ease),background-color var(--dur-4) var(--ease);
 }
-/* Шапка цельная со страницей, как у Zurich Airport: не липнет и не отделяется тенью при скролле */
 .nav-in{
-  width:100%;max-width:var(--corridor);margin:0 auto;padding:0 28px;height:86px;
-  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;
+  width:100%;max-width:var(--corridor);margin:0 auto;padding:0 32px;height:80px;
+  display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;
 }
 
-.brand{display:inline-flex;align-items:center;gap:12px;min-height:48px;text-decoration:none;justify-self:start}
+.brand{display:inline-flex;align-items:center;gap:11px;min-height:46px;text-decoration:none;justify-self:start}
 .brand:hover{text-decoration:none}
-.brand-mark{width:64px;height:27px;overflow:hidden;flex-shrink:0;display:block}
+.brand-mark{width:56px;height:24px;overflow:hidden;flex-shrink:0;display:block}
 .brand-mark.brand-mark-sm{width:50px;height:21px}
 .brand-mark-img,.auth-mark-only img{
   width:100%;height:auto;display:block;
   filter:hue-rotate(34deg) saturate(1.55) brightness(0.76) contrast(1.18);
 }
 .brand-title{
-  font-family:var(--sans);font-weight:700;font-size:27px;line-height:1;
-  letter-spacing:-.03em;color:var(--navy);white-space:nowrap;
+  font-family:var(--sans);font-weight:600;font-size:23px;line-height:1;
+  letter-spacing:-.02em;color:#0d133a;white-space:nowrap;
 }
 .brand:hover .brand-title{color:var(--brand)}
 .footer-brand-wrap{display:inline-flex;align-items:center;gap:10px}
 .footer-brand{font-size:20px}
 
-.nav-links{display:flex;align-items:center;gap:34px;height:100%;justify-self:center}
+/* Навигация точно как Fly | Practical | Shopping & Enjoy | Experience: чистый Inter 400, без нижней полосы */
+.nav-links{display:flex;align-items:center;gap:38px;height:100%;justify-self:center}
 .nav-links a{
   position:relative;display:inline-flex;align-items:center;height:100%;
-  padding:0 4px;color:var(--navy);font-weight:500;font-size:18px;letter-spacing:-.01em;text-decoration:none;
-  white-space:nowrap;flex-shrink:0;transition:color var(--dur-3) var(--ease);
+  padding:0 2px;color:#0d133a;
+  font-family:var(--sans);font-weight:400;font-size:15.5px;letter-spacing:-.005em;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  text-decoration:none;white-space:nowrap;flex-shrink:0;
+  transition:color var(--dur-3) var(--ease);
 }
-.nav-links a:hover{color:var(--brand);text-decoration:none}
-.nav-links a.on{color:var(--brand);font-weight:700}
-.nav-links a::after{
-  content:"";position:absolute;left:2px;right:2px;bottom:20px;height:2.5px;border-radius:2px;
-  background:transparent;transition:background-color var(--dur-3) var(--ease);
-}
-.nav-links a.on::after{background:var(--brand)}
+.nav-links a:hover{color:var(--brand);font-weight:400;text-decoration:none}
+.nav-links a.on,.nav-links a[aria-current="page"]{color:var(--brand);font-weight:400}
 
-.nav-right{display:flex;align-items:center;gap:12px;justify-self:end}
+/* Правая капсула пользователя в стиле кнопки Sign in у Zurich Airport */
+.nav-right{display:flex;align-items:center;justify-content:flex-end;gap:12px;justify-self:end}
 button.nav-pill-btn,a.nav-pill-btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:9px;height:48px;
-  padding:0 22px;border-radius:999px;
-  background:#ffffff;border:0;color:var(--navy);
-  box-shadow:var(--shadow-pill);
-  font-size:15.5px;font-weight:600;letter-spacing:-.01em;text-decoration:none;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  min-width:136px;height:45px;padding:0 24px;border-radius:999px;
+  background:#ffffff;border:1px solid #eef0f6;color:#0d133a;
+  box-shadow:0 2px 10px rgba(15,23,42,.08);
+  font-family:var(--sans);font-size:14.5px;font-weight:400;letter-spacing:0;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  text-decoration:none;cursor:pointer;
   transition:background-color var(--dur-3) var(--ease),border-color var(--dur-3) var(--ease),box-shadow var(--dur-3) var(--ease),color var(--dur-3) var(--ease);
 }
+button.nav-pill-btn .who-name{font-weight:400}
 button.nav-pill-btn:hover,
 a.nav-pill-btn:hover,
 button.nav-pill-btn:active,
 button.nav-pill-btn[aria-expanded="true"]{
-  background:#ffffff;color:var(--brand);
-  box-shadow:var(--shadow-pill-hover);text-decoration:none;
+  background:#ffffff;color:var(--brand);border-color:#e2e6f3;
+  box-shadow:0 4px 16px rgba(15,23,42,.11);text-decoration:none;
 }
 button.nav-pill-btn:focus-visible,a.nav-pill-btn:focus-visible{
   outline:2px solid var(--brand);outline-offset:2px;
 }
-button.nav-pill-btn.nav-pill-icon,a.nav-pill-btn.nav-pill-icon{width:48px;height:48px;padding:0;flex-shrink:0}
-.nav-pill-btn svg{width:18.5px;height:18.5px;flex-shrink:0}
+button.nav-pill-btn.nav-pill-icon,a.nav-pill-btn.nav-pill-icon{min-width:45px;width:45px;height:45px;padding:0;flex-shrink:0}
+.nav-pill-btn svg{width:17px;height:17px;stroke-width:1.6;flex-shrink:0}
 .nav-toggle{
-  display:none;width:46px;height:46px;padding:0;background:#ffffff;color:var(--navy);
-  border:0;border-radius:999px;box-shadow:var(--shadow-pill);flex-shrink:0;
+  display:none;width:45px;height:45px;padding:0;background:#ffffff;color:#0d133a;
+  border:1px solid #eef0f6;border-radius:999px;box-shadow:0 2px 10px rgba(15,23,42,.08);flex-shrink:0;
 }
-.nav-toggle:hover{background:#ffffff;border-color:var(--line-strong);color:var(--brand)}
+.nav-toggle:hover{background:#ffffff;border-color:#e2e6f3;color:var(--brand)}
 .icon-sm{width:16px;height:16px}
 .icon-md{width:20px;height:20px}
 .icon-muted{color:var(--muted)}
 
-/* Основной собранный коридор чтения (1140px: воздух снаружи — плотность внутри) */
-main{width:100%;max-width:var(--corridor);margin:0 auto;padding:24px 28px 68px}
+/* Основной широкий контейнер страницы (1340px с едиными полями 32px) */
+main{width:100%;max-width:var(--corridor);margin:0 auto;padding:24px 32px 68px}
 .page-title-row{
   display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;
   margin-bottom:26px;padding:12px 0 22px;border-bottom:1px solid var(--line);
@@ -269,7 +273,7 @@ form.inline{display:inline;margin:0}
 .hero-clouds-svg{width:100%;height:100%;display:block;opacity:0.95;pointer-events:none}
 .hero-grid{
   position:relative;z-index:2;
-  width:100%;max-width:var(--corridor);margin:0 auto;padding:0 28px;
+  width:100%;max-width:var(--corridor);margin:0 auto;padding:0 32px;
   display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);gap:28px;align-items:center;
 }
 .hero-grid.hero-reverse{
@@ -411,7 +415,7 @@ form.inline{display:inline;margin:0}
   background:#ffffff;
 }
 .board-zone-in{
-  width:100%;max-width:var(--corridor);margin:0 auto;padding:0 28px;
+  width:100%;max-width:var(--corridor);margin:0 auto;padding:0 32px;
 }
 .board-sticky-bar{
   position:sticky;top:0;z-index:38;
@@ -960,7 +964,7 @@ body.auth-page main{padding:24px 16px}
 
 /* Футер */
 .site-footer{background:#fff;border-top:1px solid var(--line);margin-top:56px}
-.footer-in{width:100%;max-width:var(--corridor);margin:0 auto;padding:34px 28px 26px}
+.footer-in{width:100%;max-width:var(--corridor);margin:0 auto;padding:34px 32px 26px}
 .footer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:40px;padding-bottom:24px;border-bottom:1px solid var(--line)}
 .footer-grid h4{margin:0 0 12px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--navy)}
 .footer-grid ul{list-style:none;margin:0;padding:0}
@@ -1015,9 +1019,9 @@ dialog.dialog .dialog-close:hover{background:var(--subtle);color:var(--navy);bor
 }
 
 @media (max-width:1100px){
-  .top-utility-in,.nav-in,main,.footer-in,.hero-grid,.board-zone-in{padding-left:28px;padding-right:28px}
-  .nav-links{gap:22px}
-  .nav-links a{font-size:16px}
+  .top-utility-in,.nav-in,main,.footer-in,.hero-grid,.board-zone-in{padding-left:24px;padding-right:24px}
+  .nav-links{gap:26px}
+  .nav-links a{font-size:15px}
   .q-row{flex-direction:column;align-items:stretch}
   .q-bar,.q-bar.q-bar-num{grid-template-columns:repeat(2,minmax(0,1fr))}
   .q-swap-cell{grid-column:1 / -1;padding:4px 0}
@@ -1034,9 +1038,9 @@ dialog.dialog .dialog-close:hover{background:var(--subtle);color:var(--navy);bor
     border-bottom:1px solid var(--line);padding:10px 20px;box-shadow:var(--shadow);
   }
   .nav-links.open{display:flex}
-  .nav-links a{height:46px;padding:0 12px}
-  .nav-links a::after{display:none}
+  .nav-links a{height:46px;padding:0 12px;font-weight:400}
   .nav-toggle{display:inline-flex}
+  button.nav-pill-btn,a.nav-pill-btn{min-width:0;padding:0 18px}
   .toolbar-sep{display:none}
   .hero-grid,.hero-grid.hero-reverse{grid-template-columns:1fr;gap:18px}
   .hero-departures{min-height:0}
