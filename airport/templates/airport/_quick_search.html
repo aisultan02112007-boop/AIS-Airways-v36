@@ -1,51 +1,21 @@
-{# Единый эталонный компонент поиска AIS Airways: rounded-md (6px), 1px граница, лупа слева, хоткей "/" справа #}
-<div class="ais-search-wrap" {% if has_popover %}@click.outside="open = false"{% endif %}>
-  <div class="ais-search">
-    <i data-lucide="search" class="ais-search-icon" aria-hidden="true"></i>
-    <input type="text"
-           data-live-filter
-           x-model="q"
-           {% if has_popover %}@focus="open = true"{% endif %}
-           @input="{% if has_popover %}open = true; {% endif %}window.BoardFilter.apply(q)"
-           placeholder="{{ placeholder|default:'Код, город или название' }}"
-           aria-label="{{ label|default:placeholder|default:'Быстрый поиск' }}">
-    <button type="button"
-            class="ais-search-clear"
-            x-show="q"
-            x-cloak
-            @click="q = ''; window.BoardFilter.apply('')"
-            data-tooltip="Очистить поиск"
-            data-side="bottom"
-            aria-label="Очистить поиск">
-      <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
-    </button>
-    <kbd class="key-hint" x-show="!q" aria-hidden="true">/</kbd>
-  </div>
-
-  {% if has_popover %}
-  <div class="search-popover" x-show="open" x-transition.opacity.duration.150ms x-cloak>
-    <div class="search-popover-bar">
-      <span class="search-popover-hint">Быстрый переход</span>
-      <a href="{% url 'search' %}" class="search-popover-hint">Поиск и справки →</a>
-    </div>
-    <div class="search-popover-list">
-      <template x-for="item in filtered()" :key="item.num + item.time">
-        <a :href="item.url" class="search-popover-item">
-          <span class="sp-time" x-text="item.time"></span>
-          <span>
-            <span class="sp-city" x-text="item.city"></span>
-            <span class="sp-num" x-text="item.num"></span>
-          </span>
-          <span class="sp-logo">
-            <img :src="item.logo" :alt="item.code" loading="lazy">
-          </span>
-          <i data-lucide="chevron-right" class="icon-sm sp-chevron" aria-hidden="true"></i>
-        </a>
-      </template>
-      <div class="search-popover-empty" x-show="filtered().length === 0">
-        Ничего не найдено
-      </div>
-    </div>
-  </div>
-  {% endif %}
+{# Единое поле быстрого поиска для таблиц (40px, очистка и горячая клавиша "/") #}
+<div class="quick-box">
+  <i data-lucide="search" aria-hidden="true"></i>
+  <input type="text"
+         data-live-filter
+         x-model="q"
+         @input="window.BoardFilter.apply(q)"
+         placeholder="Код, город или название"
+         aria-label="{{ label|default:'Код, город или название' }}">
+  <button type="button"
+          class="quick-clear"
+          x-show="q"
+          x-cloak
+          @click="q = ''; window.BoardFilter.apply('')"
+          data-tooltip="Очистить поиск"
+          data-side="bottom"
+          aria-label="Очистить поиск">
+    <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+  </button>
+  <kbd class="key-hint" x-show="!q" aria-hidden="true">/</kbd>
 </div>

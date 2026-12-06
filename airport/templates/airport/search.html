@@ -2,22 +2,41 @@
 {% block title %}Поиск и справки{% endblock %}
 {% block content %}
 <div class="page-title-row">
-  <div>
-    <span class="ops-eyebrow">Справочное бюро · Многокритериальный запрос и PDF</span>
-    <h1>Поиск рейсов и справки</h1>
-  </div>
+  <div><h1>Поиск рейсов и справки</h1></div>
 </div>
 
 <form method="get"
       class="q-search-card"
+      @change="recalcCount()"
+      @input="recalcCount()"
       x-data="{
         mode: '{% if form.number.value %}number{% else %}route{% endif %}',
-        appliedCount() {
+        filterCount: 0,
+        init() {
+          this.$nextTick(() => this.recalcCount());
+        },
+        recalcCount() {
           let n = 0;
           this.$el.querySelectorAll('input[name], select[name]').forEach(el => {
+            if (el.type === 'hidden') return;
+            if (this.mode === 'route' && el.name === 'number') return;
+            if (this.mode === 'number' && (el.name === 'origin' || el.name === 'destination')) return;
             if (el.value && el.value.trim() !== '') n++;
           });
-          return n;
+          this.filterCount = n;
+        },
+        switchMode(next) {
+          this.mode = next;
+          if (next === 'number') {
+            const orig = this.$el.querySelector('#id_origin');
+            const dest = this.$el.querySelector('#id_destination');
+            if (orig) { if (orig.tomselect) orig.tomselect.clear(true); orig.value = ''; }
+            if (dest) { if (dest.tomselect) dest.tomselect.clear(true); dest.value = ''; }
+          } else {
+            const num = this.$el.querySelector('#id_number');
+            if (num) num.value = '';
+          }
+          this.recalcCount();
         },
         swapRoute() {
           const orig = this.$el.querySelector('#id_origin');
@@ -32,22 +51,13 @@
             orig.value = v2;
             dest.value = v1;
           }
+          this.recalcCount();
         }
       }">
-  <div class="q-head">
-    <div class="arch-tabs" role="tablist" aria-label="Режим поиска">
-      <button type="button"
-              role="tab"
-              class="arch-tab"
-              :class="{ active: mode === 'route' }"
-              :aria-selected="mode === 'route'"
-              @click="mode = 'route'">По маршруту</button>
-      <button type="button"
-              role="tab"
-              class="arch-tab"
-              :class="{ active: mode === 'number' }"
-              :aria-selected="mode === 'number'"
-              @click="mode = 'number'">По номеру рейса</button>
+  <div class="q-tabs">
+    <div class="q-tab-list" role="tablist" aria-label="Режим поиска">
+      <button type="button" role="tab" class="q-tab" :class="{ active: mode === 'route' }" @click="switchMode('route')">По маршруту</button>
+      <button type="button" role="tab" class="q-tab" :class="{ active: mode === 'number' }" @click="switchMode('number')">По номеру рейса</button>
     </div>
     <a class="q-reset-link" href="{% url 'search' %}">Сбросить фильтры</a>
   </div>
@@ -63,7 +73,7 @@
       <div class="q-swap-cell" x-show="mode === 'route'">
         <button type="button"
                 class="q-swap-btn"
-                @click="swapRoute()"
+                @click.stop="swapRoute()"
                 data-tooltip="Поменять местами"
                 data-side="top"
                 aria-label="Поменять аэропорты отправления и назначения местами">
@@ -107,34 +117,29 @@
 
   {% if request.GET %}
   <div class="finder-meta">
-    <span>Применено фильтров: <b class="num" x-text="appliedCount()">0</b></span>
+    <span>Применено фильтров: <b class="num" x-text="filterCount">0</b></span>
   </div>
   {% endif %}
 </form>
 
 {% if page %}
-<div x-data="{ q: '', open: false }">
-  <div class="toolbar">
-    <div class="toolbar-left">
-      <strong class="search-count">Найдено: <span class="num">{{ count }}</span></strong>
-      <span class="toolbar-sep" aria-hidden="true"></span>
-      <div class="seg" role="group" aria-label="Сортировка">
-        <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
-        <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
-        <a href="?{% if query %}{{ query }}&{% endif %}sort=price" {% if sort == 'price' %}class="active"{% endif %}>Цена</a>
-        <a href="?{% if query %}{{ query }}&{% endif %}sort=status" {% if sort == 'status' %}class="active"{% endif %}>Статус</a>
-      </div>
-    </div>
-    <div class="board-controls-right">
-      {% include "airport/_quick_search.html" with placeholder="Быстрый фильтр по найденному" label="Фильтр по результатам" %}
-      <a class="btn" href="{% url 'search_pdf' %}?{{ query }}{% if sort %}&sort={{ sort }}{% endif %}" hx-boost="false">
-        <i data-lucide="file-down" aria-hidden="true"></i> Справка в PDF
-      </a>
+<div class="toolbar">
+  <div class="toolbar-left">
+    <strong class="search-count">Найдено: <span class="num">{{ count }}</span></strong>
+    <span class="toolbar-sep" aria-hidden="true"></span>
+    <div class="seg" role="group" aria-label="Сортировка">
+      <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
+      <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
+      <a href="?{% if query %}{{ query }}&{% endif %}sort=price" {% if sort == 'price' %}class="active"{% endif %}>Цена</a>
+      <a href="?{% if query %}{{ query }}&{% endif %}sort=status" {% if sort == 'status' %}class="active"{% endif %}>Статус</a>
     </div>
   </div>
-  {% include "airport/_board.html" with edit=False %}
-  {% include "airport/_pager.html" %}
+  <a class="btn" href="{% url 'search_pdf' %}?{{ query }}{% if sort %}&sort={{ sort }}{% endif %}" hx-boost="false">
+    <i data-lucide="file-down" aria-hidden="true"></i> Справка в PDF
+  </a>
 </div>
+{% include "airport/_board.html" with edit=False %}
+{% include "airport/_pager.html" %}
 {% elif request.GET %}
 <div class="empty">По заданным условиям рейсов не найдено. Измените или сбросьте фильтры.</div>
 {% endif %}

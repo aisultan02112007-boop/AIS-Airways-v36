@@ -1,10 +1,48 @@
 {% extends "airport/base.html" %}
 {% load airline_tags %}
-{% block title %}Расписание маршрутов{% endblock %}
+{% block title %}Рейсы{% endblock %}
 {% block content %}
-<div x-data="{ q: '', open: false }">
+<div x-data="{
+  q: '',
+  open: false,
+  items: [
+    {% for f in page %}
+    {
+      time: '{{ f.local_time|time:"H:i" }}',
+      city: '{{ f.origin.city|escapejs }} → {{ f.destination.city|escapejs }}',
+      num: '{{ f.full_number|escapejs }}',
+      airline: '{{ f.airline.name|escapejs }}',
+      code: '{{ f.airline.code|escapejs }}',
+      logo: '{% airline_logo_url f.airline.code %}',
+      url: '{% url "flight_detail" f.pk %}',
+      search: '{{ f.full_number|escapejs }} {{ f.airline.name|escapejs }} {{ f.airline.code|escapejs }} {{ f.origin.city|escapejs }} {{ f.destination.city|escapejs }} {{ f.origin.code|escapejs }} {{ f.destination.code|escapejs }} {% if f.active %}действует{% else %}в архиве{% endif %}'.toLowerCase()
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ],
+  filtered() {
+    const s = this.q.trim().toLowerCase();
+    if (!s) return this.items.slice(0, 8);
+    return this.items.filter(i => i.search.includes(s)).slice(0, 10);
+  }
+}" @keydown.escape.window="open = false">
   {% url 'flight_add' as add_fl_url %}
-  {% include "airport/_hero_board.html" with hero_tab="flights" eyebrow="Регулярная сетка · Маршруты и дни выполнения" heading="Расписание маршрутов" action_url=add_fl_url action_label="Добавить рейс" total_count=stats.total_count %}
+  {% include "airport/_hero_board.html" with hero_reverse=True hero_tab="flights" has_popover=True search_placeholder="Фильтр по расписанию: номер, город, авиакомпания" %}
+
+  <nav class="big-tabs" aria-label="Разделы табло">
+    <a href="{% url 'departures' %}" class="big-tab">
+      <svg class="big-tab-icon" viewBox="0 0 40 32" fill="none" aria-hidden="true">
+        <path d="M7.5 19.8L4.2 14.2L6.8 13.3L11.2 16.4L19.4 13.4L14.2 5.2L17.6 4L25.8 11.1L33.4 8.3C35.3 7.6 37.3 8.4 37.8 9.9C38.3 11.4 37.1 13.1 35.1 13.8L10.6 22.6C9.2 23.1 8.1 22.3 7.5 19.8Z" fill="currentColor"/>
+        <rect x="4" y="27" width="14" height="3.2" rx="1.6" fill="currentColor"/>
+      </svg>
+      <span>Вылеты</span>
+    </a>
+    <a href="{% url 'flights' %}" class="big-tab active" aria-current="page">
+      <svg class="big-tab-icon" viewBox="0 0 40 32" fill="none" aria-hidden="true">
+        <path d="M9 5.5C9 4.1 10.1 3 11.5 3H14V6H12V25H28V6H26V3H28.5C29.9 3 31 4.1 31 5.5V25.5C31 26.9 29.9 28 28.5 28H11.5C10.1 28 9 26.9 9 25.5V5.5ZM16 1.5H18.8V6.5H16V1.5ZM21.2 1.5H24V6.5H21.2V1.5ZM14 11H26V13.8H14V11ZM14 16.2H26V19H14V16.2ZM14 21.4H21.5V24.2H14V21.4Z" fill="currentColor"/>
+      </svg>
+      <span>Расписание</span>
+    </a>
+  </nav>
 
   <div class="board-controls">
     <div class="toolbar-left">
@@ -33,7 +71,9 @@
     </div>
 
     <div class="board-controls-right">
-      {% include "airport/_quick_search.html" with placeholder="Номер рейса, город, перевозчик" label="Фильтр по расписанию" %}
+      {% if user.role != 'viewer' %}
+      <a class="btn primary" href="{{ add_fl_url }}"><i data-lucide="plus" aria-hidden="true"></i> Добавить рейс</a>
+      {% endif %}
       {% if page.paginator.num_pages > 1 %}
       <div class="pager-pill" aria-label="Страницы расписания">
         {% if page.has_previous %}
@@ -69,9 +109,11 @@
           <th scope="col"><span class="sr-only">Действия</span></th>
         </tr>
       </thead>
-      <tbody data-filter-body data-colspan="7">
+      <tbody data-auto-animate data-filter-body data-colspan="7">
         {% for f in page %}
         <tr class="{% if not f.active %}dim{% endif %}"
+            tabindex="0"
+            data-row-href="{% url 'flight_detail' f.pk %}"
             data-filter-row
             data-search-text="{{ f.full_number }} {{ f.airline.name }} {{ f.airline.code }} {{ f.origin.city }} {{ f.destination.city }} {{ f.origin.code }} {{ f.destination.code }} {% if f.active %}Действует{% else %}В архиве{% endif %}">
           <td><span class="flight-time-main">{{ f.local_time|time:"H:i" }}</span></td>

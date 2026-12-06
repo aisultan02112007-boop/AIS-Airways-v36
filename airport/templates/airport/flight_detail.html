@@ -4,7 +4,7 @@
 {% block content %}
 <a class="back-link" href="{% url 'flights' %}">
   <i data-lucide="arrow-left" aria-hidden="true"></i>
-  <span>К расписанию маршрутов</span>
+  <span>К расписанию рейсов</span>
 </a>
 
 <article class="flight-card">
@@ -26,7 +26,8 @@
       <span class="st st-departed"><i data-lucide="archive" aria-hidden="true"></i> В архиве</span>
       {% endif %}
       {% if user.role != 'viewer' %}
-      <a class="btn ghost" href="{% url 'flight_edit' flight.pk %}">Изменить</a>
+      <a class="btn ghost" href="{% url 'flight_edit' flight.pk %}">Изменить рейс</a>
+      <a class="btn primary" href="{% url 'departure_add' %}"><i data-lucide="plus" aria-hidden="true"></i> Новый вылет</a>
       {% endif %}
     </div>
   </header>
@@ -90,11 +91,12 @@
         <th scope="col">Время</th>
         <th scope="col">Цена</th>
         <th scope="col">Статус</th>
+        {% if user.role != 'viewer' %}<th scope="col"><span class="sr-only">Действия</span></th>{% endif %}
       </tr>
     </thead>
     <tbody>
       {% for d in departures %}
-      <tr>
+      <tr {% if user.role != 'viewer' %}tabindex="0" data-row-href="{% url 'departure_edit' d.pk %}"{% endif %}>
         <td>{{ d.local_dt|date:"d.m.Y" }}</td>
         <td class="num">{{ d.local_dt|date:"H:i" }}</td>
         <td class="num">{{ d.price_kzt|floatformat:0 }} ₸</td>
@@ -107,9 +109,14 @@
             {{ d.get_status_display }}
           </span>
         </td>
+        {% if user.role != 'viewer' %}
+        <td class="acts">
+          <a class="row-arrow" href="{% url 'departure_edit' d.pk %}">Изменить <i data-lucide="chevron-right" class="icon-md" aria-hidden="true"></i></a>
+        </td>
+        {% endif %}
       </tr>
       {% empty %}
-      <tr><td colspan="4" class="empty-cell">Вылетов нет.</td></tr>
+      <tr><td colspan="{% if user.role != 'viewer' %}5{% else %}4{% endif %}" class="empty-cell">Вылетов нет.</td></tr>
       {% endfor %}
     </tbody>
   </table>

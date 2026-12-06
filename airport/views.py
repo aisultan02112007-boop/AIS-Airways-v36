@@ -143,17 +143,28 @@ def apply_departure_sort(qs, sort_key):
 @role_required(*ANY_ROLE)
 def departure_list(request):
     sort = request.GET.get("sort", "time")
+    status_filter = request.GET.get("status", "all")
     deps = Departure.objects.select_related("flight__airline", "flight__origin", "flight__destination")
+    if status_filter in ("scheduled", "delayed", "cancelled", "departed"):
+        deps = deps.filter(status=status_filter)
+    else:
+        status_filter = "all"
     deps = apply_departure_sort(deps, sort)
     stats = Departure.objects.aggregate(
         total_count=Count("id"),
         scheduled_count=Count("id", filter=Q(status="scheduled")),
         delayed_count=Count("id", filter=Q(status="delayed")),
         cancelled_count=Count("id", filter=Q(status="cancelled")),
+        departed_count=Count("id", filter=Q(status="departed")),
     )
+    query = request.GET.copy()
+    query.pop("page", None)
+    query.pop("sort", None)
     return render(request, "airport/departure_list.html", {
         "page": paginate(request, deps),
         "sort": sort,
+        "status_filter": status_filter,
+        "query": query.urlencode(),
         "stats": stats,
     })
 

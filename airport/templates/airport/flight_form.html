@@ -120,23 +120,3 @@
   </form>
 </div>
 {% endblock %}
-
-{% block extra_scripts %}
-<script>
-document.addEventListener("click", function(evt) {
-  const btn = evt.target.closest("#add-stop-btn");
-  if (!btn) return;
-  const totalInput = document.getElementById("id_stops-TOTAL_FORMS");
-  const tplEl = document.getElementById("empty-stop-row");
-  const tbody = document.querySelector("#stops-table tbody");
-  if (!totalInput || !tplEl || !tbody) return;
-  const idx = parseInt(totalInput.value, 10);
-  const html = tplEl.innerHTML.replaceAll("__prefix__", idx);
-  tbody.insertAdjacentHTML("beforeend", html);
-  totalInput.value = idx + 1;
-  if (typeof window.initRichControls === "function") {
-    window.initRichControls();
-  }
-});
-</script>
-{% endblock %}

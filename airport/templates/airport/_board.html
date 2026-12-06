@@ -11,7 +11,7 @@
         <th scope="col"><span class="sr-only">Действия</span></th>
       </tr>
     </thead>
-    <tbody data-filter-body data-colspan="6">
+    <tbody data-auto-animate data-filter-body data-colspan="6">
       {% for d in page %}
       {% ifchanged d.local_dt|date:"d.m.Y" %}
       <tr class="day">
@@ -19,6 +19,8 @@
       </tr>
       {% endifchanged %}
       <tr class="st-{{ d.status }}"
+          tabindex="0"
+          data-row-href="{% url 'flight_detail' d.flight.pk %}"
           data-dep-id="{{ d.pk }}"
           data-status="{{ d.status }}"
           data-scheduled-iso="{{ d.scheduled_at|date:'c' }}"
