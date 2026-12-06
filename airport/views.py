@@ -63,6 +63,11 @@ DEPARTURE_SORTS = {
 
 @role_required(*ANY_ROLE)
 def flight_list(request):
+    tab = request.GET.get("tab")
+    if tab == "departures":
+        return redirect("departures")
+    if tab in ("schedule", "flights"):
+        return redirect("flights")
     sort = request.GET.get("sort", "number")
     order = SORTS.get(sort, "airline__code")
     active_filter = request.GET.get("active", "all")
@@ -142,6 +147,11 @@ def apply_departure_sort(qs, sort_key):
 
 @role_required(*ANY_ROLE)
 def departure_list(request):
+    tab = request.GET.get("tab")
+    if tab in ("schedule", "flights"):
+        return redirect("flights")
+    if tab == "departures":
+        return redirect("departures")
     sort = request.GET.get("sort", "time")
     status_filter = request.GET.get("status", "all")
     deps = Departure.objects.select_related("flight__airline", "flight__origin", "flight__destination")

@@ -4,26 +4,32 @@
     <svg class="hero-clouds-svg" viewBox="0 0 1600 320" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="skyCloudSoft" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#ffffff" stop-opacity="0.92"/>
-          <stop offset="100%" stop-color="#eef2fb" stop-opacity="0.58"/>
+          <stop offset="0%" stop-color="#cfd9ee" stop-opacity="0.95"/>
+          <stop offset="100%" stop-color="#e4ebf8" stop-opacity="0.35"/>
         </linearGradient>
       </defs>
 
-      <g class="ais-cloud-back" opacity="0.82">
+      <g class="ais-cloud-back" opacity="0.72">
         <path d="M-60 236 C-10 184 62 178 112 204 C156 152 246 148 298 194 C346 164 422 172 456 218 C496 196 552 204 580 238 L-60 238 Z" fill="url(#skyCloudSoft)"/>
         <path d="M820 226 C874 166 968 156 1026 192 C1082 132 1196 128 1258 184 C1316 148 1408 156 1456 206 C1504 182 1574 190 1640 232 L820 232 Z" fill="url(#skyCloudSoft)"/>
       </g>
 
-      <g class="ais-cloud-front">
-        <path d="M-40 286 C14 232 94 226 146 254 C198 206 292 206 342 250 C394 218 474 226 514 268 C558 244 624 252 658 288 L-40 288 Z" fill="#ffffff"/>
-        <path d="M560 296 C618 248 698 244 748 270 C806 216 912 214 968 258 C1028 202 1146 198 1208 248 C1268 210 1364 214 1418 260 C1472 228 1558 236 1630 296 Z" fill="#ffffff"/>
+      <g class="ais-cloud-front" opacity="0.88">
+        <path d="M-40 286 C14 232 94 226 146 254 C198 206 292 206 342 250 C394 218 474 226 514 268 C558 244 624 252 658 288 L-40 288 Z" fill="#dbe3f4"/>
+        <path d="M560 296 C618 248 698 244 748 270 C806 216 912 214 968 258 C1028 202 1146 198 1208 248 C1268 210 1364 214 1418 260 C1472 228 1558 236 1630 296 Z" fill="#dbe3f4"/>
       </g>
     </svg>
   </div>
 
   <div class="hero-grid {% if hero_reverse %}hero-reverse{% endif %}">
-    <div class="hero-left">
-      <div class="hero-search-wrap" data-flip-search @click.outside="open = false">
+    <div class="hero-left" data-flip-search>
+      <div class="hero-copy">
+        <h1 class="hero-title">{{ hero_title|default:"Табло вылетов" }}</h1>
+        {% if hero_subtitle %}
+        <p class="hero-sub">{{ hero_subtitle }}</p>
+        {% endif %}
+      </div>
+      <div class="hero-search-wrap" @click.outside="open = false">
         <div class="hero-search-pill">
           <input type="text"
                  data-live-filter
@@ -106,8 +112,8 @@
             <stop offset="100%" stop-color="#bcc7e2"/>
           </linearGradient>
           <linearGradient id="zrhLocalCloud" x1="0" y1="138" x2="0" y2="232" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#ffffff" stop-opacity="0.96"/>
-            <stop offset="72%" stop-color="#ffffff" stop-opacity="0.78"/>
+            <stop offset="0%" stop-color="#dfe7f6" stop-opacity="0.28"/>
+            <stop offset="68%" stop-color="#edf2fb" stop-opacity="0.14"/>
             <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
           </linearGradient>
           <radialGradient id="zrhPlaneShadow" cx="50%" cy="50%" r="50%">
@@ -129,8 +135,8 @@
           <g class="ais-plane-glide">
             <g class="ais-plane-group">
               {# Воздушные потоки / инверсионный след за крылом и двигателем #}
-              <line class="ais-contrail" x1="162" y1="186" x2="26" y2="210" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.72"/>
-              <line class="ais-contrail" x1="274" y1="173" x2="96" y2="204" stroke="#dce4f7" stroke-width="1.6" stroke-linecap="round" opacity="0.55"/>
+              <line class="ais-contrail" x1="162" y1="186" x2="26" y2="210" stroke="#dfe6f6" stroke-width="2.0" stroke-linecap="round" opacity="0.52"/>
+              <line class="ais-contrail" x1="274" y1="173" x2="96" y2="204" stroke="#e6ecf8" stroke-width="1.5" stroke-linecap="round" opacity="0.42"/>
 
               {# Дальнее стреловидное крыло и дальний стабилизатор #}
               <path d="M336 118 L244 68 L230 71 L286 127 Z" fill="url(#zrhFarWing)"/>

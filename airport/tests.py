@@ -138,3 +138,11 @@ class ConstraintTests(BaseCase):
         self.client.force_login(self.operator)
         self.client.post(reverse("flight_archive", args=[self.flight.pk]))
         self.assertTrue(AuditLog.objects.filter(user=self.operator, action="архивирование рейса").exists())
+
+    def test_schedule_route_and_legacy_tab_redirects(self):
+        self.client.force_login(self.viewer)
+        res = self.client.get(reverse("schedule"))
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, "Расписание рейсов")
+        self.assertRedirects(self.client.get("/?tab=departures"), reverse("departures"))
+        self.assertRedirects(self.client.get("/departures/?tab=schedule"), reverse("flights"))

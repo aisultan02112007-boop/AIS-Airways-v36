@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat.cdn.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-<link rel="stylesheet" href="{% static 'css/style.css' %}?v=45">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=46">
 {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}" hx-boost="true" hx-target="#main-content" hx-select="#main-swap" hx-swap="innerHTML">
@@ -40,15 +40,22 @@
     </a>
 
     {% if user.is_authenticated %}
+    {% with url_name=request.resolver_match.url_name %}
     <nav class="nav-links" id="nav-links" aria-label="Основная навигация">
-      <a href="{% url 'flights' %}" data-nav="flights" {% if request.path == '/' or '/flights/' in request.path %}class="on"{% endif %}>Рейсы</a>
-      <a href="{% url 'departures' %}" data-nav="departures" {% if '/departures/' in request.path %}class="on"{% endif %}>Вылеты</a>
-      <a href="{% url 'search' %}" data-nav="search" {% if '/search/' in request.path %}class="on"{% endif %}>Поиск</a>
-      <a href="{% url 'references' %}" data-nav="references" {% if '/references/' in request.path %}class="on"{% endif %}>Справочники</a>
-      {% if user.role == 'admin' %}
-      <a href="{% url 'users' %}" data-nav="users" {% if '/users/' in request.path %}class="on"{% endif %}>Пользователи</a>
-      {% endif %}
+      <a href="{% url 'departures' %}"
+         data-nav="departures"
+         {% if url_name == 'departures' or url_name == 'departure_add' or url_name == 'departure_edit' or '/departures/' in request.path %}class="on" aria-current="page"{% endif %}>Вылеты</a>
+      <a href="{% url 'schedule' %}"
+         data-nav="flights"
+         {% if url_name == 'flights' or url_name == 'schedule' or url_name == 'flight_add' or url_name == 'flight_detail' or url_name == 'flight_edit' or request.path == '/' or '/flights/' in request.path or '/schedule/' in request.path %}class="on" aria-current="page"{% endif %}>Расписание</a>
+      <a href="{% url 'search' %}"
+         data-nav="search"
+         {% if url_name == 'search' or '/search/' in request.path %}class="on" aria-current="page"{% endif %}>Поиск</a>
+      <a href="{% url 'references' %}"
+         data-nav="references"
+         {% if url_name == 'references' or '/references/' in request.path %}class="on" aria-current="page"{% endif %}>Справочники</a>
     </nav>
+    {% endwith %}
     {% endif %}
 
     <div class="nav-right">
@@ -90,13 +97,6 @@
           </div>
         </div>
       </div>
-      <a href="{% url 'search' %}"
-         class="nav-pill-btn nav-pill-icon"
-         data-tooltip="Поиск рейсов"
-         data-side="bottom"
-         aria-label="Поиск рейсов">
-        <i data-lucide="search" aria-hidden="true"></i>
-      </a>
       <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Открыть меню"><i data-lucide="menu" aria-hidden="true"></i></button>
       {% endif %}
     </div>
@@ -264,9 +264,14 @@
     const path = window.location.pathname;
     document.querySelectorAll("#nav-links a[data-nav]").forEach(function(a) {
       const key = a.dataset.nav;
-      const isOn = (key === "flights" && (path === "/" || path.includes("/flights/")))
+      const isOn = (key === "flights" && (path === "/" || path.includes("/schedule/") || path.includes("/flights/")))
         || (key !== "flights" && path.includes("/" + key + "/"));
       a.classList.toggle("on", isOn);
+      if (isOn) {
+        a.setAttribute("aria-current", "page");
+      } else {
+        a.removeAttribute("aria-current");
+      }
     });
     const links = document.getElementById("nav-links");
     if (links) links.classList.remove("open");
@@ -301,7 +306,7 @@
   // =========================================================================
   // ЕДИНЫЙ КОНТРОЛЛЕР АНИМАЦИИ САМОЛЁТА AIS AIRWAYS (60fps, всегда носом вперёд!)
   // =========================================================================
-  const HERO_MOTION_TARGETS = ".ais-plane-glide, .ais-plane-group, .hero-art, .hero-search-wrap, .hero-svg, .hero-clouds-svg, .board-controls, .scroll";
+  const HERO_MOTION_TARGETS = ".ais-plane-glide, .ais-plane-group, .hero-art, .hero-left, .hero-search-wrap, .hero-svg, .hero-clouds-svg, .board-controls, .scroll";
 
   window.HeroMotion = {
     idleTl: null,
@@ -599,7 +604,7 @@
         if (this.cloudTween) { this.cloudTween.kill(); this.cloudTween = null; }
         if (this.boardTween) { this.boardTween.kill(); this.boardTween = null; }
         const scope = document.getElementById("main-content") || document;
-        const nodes = scope.querySelectorAll(".hero-art, .hero-search-wrap, .ais-plane-glide, .hero-clouds-svg, .board-controls, .scroll");
+        const nodes = scope.querySelectorAll(".hero-art, .hero-left, .hero-search-wrap, .ais-plane-glide, .hero-clouds-svg, .board-controls, .scroll");
         nodes.forEach(function(el) { el.classList.remove("is-flying"); });
         if (nodes.length) {
           window.gsap.set(nodes, { clearProps: "transform,opacity" });
