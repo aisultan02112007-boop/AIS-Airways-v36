@@ -27,82 +27,94 @@
 }" @keydown.escape.window="open = false">
 
   {% url 'departure_add' as add_dep_url %}
-  {% include "airport/_hero_board.html" with hero_reverse=False hero_tab="departures" has_popover=True search_placeholder="Номер рейса, город, авиакомпания" %}
+  {% include "airport/_hero_board.html" with hero_reverse=False hero_tab="departures" hero_count=stats.total_count has_popover=True search_placeholder="Номер рейса, город, авиакомпания" %}
 
   <section class="board-zone" aria-label="Оперативное табло вылетов">
-    <div class="board-zone-in" id="board-zone-target">
+    <div id="board-zone-target">
       <div id="board-swap">
-      <div id="board-container"
-           hx-get="{{ request.get_full_path }}"
-           hx-trigger="every 30s"
-           hx-target="this"
-           hx-select="#board-inner"
-           hx-swap="innerHTML">
-        <div id="board-inner"
-             hx-target="#main-content"
-             hx-select="#main-swap"
+        <div id="board-container"
+             hx-get="{{ request.get_full_path }}"
+             hx-trigger="every 30s"
+             hx-target="this"
+             hx-select="#board-inner"
              hx-swap="innerHTML">
-          <div class="board-controls">
-            <div class="toolbar-left">
-              <div class="seg" role="group" aria-label="Фильтр по статусу" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
-                <a href="?sort={{ sort }}&status=all" {% if status_filter == 'all' %}class="active"{% endif %}>
-                  <span>Все</span>
-                  <span class="seg-count">{{ stats.total_count }}</span>
-                </a>
-                <a href="?sort={{ sort }}&status=scheduled" {% if status_filter == 'scheduled' %}class="active"{% endif %}>
-                  <span class="seg-dot ok" aria-hidden="true"></span>
-                  <span>По расписанию</span>
-                  <span class="seg-count">{{ stats.scheduled_count }}</span>
-                </a>
-                {% if stats.delayed_count %}
-                <a href="?sort={{ sort }}&status=delayed" {% if status_filter == 'delayed' %}class="active"{% endif %}>
-                  <span>Задержан</span>
-                  <span class="seg-count">{{ stats.delayed_count }}</span>
-                </a>
-                {% endif %}
-                {% if stats.cancelled_count %}
-                <a href="?sort={{ sort }}&status=cancelled" {% if status_filter == 'cancelled' %}class="active"{% endif %}>
-                  <span>Отменён</span>
-                  <span class="seg-count">{{ stats.cancelled_count }}</span>
-                </a>
-                {% endif %}
-              </div>
-              <span class="toolbar-sep" aria-hidden="true"></span>
-              <div class="seg" role="group" aria-label="Сортировка вылетов" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
-                <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
-                <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
-                <a href="?{% if query %}{{ query }}&{% endif %}sort=price" {% if sort == 'price' %}class="active"{% endif %}>Цена</a>
-                <a href="?{% if query %}{{ query }}&{% endif %}sort=status" {% if sort == 'status' %}class="active"{% endif %}>Статус</a>
+          <div id="board-inner"
+               hx-target="#main-content"
+               hx-select="#main-swap"
+               hx-swap="innerHTML">
+            <div class="board-sticky-bar">
+              <div class="board-zone-in">
+                <div class="board-controls">
+                  <div class="toolbar-left">
+                    <div class="seg" role="group" aria-label="Фильтр по статусу" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
+                      <a href="?sort={{ sort }}&status=all" {% if status_filter == 'all' %}class="active"{% endif %}>
+                        <span>Все</span>
+                        <span class="seg-count">{{ stats.total_count }}</span>
+                      </a>
+                      <a href="?sort={{ sort }}&status=scheduled" {% if status_filter == 'scheduled' %}class="active"{% endif %}>
+                        <span class="seg-dot ok" aria-hidden="true"></span>
+                        <span>По расписанию</span>
+                        <span class="seg-count">{{ stats.scheduled_count }}</span>
+                      </a>
+                      {% if stats.delayed_count %}
+                      <a href="?sort={{ sort }}&status=delayed" {% if status_filter == 'delayed' %}class="active"{% endif %}>
+                        <span>Задержан</span>
+                        <span class="seg-count">{{ stats.delayed_count }}</span>
+                      </a>
+                      {% endif %}
+                      {% if stats.cancelled_count %}
+                      <a href="?sort={{ sort }}&status=cancelled" {% if status_filter == 'cancelled' %}class="active"{% endif %}>
+                        <span>Отменён</span>
+                        <span class="seg-count">{{ stats.cancelled_count }}</span>
+                      </a>
+                      {% endif %}
+                    </div>
+                    <span class="toolbar-sep" aria-hidden="true"></span>
+                    <div class="seg" role="group" aria-label="Сортировка вылетов" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
+                      <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
+                      <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
+                      <a href="?{% if query %}{{ query }}&{% endif %}sort=price" {% if sort == 'price' %}class="active"{% endif %}>Цена</a>
+                      <a href="?{% if query %}{{ query }}&{% endif %}sort=status" {% if sort == 'status' %}class="active"{% endif %}>Статус</a>
+                    </div>
+                  </div>
+
+                  <div class="board-controls-right">
+                    {% if user.role != 'viewer' %}
+                    <a class="btn primary" href="{{ add_dep_url }}"><i data-lucide="plus" aria-hidden="true"></i> Добавить вылет</a>
+                    {% endif %}
+                    <div class="pager-pill" aria-label="Страницы табло" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
+                      {% if page.has_previous %}
+                      <a class="pager-arrow" href="?{% if query %}{{ query }}&{% endif %}sort={{ sort }}&page={{ page.previous_page_number }}" aria-label="Предыдущая страница">
+                        <i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i>
+                      </a>
+                      {% else %}
+                      <span class="pager-arrow disabled" aria-disabled="true"><i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i></span>
+                      {% endif %}
+                      <span class="pager-mid">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+                      {% if page.has_next %}
+                      <a class="pager-arrow" href="?{% if query %}{{ query }}&{% endif %}sort={{ sort }}&page={{ page.next_page_number }}" aria-label="Следующая страница">
+                        <i data-lucide="arrow-right" class="icon-sm" aria-hidden="true"></i>
+                      </a>
+                      {% else %}
+                      <span class="pager-arrow disabled" aria-disabled="true"><i data-lucide="arrow-right" class="icon-sm" aria-hidden="true"></i></span>
+                      {% endif %}
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <div class="board-controls-right">
-              {% if user.role != 'viewer' %}
-              <a class="btn primary" href="{{ add_dep_url }}"><i data-lucide="plus" aria-hidden="true"></i> Добавить вылет</a>
-              {% endif %}
-              <div class="pager-pill" aria-label="Страницы табло" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
-                {% if page.has_previous %}
-                <a class="pager-arrow" href="?{% if query %}{{ query }}&{% endif %}sort={{ sort }}&page={{ page.previous_page_number }}" aria-label="Предыдущая страница">
-                  <i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i>
-                </a>
-                {% else %}
-                <span class="pager-arrow disabled" aria-disabled="true"><i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i></span>
-                {% endif %}
-                <span class="pager-mid">{{ page.number }} / {{ page.paginator.num_pages }}</span>
-                {% if page.has_next %}
-                <a class="pager-arrow" href="?{% if query %}{{ query }}&{% endif %}sort={{ sort }}&page={{ page.next_page_number }}" aria-label="Следующая страница">
-                  <i data-lucide="arrow-right" class="icon-sm" aria-hidden="true"></i>
-                </a>
-                {% else %}
-                <span class="pager-arrow disabled" aria-disabled="true"><i data-lucide="arrow-right" class="icon-sm" aria-hidden="true"></i></span>
-                {% endif %}
+            <div class="board-zone-in">
+              <div class="board-frame">
+                {% include "airport/_board.html" with edit=user.can_edit %}
+                <footer class="board-frame-foot">
+                  <span>Показано на странице: <strong class="num">{{ page|length }}</strong> из <strong class="num">{{ page.paginator.count }}</strong></span>
+                  <span>Местное время отправления (IANA) · Обновлено <span id="board-updated-at" class="num">--:--:--</span></span>
+                </footer>
               </div>
             </div>
           </div>
-
-          {% include "airport/_board.html" with edit=user.can_edit %}
         </div>
-      </div>
       </div>
     </div>
   </section>

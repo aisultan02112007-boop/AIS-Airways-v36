@@ -3,8 +3,11 @@
 {% block title %}Справочники{% endblock %}
 {% block content %}
 <div class="page-title-row">
-  <div>
-    <h1>Справочники</h1>
+  <div class="terminal-sign">
+    <span class="terminal-sign-badge" aria-hidden="true">
+      <i data-lucide="compass" class="terminal-sign-lucide"></i>
+    </span>
+    <h1 class="terminal-sign-title">Справочники</h1>
   </div>
   {% if user.role == 'admin' %}
   <a class="btn primary" href="/admin/airport/" hx-boost="false"><i data-lucide="sliders-horizontal" aria-hidden="true"></i> Редактировать в админке</a>
