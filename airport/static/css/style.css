@@ -1,6 +1,6 @@
-/* AIS Airways · Единая чистая таблица стилей (v51 — Zurich Wide Header & Light 400 Nav Typography) */
+/* AIS Airways · Единая чистая таблица стилей (v52 — Zurich 1360px Scale, Premium Split Brand & Large Headings) */
 :root{
-  --corridor:1340px;
+  --corridor:1360px;
   --sticky-bar-h:62px;
   /* Строгая схема 60-30-10: 60% чистый белый, 30% мягкий графит/серый, 10% дозированный синий */
   --navy:#18181b;
@@ -142,22 +142,26 @@ dialog.dialog{
   transition:box-shadow var(--dur-4) var(--ease),border-color var(--dur-4) var(--ease),background-color var(--dur-4) var(--ease);
 }
 .nav-in{
-  width:100%;max-width:var(--corridor);margin:0 auto;padding:0 32px;height:80px;
+  width:100%;max-width:var(--corridor);margin:0 auto;padding:0 32px;height:84px;
   display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;
 }
 
-.brand{display:inline-flex;align-items:center;gap:11px;min-height:46px;text-decoration:none;justify-self:start}
+.brand{display:inline-flex;align-items:center;gap:12px;min-height:48px;text-decoration:none;justify-self:start}
 .brand:hover{text-decoration:none}
-.brand-mark{width:56px;height:24px;overflow:hidden;flex-shrink:0;display:block}
-.brand-mark.brand-mark-sm{width:50px;height:21px}
+.brand-mark{width:68px;height:29px;overflow:hidden;flex-shrink:0;display:block}
+.brand-mark.brand-mark-sm{width:54px;height:23px}
 .brand-mark-img,.auth-mark-only img{
   width:100%;height:auto;display:block;
   filter:hue-rotate(34deg) saturate(1.55) brightness(0.76) contrast(1.18);
 }
 .brand-title{
-  font-family:var(--sans);font-weight:600;font-size:23px;line-height:1;
+  display:inline-flex;align-items:baseline;gap:6px;
+  font-family:var(--sans);font-size:24px;line-height:1;
   letter-spacing:-.02em;color:#0d133a;white-space:nowrap;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
 }
+.brand-ais{font-weight:700;letter-spacing:-.025em}
+.brand-airways{font-weight:400;letter-spacing:-.015em}
 .brand:hover .brand-title{color:var(--brand)}
 .footer-brand-wrap{display:inline-flex;align-items:center;gap:10px}
 .footer-brand{font-size:20px}
@@ -179,7 +183,7 @@ dialog.dialog{
 .nav-right{display:flex;align-items:center;justify-content:flex-end;gap:12px;justify-self:end}
 button.nav-pill-btn,a.nav-pill-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:9px;
-  min-width:136px;height:45px;padding:0 24px;border-radius:999px;
+  min-width:126px;height:46px;padding:0 22px;border-radius:999px;
   background:#ffffff;border:1px solid #eef0f6;color:#0d133a;
   box-shadow:0 2px 10px rgba(15,23,42,.08);
   font-family:var(--sans);font-size:14.5px;font-weight:400;letter-spacing:0;
@@ -198,10 +202,10 @@ button.nav-pill-btn[aria-expanded="true"]{
 button.nav-pill-btn:focus-visible,a.nav-pill-btn:focus-visible{
   outline:2px solid var(--brand);outline-offset:2px;
 }
-button.nav-pill-btn.nav-pill-icon,a.nav-pill-btn.nav-pill-icon{min-width:45px;width:45px;height:45px;padding:0;flex-shrink:0}
-.nav-pill-btn svg{width:17px;height:17px;stroke-width:1.6;flex-shrink:0}
+button.nav-pill-btn.nav-pill-icon,a.nav-pill-btn.nav-pill-icon{min-width:46px;width:46px;height:46px;padding:0;flex-shrink:0}
+.nav-pill-btn svg{width:17.5px;height:17.5px;stroke-width:1.6;flex-shrink:0}
 .nav-toggle{
-  display:none;width:45px;height:45px;padding:0;background:#ffffff;color:#0d133a;
+  display:none;width:46px;height:46px;padding:0;background:#ffffff;color:#0d133a;
   border:1px solid #eef0f6;border-radius:999px;box-shadow:0 2px 10px rgba(15,23,42,.08);flex-shrink:0;
 }
 .nav-toggle:hover{background:#ffffff;border-color:#e2e6f3;color:var(--brand)}
@@ -216,26 +220,26 @@ main{width:100%;max-width:var(--corridor);margin:0 auto;padding:24px 32px 68px}
   margin-bottom:26px;padding:12px 0 22px;border-bottom:1px solid var(--line);
 }
 
-/* Крупный открытый заголовок раздела в духе Flughafen Zürich (без серой коробочной иконки) */
+/* Крупный открытый заголовок раздела в духе Flughafen Zürich (задаёт масштаб всей странице) */
 .terminal-sign{
-  display:inline-flex;align-items:center;gap:14px;margin-bottom:18px;
+  display:inline-flex;align-items:center;gap:16px;margin-bottom:24px;
 }
 .page-title-row .terminal-sign{margin-bottom:0}
 .terminal-sign-badge{
   width:auto;height:auto;border-radius:0;flex-shrink:0;
   background:transparent;border:0;
-  color:#111827;display:inline-flex;align-items:center;justify-content:center;
+  color:#0d133a;display:inline-flex;align-items:center;justify-content:center;
 }
-.terminal-sign-icon{width:34px;height:30px;display:block;color:currentColor}
-.terminal-sign-lucide{width:28px;height:28px;color:currentColor}
+.terminal-sign-icon{width:42px;height:36px;display:block;color:currentColor}
+.terminal-sign-lucide{width:34px;height:34px;color:currentColor}
 .terminal-sign-title{
-  margin:0;font-size:38px;line-height:1.08;font-weight:700;letter-spacing:-.03em;color:#111827;
+  margin:0;font-size:46px;line-height:1.06;font-weight:700;letter-spacing:-.032em;color:#0d133a;
 }
 .terminal-sign-count{
   display:inline-flex;align-items:center;justify-content:center;
-  height:26px;min-width:32px;padding:0 9px;border-radius:999px;
-  background:rgba(255,255,255,.78);border:1px solid #e6e9f2;
-  font-family:var(--sans);font-size:13px;font-weight:400;color:#64748b;
+  height:28px;min-width:34px;padding:0 10px;border-radius:999px;
+  background:rgba(255,255,255,.82);border:1px solid #e6e9f2;
+  font-family:var(--sans);font-size:13.5px;font-weight:400;color:#64748b;
   font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1,"lnum" 1,"zero" 0;
 }
 
@@ -257,11 +261,11 @@ button.link{height:auto;padding:5px 9px;background:none;border:0;color:#71717a;f
 button.link:hover{background:#eceef2;text-decoration:none;color:#111827}
 form.inline{display:inline;margin:0}
 
-/* Hero секция Zurich Airport (мягкая воздушная дымка и чисто-белые облака #FFFFFF, как на референсе) */
+/* Hero секция Zurich Airport (просторный воздух, мягкая дымка и чисто-белые облака #FFFFFF) */
 .hero-departures{
   position:relative;
   width:100vw;margin-left:calc(50% - 50vw);margin-top:-24px;
-  min-height:262px;padding:22px 0 24px;overflow:visible;
+  min-height:296px;padding:34px 0 36px;overflow:visible;
   contain:layout style;
   background:linear-gradient(180deg,#ffffff 0%,#f4f6fc 48%,#eef1fa 78%,#ffffff 100%);
 }
@@ -1040,7 +1044,7 @@ dialog.dialog .dialog-close:hover{background:var(--subtle);color:var(--navy);bor
   .nav-links.open{display:flex}
   .nav-links a{height:46px;padding:0 12px;font-weight:400}
   .nav-toggle{display:inline-flex}
-  button.nav-pill-btn,a.nav-pill-btn{min-width:0;padding:0 18px}
+  button.nav-pill-btn:not(.nav-pill-icon),a.nav-pill-btn:not(.nav-pill-icon){min-width:0;padding:0 18px}
   .toolbar-sep{display:none}
   .hero-grid,.hero-grid.hero-reverse{grid-template-columns:1fr;gap:18px}
   .hero-departures{min-height:0}
