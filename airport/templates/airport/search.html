@@ -2,7 +2,10 @@
 {% block title %}Поиск и справки{% endblock %}
 {% block content %}
 <div class="page-title-row">
-  <div><h1>Поиск рейсов и справки</h1></div>
+  <div>
+    <span class="ops-eyebrow">Справочное бюро · Многокритериальный запрос и PDF</span>
+    <h1>Поиск рейсов и справки</h1>
+  </div>
 </div>
 
 <form method="get"
@@ -31,10 +34,20 @@
           }
         }
       }">
-  <div class="q-tabs">
-    <div class="q-tab-list" role="tablist" aria-label="Режим поиска">
-      <button type="button" role="tab" class="q-tab" :class="{ active: mode === 'route' }" @click="mode = 'route'">По маршруту</button>
-      <button type="button" role="tab" class="q-tab" :class="{ active: mode === 'number' }" @click="mode = 'number'">По номеру рейса</button>
+  <div class="q-head">
+    <div class="arch-tabs" role="tablist" aria-label="Режим поиска">
+      <button type="button"
+              role="tab"
+              class="arch-tab"
+              :class="{ active: mode === 'route' }"
+              :aria-selected="mode === 'route'"
+              @click="mode = 'route'">По маршруту</button>
+      <button type="button"
+              role="tab"
+              class="arch-tab"
+              :class="{ active: mode === 'number' }"
+              :aria-selected="mode === 'number'"
+              @click="mode = 'number'">По номеру рейса</button>
     </div>
     <a class="q-reset-link" href="{% url 'search' %}">Сбросить фильтры</a>
   </div>
@@ -100,23 +113,28 @@
 </form>
 
 {% if page %}
-<div class="toolbar">
-  <div class="toolbar-left">
-    <strong class="search-count">Найдено: <span class="num">{{ count }}</span></strong>
-    <span class="toolbar-sep" aria-hidden="true"></span>
-    <div class="seg" role="group" aria-label="Сортировка">
-      <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
-      <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
-      <a href="?{% if query %}{{ query }}&{% endif %}sort=price" {% if sort == 'price' %}class="active"{% endif %}>Цена</a>
-      <a href="?{% if query %}{{ query }}&{% endif %}sort=status" {% if sort == 'status' %}class="active"{% endif %}>Статус</a>
+<div x-data="{ q: '', open: false }">
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <strong class="search-count">Найдено: <span class="num">{{ count }}</span></strong>
+      <span class="toolbar-sep" aria-hidden="true"></span>
+      <div class="seg" role="group" aria-label="Сортировка">
+        <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
+        <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
+        <a href="?{% if query %}{{ query }}&{% endif %}sort=price" {% if sort == 'price' %}class="active"{% endif %}>Цена</a>
+        <a href="?{% if query %}{{ query }}&{% endif %}sort=status" {% if sort == 'status' %}class="active"{% endif %}>Статус</a>
+      </div>
+    </div>
+    <div class="board-controls-right">
+      {% include "airport/_quick_search.html" with placeholder="Быстрый фильтр по найденному" label="Фильтр по результатам" %}
+      <a class="btn" href="{% url 'search_pdf' %}?{{ query }}{% if sort %}&sort={{ sort }}{% endif %}" hx-boost="false">
+        <i data-lucide="file-down" aria-hidden="true"></i> Справка в PDF
+      </a>
     </div>
   </div>
-  <a class="btn" href="{% url 'search_pdf' %}?{{ query }}{% if sort %}&sort={{ sort }}{% endif %}" hx-boost="false">
-    <i data-lucide="file-down" aria-hidden="true"></i> Справка в PDF
-  </a>
+  {% include "airport/_board.html" with edit=False %}
+  {% include "airport/_pager.html" %}
 </div>
-{% include "airport/_board.html" with edit=False %}
-{% include "airport/_pager.html" %}
 {% elif request.GET %}
 <div class="empty">По заданным условиям рейсов не найдено. Измените или сбросьте фильтры.</div>
 {% endif %}

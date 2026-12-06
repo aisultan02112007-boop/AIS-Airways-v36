@@ -11,7 +11,7 @@
         <th scope="col"><span class="sr-only">Действия</span></th>
       </tr>
     </thead>
-    <tbody data-auto-animate data-filter-body data-colspan="6">
+    <tbody data-filter-body data-colspan="6">
       {% for d in page %}
       {% ifchanged d.local_dt|date:"d.m.Y" %}
       <tr class="day">

@@ -6,11 +6,11 @@
 <title>{% block title %}Справочная{% endblock %} · AIS Airways</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat.cdn.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-<link rel="stylesheet" href="{% static 'css/style.css' %}?v=42">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=43">
 {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}" hx-boost="true" hx-target="#main-content" hx-select="#main-content" hx-swap="outerHTML">
@@ -19,7 +19,7 @@
   <div class="top-utility-in">
     <span class="live-badge">
       <span class="live-dot" aria-hidden="true"></span>
-      <span>Справочная служба</span>
+      <span>AIS Airways · Справочная служба аэропорта</span>
     </span>
     <div class="top-utility-right">
       <span class="top-clock" data-tooltip="Местное время (UTC+5)" data-side="bottom">
@@ -32,31 +32,47 @@
 
 <header class="site-nav" id="site-nav">
   <div class="nav-in">
-    <a class="brand" href="{% url 'flights' %}">
-      <span class="brand-mark" aria-hidden="true">
-        <img class="brand-mark-img" src="{% static 'img/ais_logo.png' %}?v=17" alt="">
-      </span>
-      <span class="brand-title">AIS Airways</span>
-    </a>
+    <div class="nav-left">
+      <a class="brand" href="{% url 'flights' %}">
+        <span class="brand-mark" aria-hidden="true">
+          <img class="brand-mark-img" src="{% static 'img/ais_logo.png' %}?v=17" alt="">
+        </span>
+        <span class="brand-title">AIS Airways</span>
+      </a>
 
-    {% if user.is_authenticated %}
-    <nav class="nav-links" id="nav-links" aria-label="Основная навигация">
-      <a href="{% url 'flights' %}" data-nav="flights" {% if request.path == '/' or '/flights/' in request.path %}class="on"{% endif %}>Рейсы</a>
-      <a href="{% url 'departures' %}" data-nav="departures" {% if '/departures/' in request.path %}class="on"{% endif %}>Вылеты</a>
-      <a href="{% url 'search' %}" data-nav="search" {% if '/search/' in request.path %}class="on"{% endif %}>Поиск</a>
-      <a href="{% url 'references' %}" data-nav="references" {% if '/references/' in request.path %}class="on"{% endif %}>Справочники</a>
-      {% if user.role == 'admin' %}
-      <a href="{% url 'users' %}" data-nav="users" {% if '/users/' in request.path %}class="on"{% endif %}>Пользователи</a>
+      {% if user.is_authenticated %}
+      <nav class="nav-links" id="nav-links" aria-label="Основная навигация">
+        <a href="{% url 'departures' %}"
+           data-nav="ops"
+           {% if request.path == '/' or '/flights/' in request.path or '/departures/' in request.path %}class="on"{% endif %}>Полёты</a>
+        <a href="{% url 'references' %}"
+           data-nav="references"
+           {% if '/references/' in request.path %}class="on"{% endif %}>Справочники</a>
+        {% if user.role == 'admin' %}
+        <a href="{% url 'users' %}"
+           data-nav="users"
+           {% if '/users/' in request.path %}class="on"{% endif %}>Персонал</a>
+        {% endif %}
+        <a href="{% url 'search' %}"
+           data-nav="search"
+           class="nav-mobile-only {% if '/search/' in request.path %}on{% endif %}">Поиск и справки</a>
+      </nav>
       {% endif %}
-    </nav>
-    {% endif %}
+    </div>
 
     <div class="nav-right">
       {% if user.is_authenticated %}
+      <a href="{% url 'search' %}"
+         data-nav="search"
+         class="nav-btn nav-search-btn {% if '/search/' in request.path %}on{% endif %}">
+        <i data-lucide="search" aria-hidden="true"></i>
+        <span>Поиск и справки</span>
+      </a>
+
       <div id="user-menu" class="dropdown-menu">
         <button type="button"
                 id="user-menu-trigger"
-                class="nav-pill-btn"
+                class="nav-btn"
                 aria-haspopup="menu"
                 aria-controls="user-menu-menu"
                 aria-expanded="false"
@@ -90,14 +106,10 @@
           </div>
         </div>
       </div>
-      <a href="{% url 'search' %}"
-         class="nav-pill-btn nav-pill-icon"
-         data-tooltip="Поиск рейсов"
-         data-side="bottom"
-         aria-label="Поиск рейсов">
-        <i data-lucide="search" aria-hidden="true"></i>
-      </a>
-      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Открыть меню"><i data-lucide="menu" aria-hidden="true"></i></button>
+
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Открыть меню">
+        <i data-lucide="menu" aria-hidden="true"></i>
+      </button>
       {% endif %}
     </div>
   </div>
@@ -130,8 +142,8 @@
       <div>
         <h4>Разделы системы</h4>
         <ul>
-          <li><a href="{% url 'flights' %}">Расписание рейсов</a></li>
           <li><a href="{% url 'departures' %}">Табло вылетов</a></li>
+          <li><a href="{% url 'flights' %}">Расписание маршрутов</a></li>
           <li><a href="{% url 'search' %}">Поиск и справки</a></li>
           <li><a href="{% url 'references' %}">Справочники</a></li>
         </ul>
@@ -160,7 +172,6 @@
 {% endblock %}
 
 <script defer src="https://unpkg.com/htmx.org@2.0.4/dist/htmx.min.js"></script>
-<script defer src="https://unpkg.com/gsap@3.12.5/dist/gsap.min.js"></script>
 <script defer src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
 <script defer src="https://unpkg.com/alpinejs@3.14.8/dist/cdn.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/js/basecoat.min.js"></script>
@@ -169,22 +180,12 @@
 <script defer src="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/js/tom-select.complete.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/l10n/ru.js"></script>
-<script type="module">
-  import autoAnimate from "https://unpkg.com/@formkit/auto-animate@0.8.2/index.mjs";
-  window.autoAnimate = autoAnimate;
-  window.dispatchEvent(new Event("autoanimate:ready"));
-</script>
 <script>
 (function(){
-  const motionQuery = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
-  function prefersReducedMotion() {
-    return !!(motionQuery && motionQuery.matches);
-  }
-
-  // Инициализация иконок Lucide
+  // Инициализация строгих линейных иконок Lucide
   window.initIcons = function() {
     if (window.lucide) {
-      window.lucide.createIcons({ attrs: { "stroke-width": 1.65 } });
+      window.lucide.createIcons({ attrs: { "stroke-width": 1.75 } });
     }
   };
 
@@ -225,333 +226,36 @@
     }
   };
 
-  // Синхронизация активного пункта меню при SPA-переходах HTMX
+  // Синхронизация активного раздела при HTMX-переходах
   window.syncActiveNav = function() {
     const path = window.location.pathname;
-    document.querySelectorAll("#nav-links a[data-nav]").forEach(function(a) {
+    document.querySelectorAll("a[data-nav]").forEach(function(a) {
       const key = a.dataset.nav;
-      const isOn = (key === "flights" && (path === "/" || path.includes("/flights/")))
-        || (key !== "flights" && path.includes("/" + key + "/"));
+      let isOn = false;
+      if (key === "ops") {
+        isOn = (path === "/" || path.includes("/flights/") || path.includes("/departures/"));
+      } else if (key) {
+        isOn = path.includes("/" + key + "/");
+      }
       a.classList.toggle("on", isOn);
     });
     const links = document.getElementById("nav-links");
     if (links) links.classList.remove("open");
   };
 
-  // Единый контроллер анимации Hero-самолёта и перелёта между вкладками (60fps, без 360° вращений и рывков)
-  const HERO_MOTION_TARGETS = ".ais-plane-glide, .ais-plane-group, .hero-art, .hero-search-wrap, .hero-svg, .hero-clouds-svg, .board-controls, .scroll";
-
+  // Безопасные заглушки для обратной совместимости кэша истории (без декоративных анимаций)
   window.HeroMotion = {
-    idleTl: null,
-    flightTl: null,
-    arcTl: null,
-    searchTween: null,
-    cloudTween: null,
-    boardTween: null,
-    tickerReady: false,
-
-    ensureTicker: function() {
-      if (this.tickerReady || !window.gsap || !window.gsap.ticker) return;
-      window.gsap.ticker.lagSmoothing(500, 33);
-      this.tickerReady = true;
-    },
-
-    captureIdleProgress: function() {
-      if (this.idleTl && typeof this.idleTl.progress === "function") {
-        return this.idleTl.progress();
-      }
-      return 0;
-    },
-
-    clearInlineStyles: function(root) {
-      const scope = root || document;
-      const nodes = scope.querySelectorAll(HERO_MOTION_TARGETS);
-      if (!nodes.length) return;
-      if (window.gsap) {
-        window.gsap.set(nodes, { clearProps: "transform,opacity,willChange" });
-      } else {
-        nodes.forEach(function(el) {
-          el.style.removeProperty("transform");
-          el.style.removeProperty("opacity");
-          el.style.removeProperty("will-change");
-        });
-      }
-    },
-
-    killAll: function(clearStyles, root) {
-      if (this.flightTl) { this.flightTl.kill(); this.flightTl = null; }
-      if (this.arcTl) { this.arcTl.kill(); this.arcTl = null; }
-      if (this.searchTween) { this.searchTween.kill(); this.searchTween = null; }
-      if (this.idleTl) { this.idleTl.kill(); this.idleTl = null; }
-      if (this.cloudTween) { this.cloudTween.kill(); this.cloudTween = null; }
-      if (this.boardTween) { this.boardTween.kill(); this.boardTween = null; }
-      if (window.gsap) {
-        const scope = root || document;
-        const nodes = scope.querySelectorAll(HERO_MOTION_TARGETS);
-        if (nodes.length) {
-          window.gsap.killTweensOf(nodes);
-        }
-      }
-      if (clearStyles) {
-        this.clearInlineStyles(root);
-      }
-    },
-
-    startIdle: function(resumeProgress) {
-      if (this.idleTl) { this.idleTl.kill(); this.idleTl = null; }
-      const plane = document.querySelector(".ais-plane-group");
-      if (!plane) return;
-      if (prefersReducedMotion() || !window.gsap) {
-        this.clearInlineStyles(plane.closest("[data-hero-board]") || document);
-        return;
-      }
-      this.ensureTicker();
-      window.gsap.killTweensOf(plane);
-      window.gsap.set(plane, { x: 0, y: 0, rotation: 0, transformOrigin: "50% 50%", force3D: true });
-      this.idleTl = window.gsap.timeline({ repeat: -1, defaults: { ease: "sine.inOut", force3D: true } });
-      this.idleTl
-        .to(plane, { y: -3.5, x: 1.5, rotation: -0.45, duration: 3.2 })
-        .to(plane, { y: 1.2, x: -1.0, rotation: 0.25, duration: 3.4 })
-        .to(plane, { y: 0, x: 0, rotation: 0, duration: 3.0 });
-      if (typeof resumeProgress === "number" && resumeProgress > 0 && resumeProgress < 1) {
-        this.idleTl.progress(resumeProgress);
-      }
-      if (document.hidden) {
-        this.idleTl.pause();
-      }
-    },
-
-    playTabFlight: function(flip) {
-      const main = document.getElementById("main-content") || document;
-      const hero = main.querySelector("[data-hero-board]");
-      if (!hero) return;
-      this.killAll(true, main);
-      if (prefersReducedMotion() || !window.gsap) return;
-      this.ensureTicker();
-
-      const planeWrap = hero.querySelector("[data-flip-plane]");
-      const searchWrap = hero.querySelector("[data-flip-search]");
-      const glide = hero.querySelector(".ais-plane-glide");
-      const cloudsSvg = hero.querySelector(".hero-clouds-svg");
-
-      // Бесшовное парение на внутреннем слое
-      this.startIdle(flip.idleProgress);
-
-      if (planeWrap && searchWrap && flip.plane && flip.search) {
-        const nextPlaneRect = planeWrap.getBoundingClientRect();
-        const nextSearchRect = searchWrap.getBoundingClientRect();
-        const dxPlane = flip.plane.left - nextPlaneRect.left;
-        const dyPlane = flip.plane.top - nextPlaneRect.top;
-        const dxSearch = flip.search.left - nextSearchRect.left;
-        const dySearch = flip.search.top - nextSearchRect.top;
-
-        if (Math.abs(dxPlane) > 40) {
-          const goingRight = dxPlane < 0;
-
-          // Мгновенно ставим стартовые координаты FLIP в этом же кадре без мигания
-          window.gsap.set(planeWrap, { x: dxPlane, y: dyPlane, force3D: true });
-          window.gsap.set(searchWrap, { x: dxSearch, y: dySearch, force3D: true });
-          planeWrap.classList.add("is-flying");
-
-          // Плавный перелёт самолёта с одной стороны экрана на другую (без scaleX-переворотов и 360° вращений)
-          this.flightTl = window.gsap.to(planeWrap, {
-            x: 0,
-            y: 0,
-            duration: 0.78,
-            ease: "power3.inOut",
-            force3D: true,
-            clearProps: "transform",
-            onComplete: function() {
-              planeWrap.classList.remove("is-flying");
-              window.HeroMotion.flightTl = null;
-            }
-          });
-
-          // Лёгкая воздушная дуга набора высоты и мягкая посадка в точку покоя
-          if (glide) {
-            window.gsap.set(glide, { x: 0, y: 0, rotation: 0, transformOrigin: "50% 50%", force3D: true });
-            this.arcTl = window.gsap.timeline({
-              defaults: { force3D: true },
-              onComplete: function() {
-                window.gsap.set(glide, { clearProps: "transform" });
-                window.HeroMotion.arcTl = null;
-              }
-            });
-            this.arcTl
-              .to(glide, { y: -22, rotation: goingRight ? -2.2 : 2.2, duration: 0.36, ease: "sine.out" })
-              .to(glide, { y: 0, rotation: 0, duration: 0.42, ease: "sine.inOut" });
-          }
-
-          // Плавный встречный переезд строки поиска
-          this.searchTween = window.gsap.to(searchWrap, {
-            x: 0,
-            y: 0,
-            duration: 0.74,
-            ease: "power3.inOut",
-            force3D: true,
-            clearProps: "transform",
-            onComplete: function() { window.HeroMotion.searchTween = null; }
-          });
-
-          // Деликатный GPU-параллакс облаков
-          if (cloudsSvg) {
-            this.cloudTween = window.gsap.fromTo(
-              cloudsSvg,
-              { x: goingRight ? 22 : -22, force3D: true },
-              {
-                x: 0,
-                duration: 0.86,
-                ease: "power2.out",
-                force3D: true,
-                clearProps: "transform",
-                onComplete: function() { window.HeroMotion.cloudTween = null; }
-              }
-            );
-          }
-        }
-      }
-
-      // Мягкое проявление таблицы без пустой вспышки
-      const bodyBlocks = main.querySelectorAll(".board-controls, .scroll");
-      if (bodyBlocks.length > 0) {
-        this.boardTween = window.gsap.fromTo(
-          bodyBlocks,
-          { opacity: 0.9, y: 8, force3D: true },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.28,
-            delay: 0.08,
-            ease: "power2.out",
-            force3D: true,
-            clearProps: "transform,opacity",
-            onComplete: function() { window.HeroMotion.boardTween = null; }
-          }
-        );
-      }
-    },
-
-    resetAndStart: function() {
-      this.killAll(true, document);
-      if (document.querySelector(".ais-plane-group")) {
-        this.startIdle(0);
-      }
-    },
-
-    pause: function() {
-      if (this.idleTl) this.idleTl.pause();
-      if (this.flightTl) this.flightTl.pause();
-      if (this.arcTl) this.arcTl.pause();
-      if (this.searchTween) this.searchTween.pause();
-      if (this.cloudTween) this.cloudTween.pause();
-      if (this.boardTween) this.boardTween.pause();
-    },
-
-    resume: function() {
-      if (prefersReducedMotion() || !window.gsap) {
-        this.killAll(true, document);
-        return;
-      }
-      if (this.flightTl || this.arcTl || this.searchTween || this.cloudTween || this.boardTween) {
-        if (this.flightTl) { this.flightTl.kill(); this.flightTl = null; }
-        if (this.arcTl) { this.arcTl.kill(); this.arcTl = null; }
-        if (this.searchTween) { this.searchTween.kill(); this.searchTween = null; }
-        if (this.cloudTween) { this.cloudTween.kill(); this.cloudTween = null; }
-        if (this.boardTween) { this.boardTween.kill(); this.boardTween = null; }
-        const scope = document.getElementById("main-content") || document;
-        const nodes = scope.querySelectorAll(".hero-art, .hero-search-wrap, .ais-plane-glide, .hero-clouds-svg, .board-controls, .scroll");
-        nodes.forEach(function(el) { el.classList.remove("is-flying"); });
-        if (nodes.length) {
-          window.gsap.set(nodes, { clearProps: "transform,opacity" });
-        }
-      }
-      const plane = document.querySelector(".ais-plane-group");
-      if (!plane) return;
-      if (this.idleTl && this.idleTl.isActive !== undefined) {
-        this.idleTl.resume();
-      } else {
-        this.startIdle(0);
-      }
-    }
+    killAll: function() {},
+    startIdle: function() {},
+    playTabFlight: function() {},
+    resetAndStart: function() {},
+    pause: function() {},
+    resume: function() {},
+    captureIdleProgress: function() { return 0; }
   };
-
-  window.startIdlePlane = function() {
-    window.HeroMotion.startIdle(0);
-  };
-
-  if (motionQuery && typeof motionQuery.addEventListener === "function") {
-    motionQuery.addEventListener("change", function() {
-      window.HeroMotion.resetAndStart();
-    });
-  }
-
-  // Позиционирование и перетаскивание («тянущийся ползунок») для .sliding-tabs
-  window.updateSlidingThumb = function(container) {
-    if (!container) return;
-    const thumb = container.querySelector(".sliding-thumb");
-    const active = container.querySelector(".sliding-tab.active");
-    if (!thumb || !active) return;
-    thumb.style.width = active.offsetWidth + "px";
-    thumb.style.transform = "translateX(" + active.offsetLeft + "px)";
-  };
-
-  window.initSlidingTabs = function() {
-    document.querySelectorAll("[data-sliding-tabs]").forEach(function(container) {
-      requestAnimationFrame(function() {
-        window.updateSlidingThumb(container);
-      });
-      if (container.dataset.dragInit) return;
-      container.dataset.dragInit = "1";
-
-      const thumb = container.querySelector(".sliding-thumb");
-      const tabs = Array.from(container.querySelectorAll(".sliding-tab"));
-      if (!thumb || tabs.length === 0) return;
-
-      let dragging = false;
-      let moved = false;
-      let startX = 0;
-
-      container.addEventListener("pointerdown", function(e) {
-        if (e.button !== 0) return;
-        dragging = true;
-        moved = false;
-        startX = e.clientX;
-        container.classList.add("is-dragging");
-        container.setPointerCapture(e.pointerId);
-      });
-
-      container.addEventListener("pointermove", function(e) {
-        if (!dragging) return;
-        if (Math.abs(e.clientX - startX) > 6) moved = true;
-        if (!moved) return;
-
-        const rect = container.getBoundingClientRect();
-        const relX = Math.max(4, Math.min(e.clientX - rect.left, rect.width - 4));
-        const maxLeft = rect.width - thumb.offsetWidth - 4;
-        const clampedLeft = Math.max(4, Math.min(relX - thumb.offsetWidth / 2, maxLeft));
-        thumb.style.transform = "translateX(" + clampedLeft + "px)";
-
-        const targetTab = tabs.find(function(t) {
-          return relX >= t.offsetLeft && relX <= t.offsetLeft + t.offsetWidth;
-        });
-        if (targetTab && !targetTab.classList.contains("active")) {
-          targetTab.click();
-        }
-      });
-
-      function stopDrag() {
-        if (!dragging) return;
-        dragging = false;
-        container.classList.remove("is-dragging");
-        requestAnimationFrame(function() {
-          window.updateSlidingThumb(container);
-        });
-      }
-
-      container.addEventListener("pointerup", stopDrag);
-      container.addEventListener("pointercancel", stopDrag);
-    });
-  };
+  window.updateSlidingThumb = function() {};
+  window.initSlidingTabs = function() {};
+  window.attachBoardAutoAnimate = function() {};
 
   // Обновление времени последнего обновления табло
   window.updateRefreshTimestamp = function() {
@@ -579,29 +283,18 @@
     });
   };
 
-  // Подключение AutoAnimate ко всем фильтруемым таблицам
-  window.attachBoardAutoAnimate = function() {
-    if (prefersReducedMotion() || typeof window.autoAnimate !== "function") return;
-    document.querySelectorAll("tbody[data-auto-animate]").forEach(function(tbody) {
-      if (!tbody.dataset.aaAttached) {
-        window.autoAnimate(tbody, { duration: 180, easing: "ease-out" });
-        tbody.dataset.aaAttached = "1";
-      }
-    });
-  };
-
-  // Снимок и живая фильтрация строк
+  // Снимок и мгновенная фильтрация строк таблиц
   window.BoardFilter = {
     tables: [],
     snapshot: function() {
       const tbodies = document.querySelectorAll("tbody[data-filter-body]");
       this.tables = [];
-      tbodies.forEach((tbody) => {
+      tbodies.forEach(function(tbody) {
         const colspan = parseInt(tbody.dataset.colspan || "6", 10);
         const groups = [];
         const allRows = [];
         let currentGroup = null;
-        Array.from(tbody.children).forEach((tr) => {
+        Array.from(tbody.children).forEach(function(tr) {
           if (tr.classList.contains("empty-filter-row")) return;
           if (tr.classList.contains("day")) {
             currentGroup = { dayEl: tr, rows: [] };
@@ -622,25 +315,25 @@
           groups: groups,
           allRows: allRows
         });
-      });
+      }, this);
     },
     apply: function(query) {
       if (this.tables.length === 0) {
         this.snapshot();
       }
       const q = String(query || "").trim().toLowerCase();
-      this.tables.forEach((t) => {
+      this.tables.forEach(function(t) {
         const nextNodes = [];
         if (t.mode === "grouped") {
-          t.groups.forEach((g) => {
-            const matched = g.rows.filter((r) => !q || r.text.includes(q));
+          t.groups.forEach(function(g) {
+            const matched = g.rows.filter(function(r) { return !q || r.text.includes(q); });
             if (matched.length > 0) {
               nextNodes.push(g.dayEl);
-              matched.forEach((r) => nextNodes.push(r.el));
+              matched.forEach(function(r) { nextNodes.push(r.el); });
             }
           });
         } else {
-          t.allRows.forEach((r) => {
+          t.allRows.forEach(function(r) {
             if (!q || r.text.includes(q)) {
               nextNodes.push(r.el);
             }
@@ -671,22 +364,10 @@
     window.updateRefreshTimestamp();
     window.highlightImminentDepartures();
     window.BoardFilter.snapshot();
-    window.attachBoardAutoAnimate();
-    window.initSlidingTabs();
   }
-
-  // Жизненный цикл HTMX: защита от смены auth-контекста, чистый кэш истории и плавный переход вкладок
-  let prevStatuses = {};
-  let pendingTabState = null;
-
-  document.body.addEventListener("htmx:beforeHistorySave", function() {
-    window.HeroMotion.killAll(true, document);
-  });
 
   document.body.addEventListener("htmx:beforeSwap", function(evt) {
     if (!evt.target) return;
-
-    // Если сессия истекла/пользователь вышел и сервер вернул страницу входа (или наоборот), делаем полную перезагрузку
     const resp = (evt.detail && typeof evt.detail.serverResponse === "string") ? evt.detail.serverResponse : "";
     const respUrl = (evt.detail && evt.detail.xhr && evt.detail.xhr.responseURL) ? evt.detail.xhr.responseURL : "";
     const isAuthPageNow = document.body.classList.contains("auth-page");
@@ -694,55 +375,15 @@
     if (isAuthPageNow !== responseIsAuth && resp.length > 0) {
       evt.detail.shouldSwap = false;
       window.location.assign(respUrl || window.location.href);
-      return;
-    }
-
-    if (evt.target.id === "main-content") {
-      const oldHero = evt.target.querySelector("[data-hero-board]");
-      const oldPlane = evt.target.querySelector("[data-flip-plane]");
-      const oldSearch = evt.target.querySelector("[data-flip-search]");
-      pendingTabState = {
-        tab: oldHero ? (oldHero.dataset.heroTab || "") : "",
-        idleProgress: window.HeroMotion.captureIdleProgress(),
-        plane: oldPlane ? oldPlane.getBoundingClientRect() : null,
-        search: oldSearch ? oldSearch.getBoundingClientRect() : null
-      };
-      window.HeroMotion.killAll(false, evt.target);
-      return;
-    }
-
-    if (evt.target.id === "board-container") {
-      prevStatuses = {};
-      evt.target.querySelectorAll("tr[data-dep-id]").forEach(function(tr) {
-        prevStatuses[tr.dataset.depId] = tr.dataset.status;
-      });
     }
   });
 
   document.body.addEventListener("htmx:afterSwap", function(evt) {
     if (!evt.target) return;
-
     if (evt.target.id === "main-content") {
       reinitPageUI();
-
-      const newHero = evt.target.querySelector("[data-hero-board]");
-      const nextTab = newHero ? (newHero.dataset.heroTab || "") : "";
-      const prev = pendingTabState;
-      pendingTabState = null;
-
-      if (newHero) {
-        if (prev && prev.tab && nextTab && prev.tab !== nextTab) {
-          window.HeroMotion.playTabFlight(prev);
-        } else {
-          window.HeroMotion.killAll(true, evt.target);
-          window.HeroMotion.startIdle(prev ? prev.idleProgress : 0);
-        }
-      } else {
-        window.HeroMotion.killAll(false, document);
-      }
       return;
     }
-
     if (evt.target.id !== "board-container") return;
     window.initIcons();
     if (window.basecoat && typeof window.basecoat.initAll === "function") {
@@ -753,41 +394,13 @@
     window.BoardFilter.snapshot();
     const input = document.querySelector("[data-live-filter]");
     window.BoardFilter.apply(input ? input.value : "");
-    window.attachBoardAutoAnimate();
-
-    if (!prefersReducedMotion() && window.gsap) {
-      evt.target.querySelectorAll("tr[data-dep-id]").forEach(function(tr) {
-        const id = tr.dataset.depId;
-        const nextStatus = tr.dataset.status;
-        if (prevStatuses[id] && prevStatuses[id] !== nextStatus) {
-          const badge = tr.querySelector(".st");
-          if (badge) {
-            window.gsap.fromTo(
-              badge,
-              { rotateX: -90, opacity: 0, transformPerspective: 400 },
-              { rotateX: 0, opacity: 1, duration: 0.38, ease: "power2.out", clearProps: "transform,opacity" }
-            );
-          }
-        }
-      });
-    }
-  });
-
-  document.body.addEventListener("htmx:afterSettle", function(evt) {
-    if (!evt.target || evt.target.id !== "main-content") return;
-    const plane = evt.target.querySelector(".ais-plane-group");
-    if (plane && !window.HeroMotion.idleTl && !prefersReducedMotion()) {
-      window.HeroMotion.startIdle(0);
-    }
   });
 
   document.body.addEventListener("htmx:historyRestore", function() {
-    window.HeroMotion.killAll(true, document);
     reinitPageUI();
-    window.HeroMotion.resetAndStart();
   });
 
-  // Делегированный обработчик диалога архивирования рейса (работает и после HTMX-переходов)
+  // Делегированный обработчик диалога архивирования рейса
   document.addEventListener("click", function(evt) {
     const btn = evt.target.closest("[data-archive-trigger]");
     if (!btn) return;
@@ -800,7 +413,7 @@
     dialog.showModal();
   });
 
-  // Фокус на поле быстрого поиска по клавише "/"
+  // Фокус на единое поле быстрого поиска по клавише "/"
   document.addEventListener("keydown", function(evt) {
     if (evt.key !== "/" || evt.ctrlKey || evt.metaKey || evt.altKey) return;
     const tag = evt.target && evt.target.tagName;
@@ -815,33 +428,14 @@
     }
   });
 
-  // Восстановление после переключения вкладки браузера (visibilitychange)
-  document.addEventListener("visibilitychange", function() {
-    if (document.hidden) {
-      window.HeroMotion.pause();
-    } else {
-      window.HeroMotion.resume();
-    }
-  });
-
-  // Восстановление из bfcache (Назад/Вперёд, выход и возврат на сайт)
   window.addEventListener("pageshow", function(evt) {
     if (evt.persisted) {
       reinitPageUI();
-      window.HeroMotion.resetAndStart();
     }
   });
 
   document.addEventListener("DOMContentLoaded", function() {
     reinitPageUI();
-    window.HeroMotion.resetAndStart();
-
-    const nav = document.getElementById("site-nav");
-    if (nav) {
-      window.addEventListener("scroll", function() {
-        nav.classList.toggle("scrolled", window.scrollY > 8);
-      }, { passive: true });
-    }
 
     const toggle = document.getElementById("nav-toggle");
     const links = document.getElementById("nav-links");
@@ -863,9 +457,6 @@
       setInterval(tick, 1000);
     }
   });
-
-  window.addEventListener("resize", window.initSlidingTabs);
-  window.addEventListener("autoanimate:ready", window.attachBoardAutoAnimate);
 })();
 </script>
 {% block extra_scripts %}{% endblock %}

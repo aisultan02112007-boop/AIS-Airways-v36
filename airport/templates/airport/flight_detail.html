@@ -2,6 +2,11 @@
 {% load airline_tags %}
 {% block title %}Рейс {{ flight.full_number }}{% endblock %}
 {% block content %}
+<a class="back-link" href="{% url 'flights' %}">
+  <i data-lucide="arrow-left" aria-hidden="true"></i>
+  <span>К расписанию маршрутов</span>
+</a>
+
 <article class="flight-card">
   <header class="fc-head">
     <div class="fc-carrier">
