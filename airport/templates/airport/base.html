@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat.cdn.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-<link rel="stylesheet" href="{% static 'css/style.css' %}?v=46">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=47">
 {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}" hx-boost="true" hx-target="#main-content" hx-select="#main-swap" hx-swap="innerHTML">
@@ -47,7 +47,7 @@
          {% if url_name == 'departures' or url_name == 'departure_add' or url_name == 'departure_edit' or '/departures/' in request.path %}class="on" aria-current="page"{% endif %}>Вылеты</a>
       <a href="{% url 'schedule' %}"
          data-nav="flights"
-         {% if url_name == 'flights' or url_name == 'schedule' or url_name == 'flight_add' or url_name == 'flight_detail' or url_name == 'flight_edit' or request.path == '/' or '/flights/' in request.path or '/schedule/' in request.path %}class="on" aria-current="page"{% endif %}>Расписание</a>
+         {% if url_name == 'flights' or url_name == 'schedule' or url_name == 'flight_add' or url_name == 'flight_detail' or url_name == 'flight_edit' or request.path == '/' or '/flights/' in request.path or '/schedule/' in request.path %}class="on" aria-current="page"{% endif %}>Рейсы</a>
       <a href="{% url 'search' %}"
          data-nav="search"
          {% if url_name == 'search' or '/search/' in request.path %}class="on" aria-current="page"{% endif %}>Поиск</a>
@@ -406,7 +406,7 @@
       }
     },
 
-    // Плавный влёт лайнера носом вперёд при первом открытии страницы
+    // Спуск сверху при первом заходе на сайт (плавный заход на глиссаду)
     playInitialArrival: function() {
       const hero = document.querySelector("[data-hero-board]");
       if (!hero) return;
@@ -416,17 +416,12 @@
 
       const planeWrap = hero.querySelector("[data-flip-plane]");
       const glide = hero.querySelector(".ais-plane-glide");
-      const grid = hero.querySelector(".hero-grid");
-      const facingRight = !!(grid && grid.classList.contains("hero-reverse"));
 
       this.startIdle(0);
 
       if (planeWrap && glide) {
-        // На «Расписании» самолёт смотрит вправо -> влетает слева (-220 -> 0).
-        // На «Вылетах» самолёт смотрит влево -> влетает справа (+220 -> 0).
-        const startOffsetX = facingRight ? -220 : 220;
-        window.gsap.set(planeWrap, { x: startOffsetX, y: 18, opacity: 0.25, force3D: true });
-        window.gsap.set(glide, { rotation: -2.8, transformOrigin: "50% 50%", force3D: true });
+        window.gsap.set(planeWrap, { x: -72, y: -155, opacity: 0, force3D: true });
+        window.gsap.set(glide, { rotation: 3.5, transformOrigin: "50% 50%", force3D: true });
 
         this.arrivalTl = window.gsap.timeline({
           defaults: { force3D: true },
@@ -437,12 +432,12 @@
           }
         });
         this.arrivalTl
-          .to(planeWrap, { x: 0, y: 0, opacity: 1, duration: 0.92, ease: "power3.out" }, 0)
-          .to(glide, { rotation: 0, duration: 0.92, ease: "sine.out" }, 0);
+          .to(planeWrap, { x: 0, y: 0, opacity: 1, duration: 0.88, ease: "power3.out" }, 0)
+          .to(glide, { rotation: 0, duration: 0.88, ease: "sine.out" }, 0);
       }
     },
 
-    // Полноценный перелёт через весь экран при смене вкладок Вылеты <-> Расписание (строго носом вперёд!)
+    // Анимация переключения Вылеты <-> Рейсы: 1) взлёт наверх, 2) плавный спуск сверху в открывшейся вкладке
     playTabFlight: function(flip) {
       const main = document.getElementById("main-content") || document;
       const hero = main.querySelector("[data-hero-board]");
@@ -456,15 +451,14 @@
       const glide = hero.querySelector(".ais-plane-glide");
       const cloudsSvg = hero.querySelector(".hero-clouds-svg");
       const grid = hero.querySelector(".hero-grid");
-      const nextFacingRight = !!(grid && grid.classList.contains("hero-reverse"));
+      const nextIsFlights = !!(grid && grid.classList.contains("hero-reverse"));
 
       this.startIdle(flip.idleProgress);
 
-      // 1) Улетающий самолёт продолжает полёт СТРОГО НОСОМ ВПЕРЁД через весь экран с набором высоты!
+      // Шаг 1: Текущий самолёт мощно поднимается НАВЕРХ в небо и растворяется в верхних облаках
       if (flip.svgHtml && flip.plane && flip.plane.width > 40) {
-        const prevWasFacingLeft = (flip.tab === "departures");
         const ghost = document.createElement("div");
-        ghost.className = "hero-flying-ghost" + (prevWasFacingLeft ? " ghost-face-left" : "");
+        ghost.className = "hero-flying-ghost";
         ghost.style.left = flip.plane.left + "px";
         ghost.style.top = flip.plane.top + "px";
         ghost.style.width = flip.plane.width + "px";
@@ -473,17 +467,13 @@
         document.body.appendChild(ghost);
         this.ghostEl = ghost;
 
-        const exitTravelX = prevWasFacingLeft
-          ? -(flip.plane.right + 140)
-          : (window.innerWidth - flip.plane.left + 140);
-        const climbTilt = prevWasFacingLeft ? 4.5 : -4.5;
-
         this.ghostTween = window.gsap.to(ghost, {
-          x: exitTravelX,
-          y: -54,
-          rotation: climbTilt,
+          x: 92,
+          y: -205,
+          rotation: -8.5,
+          scale: 0.93,
           opacity: 0,
-          duration: 0.76,
+          duration: 0.46,
           ease: "power2.in",
           force3D: true,
           onComplete: function() {
@@ -492,13 +482,12 @@
         });
       }
 
-      // 2) Новый самолёт плавно заходит на посадку НОСОМ ВПЕРЁД со своей кромки неба
+      // Шаг 2: В новой вкладке самолёт плавно СПУСКАЕТСЯ СВЕРХУ вниз на своё место в облаках
       if (planeWrap) {
-        const entryStartX = nextFacingRight ? -420 : 420;
         planeWrap.classList.add("is-flying");
-        window.gsap.set(planeWrap, { x: entryStartX, y: 26, opacity: 0, force3D: true });
+        window.gsap.set(planeWrap, { x: -84, y: -185, opacity: 0, force3D: true });
         if (glide) {
-          window.gsap.set(glide, { rotation: -3.2, transformOrigin: "50% 50%", force3D: true });
+          window.gsap.set(glide, { rotation: 4.2, transformOrigin: "50% 50%", force3D: true });
         }
 
         this.flightTl = window.gsap.timeline({
@@ -511,11 +500,11 @@
           }
         });
         this.flightTl
-          .to(planeWrap, { x: 0, y: 0, opacity: 1, duration: 0.84, delay: 0.10, ease: "power3.out" }, 0)
-          .to(glide || planeWrap, glide ? { rotation: 0, duration: 0.84, delay: 0.10, ease: "sine.out" } : {}, 0);
+          .to(planeWrap, { x: 0, y: 0, opacity: 1, duration: 0.78, delay: 0.20, ease: "power3.out" }, 0)
+          .to(glide || planeWrap, glide ? { rotation: 0, duration: 0.78, delay: 0.20, ease: "sine.out" } : {}, 0);
       }
 
-      // 3) Плавный встречный переезд строки поиска (FLIP)
+      // Плавный переезд строки поиска
       if (searchWrap && flip.search) {
         const nextSearchRect = searchWrap.getBoundingClientRect();
         const dxSearch = flip.search.left - nextSearchRect.left;
@@ -525,7 +514,7 @@
           this.searchTween = window.gsap.to(searchWrap, {
             x: 0,
             y: 0,
-            duration: 0.74,
+            duration: 0.72,
             ease: "power3.inOut",
             force3D: true,
             clearProps: "transform",
@@ -534,14 +523,15 @@
         }
       }
 
-      // 4) Деликатный GPU-параллакс облаков
+      // Лёгкий параллакс облаков по вертикали и горизонтали
       if (cloudsSvg) {
         this.cloudTween = window.gsap.fromTo(
           cloudsSvg,
-          { x: nextFacingRight ? -28 : 28, force3D: true },
+          { x: nextIsFlights ? -20 : 20, y: -10, force3D: true },
           {
             x: 0,
-            duration: 0.88,
+            y: 0,
+            duration: 0.85,
             ease: "power2.out",
             force3D: true,
             clearProps: "transform",
@@ -550,7 +540,7 @@
         );
       }
 
-      // 5) Мягкое проявление таблицы
+      // Мягкое проявление таблицы
       const bodyBlocks = main.querySelectorAll(".board-controls, .scroll");
       if (bodyBlocks.length > 0) {
         this.boardTween = window.gsap.fromTo(
@@ -837,6 +827,12 @@
   // Жизненный цикл HTMX (теперь на живом #main-content через innerHTML — события ВСЕГДА срабатывают!)
   let prevStatuses = {};
   let pendingTabState = null;
+  let explicitFlightNavClick = false;
+
+  document.addEventListener("click", function(evt) {
+    const navFlightLink = evt.target.closest('a[data-nav="departures"], a[data-nav="flights"], .brand');
+    explicitFlightNavClick = !!navFlightLink;
+  }, true);
 
   document.addEventListener("htmx:beforeRequest", function() {
     window.closeNavMenus();
@@ -902,14 +898,19 @@
       const newHero = main.querySelector("[data-hero-board]");
       const nextTab = newHero ? (newHero.dataset.heroTab || "") : "";
       const prev = pendingTabState;
+      const wasFlightNav = explicitFlightNavClick;
       pendingTabState = null;
+      explicitFlightNavClick = false;
 
       if (newHero) {
         if (prev && prev.tab && nextTab && prev.tab !== nextTab) {
           window.HeroMotion.playTabFlight(prev);
+        } else if (prev && prev.tab && nextTab && prev.tab === nextTab && wasFlightNav) {
+          window.HeroMotion.playTabFlight(prev);
         } else if (prev && !prev.tab && nextTab) {
           window.HeroMotion.playInitialArrival();
         } else {
+          // Пагинация (1/5), сортировка или фильтр внутри той же страницы: самолёт НЕ прилетает заново, а спокойно продолжает парить!
           window.HeroMotion.killAll(true, main);
           window.HeroMotion.startIdle(prev ? prev.idleProgress : 0);
         }
@@ -920,7 +921,7 @@
       return;
     }
 
-    if (target.id !== "board-container") return;
+    if (target.id !== "board-container" && target.id !== "board-zone-target") return;
     window.initIcons();
     if (window.basecoat && typeof window.basecoat.initAll === "function") {
       window.basecoat.initAll();

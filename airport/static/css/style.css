@@ -1,4 +1,4 @@
-/* AIS Airways · Единая чистая таблица стилей (v46 — Zurich Airport Swiss Style) */
+/* AIS Airways · Единая чистая таблица стилей (v47 — Zurich Airport Swiss Style) */
 :root{
   /* Точные токены Zurich Airport (:root flughafen-zuerich.ch) */
   --navy:#0a0a82;
@@ -227,24 +227,20 @@ button.link{height:auto;padding:0;background:none;border:0;color:var(--brand-dar
 button.link:hover{background:none;text-decoration:underline;color:var(--brand)}
 form.inline{display:inline;margin:0}
 
-/* Hero секция Zurich Airport (единый бесшовный белый фон #FFFFFF + едва заметные растворяющиеся облака) */
+/* Hero секция Zurich Airport (мягкая воздушная дымка и чисто-белые облака #FFFFFF, как на референсе) */
 .hero-departures{
   position:relative;
   width:100vw;margin-left:calc(50% - 50vw);margin-top:-28px;
-  min-height:300px;padding:24px 0 34px;overflow:visible;
+  min-height:304px;padding:28px 0 28px;overflow:visible;
   contain:layout style;
-  background:#ffffff;
+  background:linear-gradient(180deg,#ffffff 0%,#f4f6fc 48%,#eef1fa 78%,#ffffff 100%);
 }
 .hero-clouds-bg{
   position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;
-  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 100%);
-  mask-image:linear-gradient(to bottom, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 100%);
-  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 100%),linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 12%, rgba(0,0,0,1) 88%, rgba(0,0,0,0) 100%);
-  -webkit-mask-composite:source-in;
-  mask-image:linear-gradient(to bottom, rgba(0,0,0,1) 45%, rgba(0,0,0,0) 100%),linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 12%, rgba(0,0,0,1) 88%, rgba(0,0,0,0) 100%);
-  mask-composite:intersect;
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 18%, rgba(0,0,0,1) 82%, rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 18%, rgba(0,0,0,1) 82%, rgba(0,0,0,0) 100%);
 }
-.hero-clouds-svg{width:100%;height:100%;display:block;opacity:0.11;pointer-events:none}
+.hero-clouds-svg{width:100%;height:100%;display:block;opacity:0.95;pointer-events:none}
 .hero-grid{
   position:relative;z-index:2;
   width:100%;max-width:1540px;margin:0 auto;padding:0 48px;
@@ -253,9 +249,6 @@ form.inline{display:inline;margin:0}
 .hero-grid.hero-reverse .hero-art{order:-1}
 .hero-left{position:relative;z-index:5;display:flex;flex-direction:column;justify-content:center;transition:none}
 .hero-grid.hero-reverse .hero-left{align-items:flex-start}
-.hero-copy{margin-bottom:20px;max-width:620px}
-.hero-title{font-size:36px;line-height:1.12;font-weight:700;letter-spacing:-.03em;color:var(--navy);margin:0}
-.hero-sub{margin:8px 0 0;font-size:15px;line-height:1.45;color:var(--muted);font-weight:400}
 
 .hero-search-wrap{position:relative;max-width:620px;width:100%}
 .hero-search-pill{
@@ -323,7 +316,6 @@ form.inline{display:inline;margin:0}
   will-change:transform,opacity;
 }
 .hero-flying-ghost .hero-svg{width:100%;max-width:560px;height:auto;display:block;overflow:visible}
-.hero-flying-ghost.ghost-face-left .hero-svg{transform:scaleX(-1)}
 .ais-contrail{
   stroke-dasharray:64 28;
   animation:ais-contrail-flow 2.2s linear infinite;
@@ -352,9 +344,6 @@ form.inline{display:inline;margin:0}
   0%,100%{transform:translate3d(0,0,0)}
   50%{transform:translate3d(-14px,0,0)}
 }
-
-/* Нос самолёта всегда смотрит на поиск: на «Вылетах» самолёт справа — зеркалим его влево */
-.hero-grid:not(.hero-reverse) .hero-svg{transform:scaleX(-1)}
 
 /* Крупные вкладки Вылеты / Расписание в стиле Zurich Airport (на уровне глаз) */
 .big-tabs{

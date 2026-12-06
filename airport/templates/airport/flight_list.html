@@ -26,13 +26,14 @@
   }
 }" @keydown.escape.window="open = false">
   {% url 'flight_add' as add_fl_url %}
-  {% include "airport/_hero_board.html" with hero_reverse=True hero_tab="flights" hero_title="Расписание рейсов" hero_subtitle="Справочник регулярных маршрутов, дни недели и промежуточные посадки" has_popover=True search_placeholder="Фильтр по расписанию: номер, город, авиакомпания" %}
+  {% include "airport/_hero_board.html" with hero_reverse=True hero_tab="flights" has_popover=True search_placeholder="Фильтр по расписанию: номер, город, авиакомпания" %}
 
   <section class="board-zone" aria-label="Регулярное расписание рейсов">
-    <div class="board-zone-in">
+    <div class="board-zone-in" id="board-zone-target">
+      <div id="board-swap">
       <div class="board-controls">
         <div class="toolbar-left">
-          <div class="seg" role="group" aria-label="Статус рейсов">
+          <div class="seg" role="group" aria-label="Статус рейсов" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
             <a href="?sort={{ sort }}&active=all" {% if active_filter == 'all' %}class="active"{% endif %}>
               <span>Все</span>
               <span class="seg-count">{{ stats.total_count }}</span>
@@ -49,7 +50,7 @@
             </a>
           </div>
           <span class="toolbar-sep" aria-hidden="true"></span>
-          <div class="seg" role="group" aria-label="Сортировка">
+          <div class="seg" role="group" aria-label="Сортировка" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
             <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
             <a href="?{% if query %}{{ query }}&{% endif %}sort=route" {% if sort == 'route' %}class="active"{% endif %}>Маршрут</a>
             <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
@@ -61,7 +62,7 @@
           <a class="btn primary" href="{{ add_fl_url }}"><i data-lucide="plus" aria-hidden="true"></i> Добавить рейс</a>
           {% endif %}
           {% if page.paginator.num_pages > 1 %}
-          <div class="pager-pill" aria-label="Страницы расписания">
+          <div class="pager-pill" aria-label="Страницы расписания" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML">
             {% if page.has_previous %}
             <a class="pager-arrow" href="?{% if query %}{{ query }}&{% endif %}sort={{ sort }}&page={{ page.previous_page_number }}" aria-label="Предыдущая страница">
               <i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i>
@@ -152,6 +153,7 @@
             {% endfor %}
           </tbody>
         </table>
+      </div>
       </div>
     </div>
   </section>
