@@ -82,37 +82,53 @@
   {% endif %}
 </article>
 
-<h2>Последние вылеты</h2>
-<div class="scroll">
-  <table class="plain">
-    <thead>
-      <tr>
-        <th scope="col">Дата</th>
-        <th scope="col">Время</th>
-        <th scope="col">Цена</th>
-        <th scope="col">Статус</th>
-        {% if user.role != 'viewer' %}<th scope="col"><span class="sr-only">Действия</span></th>{% endif %}
-      </tr>
-    </thead>
-    <tbody>
-      {% for d in departures %}
-      <tr {% if user.role != 'viewer' %}tabindex="0" data-row-href="{% url 'departure_edit' d.pk %}"{% endif %}>
-        <td>{{ d.local_dt|date:"d.m.Y" }}</td>
-        <td class="num">{{ d.local_dt|date:"H:i" }}</td>
-        <td class="num">{{ d.price_kzt|floatformat:0 }} ₸</td>
-        <td>
-          <span class="st st-{{ d.status }}">{{ d.get_status_display }}</span>
-        </td>
-        {% if user.role != 'viewer' %}
-        <td class="acts">
-          <a class="row-arrow" href="{% url 'departure_edit' d.pk %}">Изменить <i data-lucide="chevron-right" class="icon-md" aria-hidden="true"></i></a>
-        </td>
-        {% endif %}
-      </tr>
-      {% empty %}
-      <tr><td colspan="{% if user.role != 'viewer' %}5{% else %}4{% endif %}" class="empty-cell">Вылетов нет.</td></tr>
-      {% endfor %}
-    </tbody>
-  </table>
+<h2 class="rd-heading">Последние вылеты</h2>
+<div class="rd-scroll-wrap"
+     x-data="{
+       atBottom: true,
+       checkScroll(el) {
+         if (!el) return;
+         this.atBottom = (el.scrollHeight <= el.clientHeight + 2) || (el.scrollTop + el.clientHeight >= el.scrollHeight - 4);
+       },
+       init() {
+         this.$nextTick(() => this.checkScroll(this.$refs.box));
+       }
+     }"
+     @resize.window="checkScroll($refs.box)">
+  <div class="rd-scroll-box" x-ref="box" @scroll="checkScroll($el)">
+    <table class="rd-table {% if user.role == 'viewer' %}rd-viewer{% endif %}">
+      <thead>
+        <tr>
+          <th scope="col" class="rd-col-date">Дата</th>
+          <th scope="col" class="rd-col-time">Время</th>
+          <th scope="col" class="rd-col-price">Цена</th>
+          <th scope="col" class="rd-col-status">Статус</th>
+          {% if user.role != 'viewer' %}<th scope="col" class="rd-col-acts"><span class="sr-only">Действия</span></th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in departures %}
+        <tr {% if user.role != 'viewer' %}tabindex="0" data-row-href="{% url 'departure_edit' d.pk %}"{% endif %}>
+          <td class="rd-col-date">
+            <span class="rd-date">{{ d.local_dt|date:"d.m.Y" }}</span><span class="rd-weekday">· {{ d.local_dt|date:"D" }}</span>
+          </td>
+          <td class="rd-col-time"><span class="rd-time">{{ d.local_dt|date:"H:i" }}</span></td>
+          <td class="rd-col-price"><span class="rd-price">{{ d.price_kzt|format_kzt }} <span class="rd-curr">₸</span></span></td>
+          <td class="rd-col-status">
+            <span class="st st-{{ d.status }}">{{ d.get_status_display }}</span>
+          </td>
+          {% if user.role != 'viewer' %}
+          <td class="rd-col-acts">
+            <a class="rd-edit-link" href="{% url 'departure_edit' d.pk %}">Изменить <i data-lucide="chevron-right" aria-hidden="true"></i></a>
+          </td>
+          {% endif %}
+        </tr>
+        {% empty %}
+        <tr><td colspan="{% if user.role != 'viewer' %}5{% else %}4{% endif %}" class="empty-cell">Вылетов нет.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="rd-fade" :class="{ 'is-hidden': atBottom }" aria-hidden="true"></div>
 </div>
 {% endblock %}

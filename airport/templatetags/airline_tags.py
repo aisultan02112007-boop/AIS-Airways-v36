@@ -20,3 +20,13 @@ def airline_logo_url(code):
         if (airlines_dir / filename).is_file():
             return static(f"img/airlines/{filename}")
     return f"https://soaringsymbols.org/api/airlines/{clean_code}/icon.svg"
+
+
+@register.filter
+def format_kzt(value):
+    """Форматирует сумму с неразрывным пробелом между разрядами (15\u00a0900)."""
+    try:
+        num = int(round(float(value)))
+    except (TypeError, ValueError):
+        return value
+    return f"{num:,}".replace(",", "\u00a0")

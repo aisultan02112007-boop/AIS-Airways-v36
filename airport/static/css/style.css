@@ -1151,6 +1151,70 @@ span.flatpickr-weekday{font-weight:600;color:var(--text-secondary);font-size:12p
 .route li.end::before{background:var(--accent-brand);border-color:var(--text-primary)}
 .route b{font-family:var(--font-sans);margin-right:10px;color:var(--text-primary);font-variant-ligatures:no-common-ligatures}
 
+/* Секция «Последние вылеты»: внутренний скролл без коробок, сбалансированная сетка */
+.rd-heading{margin:28px 0 12px;font-size:18px;font-weight:500;color:var(--text-primary);letter-spacing:-0.015em}
+.rd-scroll-wrap{position:relative;background:var(--bg-canvas);border:0;border-radius:0;box-shadow:none}
+.rd-scroll-box{
+  max-height:400px;overflow-y:auto;overscroll-behavior:contain;background:var(--bg-canvas);
+  scrollbar-width:thin;scrollbar-color:var(--border-subtle) transparent;
+}
+.rd-scroll-box::-webkit-scrollbar{width:5px;height:5px}
+.rd-scroll-box::-webkit-scrollbar-track{background:transparent}
+.rd-scroll-box::-webkit-scrollbar-thumb{background:var(--border-subtle);border-radius:9999px}
+.rd-scroll-box::-webkit-scrollbar-thumb:hover{background:var(--border-control)}
+.rd-fade{
+  position:absolute;left:0;right:6px;bottom:0;height:36px;pointer-events:none;z-index:12;
+  background:linear-gradient(to top, #FFFFFF 0%, rgba(255, 255, 255, 0) 100%);
+  transition:opacity var(--dur-3) var(--ease);
+}
+.rd-fade.is-hidden{opacity:0}
+.rd-table{
+  width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;
+  background:var(--bg-canvas);border:0;box-shadow:none;
+}
+.rd-table thead th{
+  position:sticky;top:0;z-index:10;background:var(--bg-canvas);
+  box-shadow:inset 0 -1px 0 var(--border-subtle);
+  padding:10px 16px;font-size:12px;font-weight:500;color:var(--text-secondary);text-align:left;white-space:nowrap;
+}
+.rd-table tbody td{
+  padding:14px 16px;border-bottom:1px solid var(--border-row);border-radius:0 !important;
+  background:var(--bg-canvas);vertical-align:middle;
+  transition:background-color 150ms var(--ease);
+}
+.rd-table tbody tr:last-child td{border-bottom:0}
+.rd-table tbody tr:hover td{background:var(--bg-surface-soft)}
+.rd-table .rd-col-date{width:24%}
+.rd-table .rd-col-time{width:16%}
+.rd-table .rd-col-price{width:20%}
+.rd-table .rd-col-status{width:24%}
+.rd-table .rd-col-acts{width:16%;text-align:right}
+.rd-table.rd-viewer .rd-col-date{width:30%}
+.rd-table.rd-viewer .rd-col-time{width:20%}
+.rd-table.rd-viewer .rd-col-price{width:24%}
+.rd-table.rd-viewer .rd-col-status{width:26%}
+.rd-date{
+  font-family:var(--font-sans);font-size:14px;font-weight:400;color:var(--text-primary);white-space:nowrap;
+  font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;
+}
+.rd-weekday{font-size:13px;font-weight:400;color:var(--border-control);margin-left:4px}
+.rd-time{
+  font-family:var(--font-sans);font-size:14px;font-weight:500;color:var(--text-primary);white-space:nowrap;
+  font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;
+}
+.rd-price{
+  font-family:var(--font-sans);font-size:14px;font-weight:400;color:var(--text-primary);white-space:nowrap;
+  font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;
+}
+.rd-curr{color:var(--text-secondary);font-weight:400}
+.rd-edit-link{
+  display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:400;
+  color:var(--text-secondary);text-decoration:none;transition:color 150ms var(--ease);
+}
+.rd-edit-link svg{width:14px;height:14px;transition:transform 150ms var(--ease)}
+.rd-table tbody tr:hover .rd-edit-link{color:var(--text-primary);text-decoration:none}
+.rd-table tbody tr:hover .rd-edit-link svg{transform:translateX(2px)}
+
 /* Пагинация, справочники (/references/) и персонал */
 .pager{display:flex;justify-content:center;align-items:center;gap:14px;margin:28px 0}
 .pager .btn{border-radius:999px}
@@ -1419,6 +1483,7 @@ dialog.dialog .dialog-close:hover{background:var(--bg-surface-soft);color:var(--
   .nav-search-pill.is-open{width:min(290px,calc(100vw - 32px))}
   .ref-search{width:100%}
   .ref-table .col-meta{width:auto}
+  .rd-table{table-layout:auto}
   .form-section{padding:20px 16px}
   .form-grid-2{grid-template-columns:1fr}
   .form-span-2{grid-column:span 1}
