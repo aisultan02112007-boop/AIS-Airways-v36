@@ -1,11 +1,12 @@
-# Handoff — v61 Flughafen Zürich Two-Tier Adaptive Layout System
+# Handoff — v62 Zurich Accordion Proportions & Smooth Downward Motion
 
-**Status:** Complete and verified (`13/13` Django tests passing, CSS/HTML/render QA passed, live HTTP 200).
+**Status:** Complete and verified (`13/13` Django tests passing, static & render QA passed).
 
 ## Modified Files
-- **`airport/static/css/style.css` (`?v=60` in `base.html`)**:
-  - Preserved `--corridor: 1360px` wide layout on `/departures/` and `/schedule/`.
-  - Added Centered Editorial Layout (`.z-editorial` `820px`, `.z-offset` `48px` desktop offset, `.z-band` / full-bleed `.z-band-soft` `#F7F7FB` bands), Block A (`.z-heading`, `.z-prose`, `.z-list`), Block B floating frameless white accordions (`.z-acc-stack`, `.z-acc-item`, `.z-acc-btn`, CSS grid-rows collapse `.z-acc-collapse`), Block C structured key-value card (`.z-meta-card`, `.z-meta-row`), centered `.ref-shell` (`1040px`), and narrowed `.form-shell` (`720px`).
-- **`airport/templates/airport/search.html`**: Added full-width `#F7F7FB` reference band below search/results featuring Block B floating accordions (Alpine `openIdx`, links to `/flights/`, `/departures/`, `/references/`) and Block C «Справочная служба AIS Airways» card.
-- **`airport/templates/airport/flight_detail.html`**: Converted to the `820px` Centered Editorial Layout with borderless `.z-detail-head`, `#F7F7FB` band + Block C «Параметры маршрута» metadata card (including intermediate stops if present), and the frameless internal-scroll «Последние вылеты» list below.
-- **`airport/templates/airport/references.html`**: Wrapped in `.ref-shell` (`max-width: 1040px; margin: 0 auto`) keeping underline tabs, 40px search, and IATA-first tables intact.
+- **`airport/static/css/style.css` (`?v=61` in `base.html`)**:
+  - Updated `.z-band-soft` padding (`64px 32px 80px`), `.z-heading` (`32px`/`36px`, `font-weight: 400`, `-0.02em`), added `.z-lead` (`margin: 20px 0 40px`, `max-width: 660px`, `15px`/`16px`).
+  - Refined `.z-acc-item` to strict Swiss `4px` corners with `#FFFFFF` over `#F7F7FB` and layered indigo shadow (`0 4px 20px rgba(10, 10, 130, 0.04)` / hover `0 8px 26px rgba(10, 10, 130, 0.07)`), `12px` stack gap, spacious `.z-acc-btn` (`min-height: 80px`, `18px` `600`), generous `.z-acc-body` padding (`8px 40px 40px` desktop), and smooth downward CSS Grid-row + opacity/translateY reveal (`340ms cubic-bezier(0.22, 1, 0.36, 1)`).
+  - Deduplicated `.nav-search-slot` rule so only the top-level desktop+responsive rule remains.
+- **`airport/templates/airport/search.html`**:
+  - Changed accordion initial state to closed (`openIdx: -1`).
+  - Added offset introductory paragraph `.z-lead` below `.z-heading` and `.is-open` state binding on `.z-acc-item`.

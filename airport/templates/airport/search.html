@@ -211,12 +211,13 @@
 </div>
 {% endif %}
 
-<section class="z-band-soft z-band-soft-end" aria-label="Справочная информация" x-data="{ openIdx: 0 }">
+<section class="z-band-soft z-band-soft-end" aria-label="Справочная информация" x-data="{ openIdx: -1 }">
   <div class="z-editorial">
     <h2 class="z-heading">Справочная информация</h2>
     <div class="z-offset">
+      <p class="z-lead">Здесь собраны правила поиска рейсов, расшифровка статусов табло и порядок выгрузки справок — выберите нужный раздел ниже, чтобы посмотреть детали.</p>
       <div class="z-acc-stack">
-        <div class="z-acc-item">
+        <div class="z-acc-item" :class="{ 'is-open': openIdx === 0 }">
           <button type="button"
                   class="z-acc-btn"
                   :aria-expanded="openIdx === 0"
@@ -237,7 +238,7 @@
           </div>
         </div>
 
-        <div class="z-acc-item">
+        <div class="z-acc-item" :class="{ 'is-open': openIdx === 1 }">
           <button type="button"
                   class="z-acc-btn"
                   :aria-expanded="openIdx === 1"
@@ -258,7 +259,7 @@
           </div>
         </div>
 
-        <div class="z-acc-item">
+        <div class="z-acc-item" :class="{ 'is-open': openIdx === 2 }">
           <button type="button"
                   class="z-acc-btn"
                   :aria-expanded="openIdx === 2"
