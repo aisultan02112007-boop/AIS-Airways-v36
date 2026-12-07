@@ -11,7 +11,7 @@
   <header class="fc-head">
     <div class="fc-carrier">
       <span class="carrier-box">
-        <img src="{% airline_logo_url flight.airline.code %}" alt="Логотип {{ flight.airline.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline'">
+        <img src="{% airline_logo_url flight.airline.code %}" alt="Логотип {{ flight.airline.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
         <span class="carrier-fallback">{{ flight.airline.code }}</span>
       </span>
       <div>
@@ -21,9 +21,9 @@
     </div>
     <div class="fc-actions">
       {% if flight.active %}
-      <span class="st st-scheduled"><span class="st-dot" aria-hidden="true"></span> Действует</span>
+      <span class="st st-scheduled">Действует</span>
       {% else %}
-      <span class="st st-departed"><i data-lucide="archive" aria-hidden="true"></i> В архиве</span>
+      <span class="st st-departed">В архиве</span>
       {% endif %}
       {% if user.role != 'viewer' %}
       <a class="btn ghost" href="{% url 'flight_edit' flight.pk %}">Изменить рейс</a>
@@ -101,13 +101,7 @@
         <td class="num">{{ d.local_dt|date:"H:i" }}</td>
         <td class="num">{{ d.price_kzt|floatformat:0 }} ₸</td>
         <td>
-          <span class="st st-{{ d.status }}">
-            {% if d.status == 'scheduled' %}<span class="st-dot" aria-hidden="true"></span>
-            {% elif d.status == 'delayed' %}<i data-lucide="clock-alert" aria-hidden="true"></i>
-            {% elif d.status == 'cancelled' %}<i data-lucide="x" aria-hidden="true"></i>
-            {% else %}<i data-lucide="check" aria-hidden="true"></i>{% endif %}
-            {{ d.get_status_display }}
-          </span>
+          <span class="st st-{{ d.status }}">{{ d.get_status_display }}</span>
         </td>
         {% if user.role != 'viewer' %}
         <td class="acts">

@@ -27,26 +27,20 @@
                 class="sliding-tab"
                 :class="{ active: tab === 'staff' }"
                 :aria-selected="tab === 'staff'"
-                @click="tab = 'staff'; $nextTick(() => { window.updateSlidingThumb($el.closest('[data-sliding-tabs]')); window.BoardFilter.apply(q); })">
-          <span>Сотрудники</span>
-          <span class="seg-count">{{ users|length }}</span>
-        </button>
+                @click="tab = 'staff'; $nextTick(() => { window.updateSlidingThumb($el.closest('[data-sliding-tabs]')); window.BoardFilter.apply(q); })">Сотрудники</button>
         <button type="button"
                 role="tab"
                 class="sliding-tab"
                 :class="{ active: tab === 'audit' }"
                 :aria-selected="tab === 'audit'"
-                @click="tab = 'audit'; $nextTick(() => { window.updateSlidingThumb($el.closest('[data-sliding-tabs]')); window.BoardFilter.apply(q); })">
-          <span>Журнал действий</span>
-          <span class="seg-count">{{ log|length }}</span>
-        </button>
+                @click="tab = 'audit'; $nextTick(() => { window.updateSlidingThumb($el.closest('[data-sliding-tabs]')); window.BoardFilter.apply(q); })">Журнал действий</button>
       </div>
     </div>
     {% include "airport/_quick_search.html" with label="Фильтр по персоналу и журналу" %}
   </div>
 
   <section class="staff-section" x-show="tab === 'all' || tab === 'staff'" x-transition.opacity.duration.200ms>
-    <div class="section-cap">Учётные записи · <span class="cap-count">{{ users|length }}</span></div>
+    <div class="section-cap">Учётные записи</div>
     <div class="scroll">
       <table class="plain">
         <thead>
@@ -68,9 +62,9 @@
             <td><span class="role-pill role-{{ u.role }}">{{ u.get_role_display }}</span></td>
             <td>
               {% if u.is_active %}
-              <span class="st st-scheduled"><span class="st-dot" aria-hidden="true"></span> Активен</span>
+              <span class="st st-scheduled">Активен</span>
               {% else %}
-              <span class="st st-departed"><i data-lucide="x" aria-hidden="true"></i> Отключён</span>
+              <span class="st st-departed">Отключён</span>
               {% endif %}
             </td>
           </tr>
@@ -81,7 +75,7 @@
   </section>
 
   <section x-show="tab === 'all' || tab === 'audit'" x-transition.opacity.duration.200ms>
-    <div class="section-cap">Журнал действий · <span class="cap-count">последние {{ log|length }}</span></div>
+    <div class="section-cap">Журнал действий</div>
     <div class="scroll">
       <table class="plain">
         <thead>

@@ -128,24 +128,81 @@
 </form>
 
 {% if page %}
-<div class="toolbar">
-  <div class="toolbar-left">
-    <strong class="search-count">Найдено: <span class="num">{{ count }}</span></strong>
-    <span class="toolbar-sep" aria-hidden="true"></span>
-    <div class="seg" role="group" aria-label="Сортировка">
-      <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
-      <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
-      <a href="?{% if query %}{{ query }}&{% endif %}sort=price" {% if sort == 'price' %}class="active"{% endif %}>Цена</a>
-      <a href="?{% if query %}{{ query }}&{% endif %}sort=status" {% if sort == 'status' %}class="active"{% endif %}>Статус</a>
+<div id="board-zone-target">
+  <div id="board-swap">
+    <div class="control-bar control-bar-inline">
+      <div class="control-bar-left">
+        <a class="btn ghost" href="{% url 'search_pdf' %}?{{ query }}{% if sort %}&sort={{ sort }}{% endif %}" hx-boost="false">
+          <i data-lucide="file-down" aria-hidden="true"></i> Справка в PDF
+        </a>
+      </div>
+      <div class="control-bar-right">
+        <div class="dd-wrap"
+             x-data="{ open: false }"
+             @click.outside="open = false"
+             @keydown.escape.window="open = false">
+          <button type="button"
+                  class="dd-trigger {% if sort != 'time' %}is-active{% endif %}"
+                  @click="open = !open"
+                  :aria-expanded="open"
+                  aria-haspopup="menu">
+            <span class="dd-prefix">Сортировка:</span>
+            <span class="dd-value">{% if sort == 'number' %}По номеру{% elif sort == 'price' %}По цене{% elif sort == 'status' %}По статусу{% else %}По времени{% endif %}</span>
+            <i data-lucide="chevron-down" class="dd-chevron" :class="{ 'is-open': open }" aria-hidden="true"></i>
+          </button>
+          <div class="dd-panel"
+               role="menu"
+               x-show="open"
+               x-transition.opacity.duration.150ms
+               x-cloak
+               hx-target="#board-zone-target"
+               hx-select="#board-swap"
+               hx-swap="innerHTML"
+               hx-push-url="true"
+               hx-indicator="#board-zone-target">
+            <a role="menuitem"
+               href="?{% if query %}{{ query }}&{% endif %}sort=time"
+               class="dd-item {% if sort == 'time' %}is-selected{% endif %}"
+               @click="open = false">
+              <span>По времени</span>
+              {% if sort == 'time' %}<i data-lucide="check" class="dd-check" aria-hidden="true"></i>{% endif %}
+            </a>
+            <a role="menuitem"
+               href="?{% if query %}{{ query }}&{% endif %}sort=number"
+               class="dd-item {% if sort == 'number' %}is-selected{% endif %}"
+               @click="open = false">
+              <span>По номеру</span>
+              {% if sort == 'number' %}<i data-lucide="check" class="dd-check" aria-hidden="true"></i>{% endif %}
+            </a>
+            <a role="menuitem"
+               href="?{% if query %}{{ query }}&{% endif %}sort=price"
+               class="dd-item {% if sort == 'price' %}is-selected{% endif %}"
+               @click="open = false">
+              <span>По цене</span>
+              {% if sort == 'price' %}<i data-lucide="check" class="dd-check" aria-hidden="true"></i>{% endif %}
+            </a>
+            <a role="menuitem"
+               href="?{% if query %}{{ query }}&{% endif %}sort=status"
+               class="dd-item {% if sort == 'status' %}is-selected{% endif %}"
+               @click="open = false">
+              <span>По статусу</span>
+              {% if sort == 'status' %}<i data-lucide="check" class="dd-check" aria-hidden="true"></i>{% endif %}
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
+    <div class="htmx-progress-track" aria-hidden="true"><div class="htmx-progress-bar"></div></div>
+    {% include "airport/_board.html" with edit=False reset_url="search" reset_target=False %}
+    {% include "airport/_pager.html" %}
   </div>
-  <a class="btn" href="{% url 'search_pdf' %}?{{ query }}{% if sort %}&sort={{ sort }}{% endif %}" hx-boost="false">
-    <i data-lucide="file-down" aria-hidden="true"></i> Справка в PDF
-  </a>
 </div>
-{% include "airport/_board.html" with edit=False %}
-{% include "airport/_pager.html" %}
 {% elif request.GET %}
-<div class="empty">По заданным условиям рейсов не найдено. Измените или сбросьте фильтры.</div>
+<div class="empty-state">
+  <i data-lucide="search-x" class="empty-state-icon" aria-hidden="true"></i>
+  <h2 class="empty-state-title">Ничего не найдено</h2>
+  <p class="empty-state-desc">Попробуйте изменить параметры поиска или сбросить выбранные фильтры</p>
+  <a class="empty-state-reset" href="{% url 'search' %}">Сбросить фильтры</a>
+</div>
 {% endif %}
 {% endblock %}

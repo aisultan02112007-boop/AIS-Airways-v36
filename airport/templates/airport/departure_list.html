@@ -2,116 +2,220 @@
 {% load static airline_tags %}
 {% block title %}Вылеты{% endblock %}
 {% block content %}
-<div x-data="{
-  q: '',
-  open: false,
-  items: [
-    {% for d in page %}
-    {
-      time: '{{ d.local_dt|date:"H:i" }}',
-      city: '{{ d.flight.destination.city|escapejs }}',
-      num: '{{ d.flight.full_number|escapejs }}',
-      airline: '{{ d.flight.airline.name|escapejs }}',
-      code: '{{ d.flight.airline.code|escapejs }}',
-      logo: '{% airline_logo_url d.flight.airline.code %}',
-      url: '{% url "flight_detail" d.flight.pk %}',
-      search: '{{ d.flight.full_number|escapejs }} {{ d.flight.airline.name|escapejs }} {{ d.flight.origin.city|escapejs }} {{ d.flight.destination.city|escapejs }} {{ d.flight.origin.code|escapejs }} {{ d.flight.destination.code|escapejs }} {{ d.get_status_display|escapejs }}'.toLowerCase()
-    }{% if not forloop.last %},{% endif %}
-    {% endfor %}
-  ],
-  filtered() {
-    const s = this.q.trim().toLowerCase();
-    if (!s) return this.items.slice(0, 8);
-    return this.items.filter(i => i.search.includes(s)).slice(0, 10);
-  }
-}" @keydown.escape.window="open = false">
-
+<div>
   {% url 'departure_add' as add_dep_url %}
-  {% include "airport/_hero_board.html" with hero_reverse=False hero_tab="departures" hero_count=stats.total_count has_popover=True search_placeholder="Номер рейса, город, авиакомпания" %}
+  {% include "airport/_hero_board.html" with hero_reverse=False hero_tab="departures" %}
 
-  <section class="board-zone" aria-label="Оперативное табло вылетов">
-    <div id="board-zone-target">
-      <div id="board-swap">
-        <div id="board-container"
-             hx-get="{{ request.get_full_path }}"
-             hx-trigger="every 30s"
-             hx-target="this"
-             hx-select="#board-inner"
-             hx-swap="innerHTML">
-          <div id="board-inner"
-               hx-target="#main-content"
-               hx-select="#main-swap"
-               hx-swap="innerHTML">
-            <div class="sticky-sentinel" data-sticky-sentinel aria-hidden="true"></div>
-            <div class="board-sticky-bar">
-              <div class="board-zone-in">
-                <div class="board-controls">
-                  <div class="toolbar-left">
-                    <div class="seg" role="group" aria-label="Фильтр по статусу" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML" hx-push-url="true">
-                      <a href="?sort={{ sort }}&status=all" {% if status_filter == 'all' %}class="active"{% endif %}>
-                        <span>Все</span>
-                        <span class="seg-count">{{ stats.total_count }}</span>
-                      </a>
-                      <a href="?sort={{ sort }}&status=scheduled" {% if status_filter == 'scheduled' %}class="active"{% endif %}>
-                        <span class="seg-dot ok" aria-hidden="true"></span>
-                        <span>По расписанию</span>
-                        <span class="seg-count">{{ stats.scheduled_count }}</span>
-                      </a>
-                      {% if stats.delayed_count %}
-                      <a href="?sort={{ sort }}&status=delayed" {% if status_filter == 'delayed' %}class="active"{% endif %}>
-                        <span>Задержан</span>
-                        <span class="seg-count">{{ stats.delayed_count }}</span>
-                      </a>
-                      {% endif %}
-                      {% if stats.cancelled_count %}
-                      <a href="?sort={{ sort }}&status=cancelled" {% if status_filter == 'cancelled' %}class="active"{% endif %}>
-                        <span>Отменён</span>
-                        <span class="seg-count">{{ stats.cancelled_count }}</span>
-                      </a>
-                      {% endif %}
-                    </div>
-                    <span class="toolbar-sep" aria-hidden="true"></span>
-                    <div class="seg" role="group" aria-label="Сортировка вылетов" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML" hx-push-url="true">
-                      <a href="?{% if query %}{{ query }}&{% endif %}sort=time" {% if sort == 'time' %}class="active"{% endif %}>Время</a>
-                      <a href="?{% if query %}{{ query }}&{% endif %}sort=number" {% if sort == 'number' %}class="active"{% endif %}>Номер</a>
-                      <a href="?{% if query %}{{ query }}&{% endif %}sort=price" {% if sort == 'price' %}class="active"{% endif %}>Цена</a>
-                      <a href="?{% if query %}{{ query }}&{% endif %}sort=status" {% if sort == 'status' %}class="active"{% endif %}>Статус</a>
-                    </div>
-                  </div>
-
-                  <div class="board-controls-right">
-                    {% if user.role != 'viewer' %}
-                    <a class="btn primary" href="{{ add_dep_url }}"><i data-lucide="plus" aria-hidden="true"></i> Добавить вылет</a>
-                    {% endif %}
-                    <div class="pager-pill" aria-label="Страницы табло" hx-target="#board-zone-target" hx-select="#board-swap" hx-swap="innerHTML" hx-push-url="true">
-                      {% if page.has_previous %}
-                      <a class="pager-arrow" href="?{% if query %}{{ query }}&{% endif %}sort={{ sort }}&page={{ page.previous_page_number }}" aria-label="Предыдущая страница">
-                        <i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i>
-                      </a>
-                      {% else %}
-                      <span class="pager-arrow disabled" aria-disabled="true"><i data-lucide="arrow-left" class="icon-sm" aria-hidden="true"></i></span>
-                      {% endif %}
-                      <span class="pager-mid">{{ page.number }} / {{ page.paginator.num_pages }}</span>
-                      {% if page.has_next %}
-                      <a class="pager-arrow" href="?{% if query %}{{ query }}&{% endif %}sort={{ sort }}&page={{ page.next_page_number }}" aria-label="Следующая страница">
-                        <i data-lucide="arrow-right" class="icon-sm" aria-hidden="true"></i>
-                      </a>
-                      {% else %}
-                      <span class="pager-arrow disabled" aria-disabled="true"><i data-lucide="arrow-right" class="icon-sm" aria-hidden="true"></i></span>
-                      {% endif %}
-                    </div>
-                  </div>
+  <section class="board-zone"
+           aria-label="Оперативное табло вылетов"
+           x-data="{
+             query: '{{ q|escapejs }}',
+             status: '{{ status_filter|escapejs }}',
+             sort: '{{ sort|escapejs }}',
+             statusLabels: {
+               'all': 'Все',
+               'scheduled': 'По расписанию',
+               'delayed': 'Задержан',
+               'cancelled': 'Отменён',
+               'departed': 'Вылетел'
+             },
+             sortLabels: {
+               'time': 'По времени',
+               'number': 'По номеру',
+               'price': 'По цене',
+               'status': 'По статусу'
+             },
+             applyFilters() {
+               const params = new URLSearchParams();
+               if (this.status && this.status !== 'all') params.set('status', this.status);
+               if (this.sort && this.sort !== 'time') params.set('sort', this.sort);
+               if (this.query && this.query.trim()) params.set('q', this.query.trim());
+               const qs = params.toString();
+               const url = '{% url "departures" %}' + (qs ? '?' + qs : '');
+               const bc = document.getElementById('board-container');
+               if (bc) {
+                 bc.setAttribute('hx-get', url);
+                 window.htmx.process(bc);
+               }
+               window.htmx.ajax('GET', url, {
+                 target: '#board-zone-target',
+                 select: '#board-swap',
+                 swap: 'innerHTML'
+               }).then(() => {
+                 window.history.pushState({ htmx: true }, '', url);
+               });
+             }
+           }">
+    <div id="board-container"
+         hx-get="{{ request.get_full_path }}"
+         hx-trigger="every 30s"
+         hx-target="#board-zone-target"
+         hx-select="#board-swap"
+         hx-swap="innerHTML">
+      <div id="board-inner"
+           hx-target="#main-content"
+           hx-select="#main-swap"
+           hx-swap="innerHTML">
+        <div class="sticky-sentinel" data-sticky-sentinel aria-hidden="true"></div>
+        <div class="board-sticky-bar">
+          <div class="board-zone-in">
+            <div class="control-bar">
+              <div class="control-bar-left">
+                <div class="search-field">
+                  <i data-lucide="search" class="search-field-icon" aria-hidden="true"></i>
+                  <input type="search"
+                         name="q"
+                         data-live-filter
+                         x-model="query"
+                         @input.debounce.300ms="applyFilters()"
+                         @search="applyFilters()"
+                         placeholder="Номер рейса, город или авиакомпания..."
+                         aria-label="Поиск по вылетам">
+                  <button type="button"
+                          class="search-clear-btn"
+                          x-show="query"
+                          x-cloak
+                          @click="query = ''; applyFilters(); $el.previousElementSibling.focus()"
+                          aria-label="Очистить поиск">
+                    <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+                  </button>
                 </div>
               </div>
-            </div>
 
+              <div class="control-bar-right">
+                {# Click-dropdown: Статус #}
+                <div class="dd-wrap"
+                     x-data="{ open: false }"
+                     @click.outside="open = false"
+                     @keydown.escape.window="open = false">
+                  <button type="button"
+                          class="dd-trigger"
+                          :class="{ 'is-active': status !== 'all' || open }"
+                          @click="open = !open"
+                          :aria-expanded="open"
+                          aria-haspopup="menu">
+                    <span class="dd-prefix">Статус:</span>
+                    <span class="dd-value" x-text="statusLabels[status] || 'Все'">{% if status_filter == 'scheduled' %}По расписанию{% elif status_filter == 'delayed' %}Задержан{% elif status_filter == 'cancelled' %}Отменён{% elif status_filter == 'departed' %}Вылетел{% else %}Все{% endif %}</span>
+                    <i data-lucide="chevron-down" class="dd-chevron" :class="{ 'is-open': open }" aria-hidden="true"></i>
+                  </button>
+                  <div class="dd-panel"
+                       role="menu"
+                       x-show="open"
+                       x-transition.opacity.duration.150ms
+                       x-cloak>
+                    <a role="menuitem"
+                       href="?{% if query_no_status %}{{ query_no_status }}&{% endif %}status=all"
+                       class="dd-item"
+                       :class="{ 'is-selected': status === 'all' }"
+                       @click.prevent="status = 'all'; open = false; applyFilters()">
+                      <span>Все</span>
+                      <i data-lucide="check" class="dd-check" x-show="status === 'all'" aria-hidden="true"></i>
+                    </a>
+                    <a role="menuitem"
+                       href="?{% if query_no_status %}{{ query_no_status }}&{% endif %}status=scheduled"
+                       class="dd-item"
+                       :class="{ 'is-selected': status === 'scheduled' }"
+                       @click.prevent="status = 'scheduled'; open = false; applyFilters()">
+                      <span>По расписанию</span>
+                      <i data-lucide="check" class="dd-check" x-show="status === 'scheduled'" aria-hidden="true"></i>
+                    </a>
+                    <a role="menuitem"
+                       href="?{% if query_no_status %}{{ query_no_status }}&{% endif %}status=delayed"
+                       class="dd-item"
+                       :class="{ 'is-selected': status === 'delayed' }"
+                       @click.prevent="status = 'delayed'; open = false; applyFilters()">
+                      <span>Задержан</span>
+                      <i data-lucide="check" class="dd-check" x-show="status === 'delayed'" aria-hidden="true"></i>
+                    </a>
+                    <a role="menuitem"
+                       href="?{% if query_no_status %}{{ query_no_status }}&{% endif %}status=cancelled"
+                       class="dd-item"
+                       :class="{ 'is-selected': status === 'cancelled' }"
+                       @click.prevent="status = 'cancelled'; open = false; applyFilters()">
+                      <span>Отменён</span>
+                      <i data-lucide="check" class="dd-check" x-show="status === 'cancelled'" aria-hidden="true"></i>
+                    </a>
+                    <a role="menuitem"
+                       href="?{% if query_no_status %}{{ query_no_status }}&{% endif %}status=departed"
+                       class="dd-item"
+                       :class="{ 'is-selected': status === 'departed' }"
+                       @click.prevent="status = 'departed'; open = false; applyFilters()">
+                      <span>Вылетел</span>
+                      <i data-lucide="check" class="dd-check" x-show="status === 'departed'" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+
+                {# Click-dropdown: Сортировка #}
+                <div class="dd-wrap"
+                     x-data="{ open: false }"
+                     @click.outside="open = false"
+                     @keydown.escape.window="open = false">
+                  <button type="button"
+                          class="dd-trigger"
+                          :class="{ 'is-active': sort !== 'time' || open }"
+                          @click="open = !open"
+                          :aria-expanded="open"
+                          aria-haspopup="menu">
+                    <span class="dd-prefix">Сортировка:</span>
+                    <span class="dd-value" x-text="sortLabels[sort] || 'По времени'">{% if sort == 'number' %}По номеру{% elif sort == 'price' %}По цене{% elif sort == 'status' %}По статусу{% else %}По времени{% endif %}</span>
+                    <i data-lucide="chevron-down" class="dd-chevron" :class="{ 'is-open': open }" aria-hidden="true"></i>
+                  </button>
+                  <div class="dd-panel"
+                       role="menu"
+                       x-show="open"
+                       x-transition.opacity.duration.150ms
+                       x-cloak>
+                    <a role="menuitem"
+                       href="?{% if query_no_sort %}{{ query_no_sort }}&{% endif %}sort=time"
+                       class="dd-item"
+                       :class="{ 'is-selected': sort === 'time' }"
+                       @click.prevent="sort = 'time'; open = false; applyFilters()">
+                      <span>По времени</span>
+                      <i data-lucide="check" class="dd-check" x-show="sort === 'time'" aria-hidden="true"></i>
+                    </a>
+                    <a role="menuitem"
+                       href="?{% if query_no_sort %}{{ query_no_sort }}&{% endif %}sort=number"
+                       class="dd-item"
+                       :class="{ 'is-selected': sort === 'number' }"
+                       @click.prevent="sort = 'number'; open = false; applyFilters()">
+                      <span>По номеру</span>
+                      <i data-lucide="check" class="dd-check" x-show="sort === 'number'" aria-hidden="true"></i>
+                    </a>
+                    <a role="menuitem"
+                       href="?{% if query_no_sort %}{{ query_no_sort }}&{% endif %}sort=price"
+                       class="dd-item"
+                       :class="{ 'is-selected': sort === 'price' }"
+                       @click.prevent="sort = 'price'; open = false; applyFilters()">
+                      <span>По цене</span>
+                      <i data-lucide="check" class="dd-check" x-show="sort === 'price'" aria-hidden="true"></i>
+                    </a>
+                    <a role="menuitem"
+                       href="?{% if query_no_sort %}{{ query_no_sort }}&{% endif %}sort=status"
+                       class="dd-item"
+                       :class="{ 'is-selected': sort === 'status' }"
+                       @click.prevent="sort = 'status'; open = false; applyFilters()">
+                      <span>По статусу</span>
+                      <i data-lucide="check" class="dd-check" x-show="sort === 'status'" aria-hidden="true"></i>
+                    </a>
+                  </div>
+                </div>
+
+                {% if user.role != 'viewer' %}
+                <a class="btn primary" href="{{ add_dep_url }}"><i data-lucide="plus" aria-hidden="true"></i> Добавить вылет</a>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="board-zone-target">
+          <div id="board-swap">
             <div class="board-zone-in">
               <div class="board-frame">
-                {% include "airport/_board.html" with edit=user.can_edit %}
-                <footer class="board-frame-foot">
-                  <span>Показано на странице: <strong class="num">{{ page|length }}</strong> из <strong class="num">{{ page.paginator.count }}</strong></span>
-                  <span>Местное время отправления (IANA) · Обновлено <span id="board-updated-at" class="num">--:--:--</span></span>
-                </footer>
+                <div class="htmx-progress-track" aria-hidden="true"><div class="htmx-progress-bar"></div></div>
+                {% include "airport/_board.html" with edit=user.can_edit reset_url="departures" reset_target=False %}
+                {% include "airport/_board_pagination.html" %}
               </div>
             </div>
           </div>

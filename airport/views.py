@@ -71,14 +71,33 @@ def flight_list(request):
     sort = request.GET.get("sort", "number")
     order = SORTS.get(sort, "airline__code")
     active_filter = request.GET.get("active", "all")
+    q = request.GET.get("q", "").strip()
     flights = Flight.objects.select_related("airline", "origin", "destination").annotate(
-        stops_count=Count("stops")
+        stops_count=Count("stops"),
+        full_code=Concat(F("airline__code"), Value(" "), F("number")),
+        compact_code=Concat(F("airline__code"), F("number")),
     )
     if active_filter == "1":
         flights = flights.filter(active=True)
     elif active_filter == "0":
         flights = flights.filter(active=False)
+    if q:
+        compact_q = q.replace(" ", "")
+        flights = flights.filter(
+            Q(full_code__icontains=q)
+            | Q(compact_code__icontains=compact_q)
+            | Q(airline__code__icontains=q)
+            | Q(airline__name__icontains=q)
+            | Q(number__icontains=q)
+            | Q(origin__city__icontains=q)
+            | Q(origin__code__icontains=q)
+            | Q(destination__city__icontains=q)
+            | Q(destination__code__icontains=q)
+        )
     flights = flights.order_by(order, "number")
+    page = paginate(request, flights)
+    page_range = list(page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1))
+    ellipsis = page.paginator.ELLIPSIS
     stats = Flight.objects.aggregate(
         total_count=Count("id"),
         active_count=Count("id", filter=Q(active=True)),
@@ -86,12 +105,21 @@ def flight_list(request):
     )
     query = request.GET.copy()
     query.pop("page", None)
-    query.pop("sort", None)
+    query_no_sort = query.copy()
+    query_no_sort.pop("sort", None)
+    query_no_active = query.copy()
+    query_no_active.pop("active", None)
     return render(request, "airport/flight_list.html", {
-        "page": paginate(request, flights),
+        "page": page,
+        "page_range": page_range,
+        "ellipsis": ellipsis,
         "sort": sort,
         "active_filter": active_filter,
+        "q": q,
+        "has_active_filters": bool(q or active_filter != "all"),
         "query": query.urlencode(),
+        "query_no_sort": query_no_sort.urlencode(),
+        "query_no_active": query_no_active.urlencode(),
         "stats": stats,
     })
 
@@ -154,12 +182,32 @@ def departure_list(request):
         return redirect("departures")
     sort = request.GET.get("sort", "time")
     status_filter = request.GET.get("status", "all")
-    deps = Departure.objects.select_related("flight__airline", "flight__origin", "flight__destination")
+    q = request.GET.get("q", "").strip()
+    deps = Departure.objects.select_related("flight__airline", "flight__origin", "flight__destination").annotate(
+        full_code=Concat(F("flight__airline__code"), Value(" "), F("flight__number")),
+        compact_code=Concat(F("flight__airline__code"), F("flight__number")),
+    )
     if status_filter in ("scheduled", "delayed", "cancelled", "departed"):
         deps = deps.filter(status=status_filter)
     else:
         status_filter = "all"
+    if q:
+        compact_q = q.replace(" ", "")
+        deps = deps.filter(
+            Q(full_code__icontains=q)
+            | Q(compact_code__icontains=compact_q)
+            | Q(flight__airline__code__icontains=q)
+            | Q(flight__airline__name__icontains=q)
+            | Q(flight__number__icontains=q)
+            | Q(flight__origin__city__icontains=q)
+            | Q(flight__origin__code__icontains=q)
+            | Q(flight__destination__city__icontains=q)
+            | Q(flight__destination__code__icontains=q)
+        )
     deps = apply_departure_sort(deps, sort)
+    page = paginate(request, deps)
+    page_range = list(page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1))
+    ellipsis = page.paginator.ELLIPSIS
     stats = Departure.objects.aggregate(
         total_count=Count("id"),
         scheduled_count=Count("id", filter=Q(status="scheduled")),
@@ -169,12 +217,21 @@ def departure_list(request):
     )
     query = request.GET.copy()
     query.pop("page", None)
-    query.pop("sort", None)
+    query_no_sort = query.copy()
+    query_no_sort.pop("sort", None)
+    query_no_status = query.copy()
+    query_no_status.pop("status", None)
     return render(request, "airport/departure_list.html", {
-        "page": paginate(request, deps),
+        "page": page,
+        "page_range": page_range,
+        "ellipsis": ellipsis,
         "sort": sort,
         "status_filter": status_filter,
+        "q": q,
+        "has_active_filters": bool(q or status_filter != "all"),
         "query": query.urlencode(),
+        "query_no_sort": query_no_sort.urlencode(),
+        "query_no_status": query_no_status.urlencode(),
         "stats": stats,
     })
 
@@ -236,14 +293,21 @@ def search(request):
     has_filters = any(k != "page" and k != "sort" for k in request.GET)
     if has_filters:
         results = apply_departure_sort(find_departures(form), sort)
-    query = request.GET.copy()
-    query.pop("page", None)
+    query_full = request.GET.copy()
+    query_full.pop("page", None)
+    query = query_full.copy()
     query.pop("sort", None)
+    page = paginate(request, results) if results is not None else None
+    page_range = list(page.paginator.get_elided_page_range(page.number, on_each_side=1, on_ends=1)) if page is not None else []
+    ellipsis = page.paginator.ELLIPSIS if page is not None else "…"
     return render(request, "airport/search.html", {
         "form": form,
-        "page": paginate(request, results) if results is not None else None,
+        "page": page,
+        "page_range": page_range,
+        "ellipsis": ellipsis,
         "count": results.count() if results is not None else 0,
         "query": query.urlencode(),
+        "query_full": query_full.urlencode(),
         "sort": sort,
     })
 
@@ -300,8 +364,18 @@ def search_pdf(request):
 
 @role_required(*ANY_ROLE)
 def references(request):
+    q = request.GET.get("q", "").strip()
+    airports = Airport.objects.all()
+    airlines = Airline.objects.all()
+    if q:
+        airports = airports.filter(
+            Q(code__icontains=q) | Q(city__icontains=q) | Q(name__icontains=q) | Q(timezone__icontains=q)
+        )
+        airlines = airlines.filter(Q(code__icontains=q) | Q(name__icontains=q))
     return render(request, "airport/references.html", {
-        "airports": Airport.objects.all(), "airlines": Airline.objects.all(),
+        "airports": airports,
+        "airlines": airlines,
+        "q": q,
     })
 
 

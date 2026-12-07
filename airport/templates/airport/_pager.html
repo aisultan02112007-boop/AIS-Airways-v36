@@ -1,7 +1,41 @@
-{% if page.paginator.num_pages > 1 %}
-<div class="pager">
-  {% if page.has_previous %}<a class="btn ghost" href="?{% if query %}{{ query }}&{% endif %}{% if sort %}sort={{ sort }}&{% endif %}page={{ page.previous_page_number }}">← Назад</a>{% endif %}
-  <span>Страница {{ page.number }} из {{ page.paginator.num_pages }}</span>
-  {% if page.has_next %}<a class="btn ghost" href="?{% if query %}{{ query }}&{% endif %}{% if sort %}sort={{ sort }}&{% endif %}page={{ page.next_page_number }}">Далее →</a>{% endif %}
-</div>
+{% if page.paginator.count > 0 %}
+<nav class="board-pagination"
+     aria-label="Навигация по страницам"
+     hx-target="#board-zone-target"
+     hx-select="#board-swap"
+     hx-swap="innerHTML show:#board-zone-target:top"
+     hx-push-url="true"
+     hx-indicator="#board-zone-target">
+  <div class="pg-summary">Показано {{ page.start_index }}–{{ page.end_index }} из {{ page.paginator.count }}</div>
+
+  {% if page.paginator.num_pages > 1 %}
+  <div class="pg-nav">
+    {% if page.has_previous %}
+    <a class="pg-btn"
+       href="?{% if query_full %}{{ query_full }}&{% elif query %}{{ query }}&{% endif %}page={{ page.previous_page_number }}"
+       aria-label="Предыдущая страница">←</a>
+    {% else %}
+    <span class="pg-btn is-disabled" aria-disabled="true">←</span>
+    {% endif %}
+
+    {% for num in page_range %}
+      {% if num == ellipsis %}
+        <span class="pg-ellipsis" aria-hidden="true">…</span>
+      {% elif num == page.number %}
+        <span class="pg-btn is-current" aria-current="page">{{ num }}</span>
+      {% else %}
+        <a class="pg-btn" href="?{% if query_full %}{{ query_full }}&{% elif query %}{{ query }}&{% endif %}page={{ num }}">{{ num }}</a>
+      {% endif %}
+    {% endfor %}
+
+    {% if page.has_next %}
+    <a class="pg-btn"
+       href="?{% if query_full %}{{ query_full }}&{% elif query %}{{ query }}&{% endif %}page={{ page.next_page_number }}"
+       aria-label="Следующая страница">→</a>
+    {% else %}
+    <span class="pg-btn is-disabled" aria-disabled="true">→</span>
+    {% endif %}
+  </div>
+  {% endif %}
+</nav>
 {% endif %}

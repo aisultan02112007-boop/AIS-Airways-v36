@@ -1,29 +1,15 @@
-# Handoff — Stage 1 of 2 (AIS Airways UI Foundation & Flughafen Zürich Architecture)
+# Handoff — Stage 1 & Stage 2 Complete (AIS Airways Flughafen Zürich Design System)
 
-**Status:** Stage 1 complete and verified (`13/13` Django tests passing, static QA checks passed).
+**Status:** Stage 1 tweaks & Stage 2 complete and verified (`13/13` Django tests passing, static QA checks passed).
 
 ## Modified Files
-- `airport/static/css/style.css` (`?v=55`): Semantic `:root` design tokens, Josh Comeau layered tinted shadows, `Inter` + `tabular-nums` + `"ss04" 1` typography (zero `font-mono` / `--mono`), wide `1360px` Zurich navbar, `#FFFFFF` open canvas, `--bg-control-wash` bar, sticky `thead th` with `inset` hairline, and two-container aircraft motion rules.
-- `airport/templates/airport/base.html`: Synchronous FOUC-prevention script inside `<head>` (`sessionStorage.ais_last_path` -> `html.skip-plane-intro`), unified inline SVG sprite `<symbol id="ais-logo" viewBox="0 0 348 170" fill="currentColor">`, `<use href="#ais-logo">` in navbar/footer, `IntersectionObserver` sentinel logic (`window.initStickySentinels`), and HTMX partial-swap integration.
-- `airport/templates/airport/_hero_board.html`: Independent static cloud layer, `.plane-entrance` -> `.plane-float` two-container SVG aircraft wrappers, `/schedule/` single `<clipPath id="schedule-tail-clip">` tail logo with clean nose, `/departures/` clean nose cone & `#0A0A82` tail, softened `#475280` turbines and `#7D88B2` windows.
-- `airport/templates/airport/departure_list.html`: Added `<div class="sticky-sentinel" data-sticky-sentinel aria-hidden="true"></div>` above `.board-sticky-bar`; Hero kept outside `#board-zone-target`.
-- `airport/templates/airport/flight_list.html`: Added `<div class="sticky-sentinel" data-sticky-sentinel aria-hidden="true"></div>` above `.board-sticky-bar`; Hero kept outside `#board-zone-target`.
-
-## Semantic CSS Design Tokens (`:root` in `airport/static/css/style.css`)
-- **Surfaces:** `--bg-canvas`, `--bg-surface-soft`, `--bg-control-wash`, `--bg-accent-tint`
-- **Typography & Brand:** `--font-sans`, `--text-primary`, `--text-input`, `--text-secondary`, `--accent-brand`, `--accent-brand-hover`, `--accent-ring`
-- **Borders:** `--border-subtle`, `--border-control`
-- **Semantic Statuses (WCAG AA):** `--status-delayed-text`, `--status-delayed-bg`, `--status-cancelled-text`, `--status-cancelled-bg`, `--status-dot-ok`
-- **Aircraft Palette:** `--plane-tail`, `--plane-turbine`, `--plane-window`, `--plane-shade`, `--plane-shade-deep`
-- **Tinted Shadows:** `--shadow-color`, `--shadow-pill`, `--shadow-pill-hover`, `--shadow-dropdown`, `--shadow-sticky`
-
-## Key Structural & Component Classes for Stage 2
-- **Top Utility Bar:** `.top-utility`, `.top-utility-in`, `.live-badge`, `.live-dot`, `.top-clock`
-- **Navbar:** `.site-nav`, `.nav-in`, `.brand`, `.brand-mark`, `.brand-svg`, `.nav-links` (`.on` / `[aria-current="page"]` with `::after` 2px bottom edge), `.nav-right`, `.nav-pill-btn`, `.nav-pill-icon`
-- **Hero & Aircraft:** `.hero-departures`, `.hero-clouds-bg`, `.hero-search-pill`, `.plane-entrance`, `.plane-float`, `html.skip-plane-intro`
-- **Control Bar & Sticky Table:** `.board-zone`, `.board-zone-in`, `.sticky-sentinel` (`[data-sticky-sentinel]`), `.board-sticky-bar` (`.is-stuck`), `.seg`, `.pager-pill`, `.board-frame`, `.scroll`, `table.board`, `table.plain`, `thead th`, `.st` (`.st-scheduled`, `.st-delayed`, `.st-cancelled`, `.st-departed`)
+- `airport/views.py`: Added live `?q=` search across `flight_list`, `departure_list`, and `references`; added elided `page_range` / `ellipsis` and clean querystring helpers (`query_no_sort`, `query_no_status`, `query_no_active`).
+- `airport/static/css/style.css` (`?v=56`): Updated `--corridor: 1220px` and `.nav-links a` (`17px`, weight `500`); added `--border-row`, WCAG 2.1 AA rectangular badge tokens (`--status-ok-*`, `--status-info-*`, `--status-delayed-*`, `--status-cancelled-*`, `--status-muted-*`), `.control-bar`, `.search-field`, `.dd-wrap` / `.dd-trigger` / `.dd-panel` / `.dd-item`, `.htmx-progress-track`, borderless `32×24` airline logo slot + `28×28` fallback, `.board-pagination`, and `.empty-state`.
+- `airport/templates/airport/base.html`: Bumped `style.css?v=56`; ensured HTMX `afterSwap` re-initializes icons for `#references-results`.
+- `airport/templates/airport/_hero_board.html`: Removed `.terminal-sign-count` and duplicate hero search bar.
+- `airport/templates/airport/_board.html`, `_board_pagination.html`, `_pager.html`: Pure rectangular `.st` badges (zero dots/icons), `inline-flex` logo fallbacks, elided pagination with `Показано start–end из total`, and centered `.empty-state` without empty table headers.
+- `airport/templates/airport/departure_list.html`, `flight_list.html`, `references.html`, `search.html`, `users.html`, `flight_detail.html`: Replaced flat filter pills with Alpine+HTMX ARIA click-dropdowns and `40px` live search, stripped all numeric counters from filters/tabs/titles, unified Segmented Control (`40px`) on `/references/`, and unified rectangular status badges across every page.
 
 ## Verification Status
 - `$env:USE_SQLITE='1'; python manage.py test`: **13/13 passed (`OK`)**.
-- Static QA gate: zero `font-mono`/`--mono`, zero `rgba(0,0,0,...)` shadows, zero `overflow: hidden` on table ancestors, `<clipPath id="schedule-tail-clip">` contains direct `<path>` only.
-- Live server CSS check (`http://127.0.0.1:8000/static/css/style.css?v=55`): pending post-commit HTTP 200 verification.
+- Static QA gate (`qa_stage2.py`): zero `font-mono` / `--mono`, zero `rgba(0,0,0,...)`, zero numeric counters in filters/tabs/titles, zero dots inside `.st` badges, `--corridor: 1220px`, `nav` `17px / 500`, `4px` status badges.

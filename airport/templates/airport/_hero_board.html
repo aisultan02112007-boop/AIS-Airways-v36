@@ -1,5 +1,5 @@
-{% load static %}{# Чистый Hero в стиле Flughafen Zürich: единый открытый фон --bg-canvas, статичные облака, клиппированный логотип и двухконтейнерная анимация #}
-<section class="hero-departures" data-hero-board data-hero-tab="{{ hero_tab|default:'departures' }}" aria-label="Поиск по расписанию и вылетам">
+{% load static %}{# Чистый Hero в стиле Flughafen Zürich: открытый фон --bg-canvas, статичные облака, клиппированный логотип, без счётчиков и дублей поиска #}
+<section class="hero-departures" data-hero-board data-hero-tab="{{ hero_tab|default:'departures' }}" aria-label="Раздел расписания и вылетов">
   {# Независимый стационарный слой облаков, мягко растворяющийся в основном фоне #}
   <div class="hero-clouds-bg" aria-hidden="true">
     <svg class="hero-clouds-svg" viewBox="0 0 1600 320" preserveAspectRatio="xMidYMid slice" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -31,58 +31,6 @@
           {% endif %}
         </span>
         <h1 class="terminal-sign-title">{% if hero_tab == 'flights' %}Расписание{% else %}Вылеты{% endif %}</h1>
-        {% if hero_count is not None %}
-        <span class="terminal-sign-count">{{ hero_count }}</span>
-        {% endif %}
-      </div>
-
-      <div class="hero-search-wrap" @click.outside="open = false">
-        <div class="hero-search-pill">
-          <input type="text"
-                 data-live-filter
-                 x-model="q"
-                 @focus="open = true"
-                 @input="open = true; window.BoardFilter.apply(q)"
-                 @keydown.enter.prevent="if (typeof filtered === 'function' && q.trim() && filtered().length > 0) { window.navigateRowHref(filtered()[0].url); } else { open = false; }"
-                 placeholder="{{ search_placeholder|default:'Номер рейса, город, авиакомпания' }}"
-                 aria-label="{{ search_placeholder|default:'Номер рейса, город, авиакомпания' }}">
-          <button type="button"
-                  class="quick-clear"
-                  x-show="q"
-                  x-cloak
-                  @click="q = ''; window.BoardFilter.apply(''); $el.previousElementSibling.focus()"
-                  aria-label="Очистить поиск">
-            <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
-          </button>
-          <i data-lucide="search" class="hero-search-icon" aria-hidden="true"></i>
-        </div>
-
-        {% if has_popover %}
-        <div class="search-popover" x-show="open" x-transition.opacity.duration.150ms x-cloak>
-          <div class="search-popover-bar">
-            <span class="search-popover-hint">Совпадения на текущей странице</span>
-            <a href="{% url 'search' %}" class="search-popover-hint">Расширенный поиск →</a>
-          </div>
-          <div class="search-popover-list">
-            <template x-for="item in filtered()" :key="item.num + item.time">
-              <a :href="item.url" class="search-popover-item">
-                <span class="sp-time" x-text="item.time"></span>
-                <span>
-                  <span class="sp-city" x-text="item.city"></span>
-                  <span class="sp-num" x-text="item.num"></span>
-                </span>
-                <span class="sp-logo">
-                  <img :src="item.logo" :alt="item.code" loading="lazy">
-                </span>
-                <i data-lucide="chevron-right" class="icon-sm sp-chevron" aria-hidden="true"></i>
-              </a>
-            </template>
-            <div class="search-popover-empty" x-show="filtered().length === 0">
-              Ничего не найдено
-            </div>
-          </div>
-        </div>
-        {% endif %}
       </div>
     </div>
 
@@ -98,29 +46,23 @@
         </defs>
         <g class="plane-entrance ais-plane-glide">
           <g class="plane-float ais-plane-group">
-            {# Дальнее правое крыло #}
             <path d="M295 173 L352 107 L357 110 L311 179 Z" fill="var(--bg-canvas)"/>
             <path d="M352 107 L357 110 L311 179 L307 177 Z" fill="var(--plane-shade)"/>
 
-            {# Дальний стабилизатор и сопло ВСУ #}
             <path d="M102 106 L134 82 L145 86 L116 116 Z" fill="var(--plane-shade)"/>
             <path d="M76 119 L64 110 L67 105 L81 113 Z" fill="var(--plane-shade-deep)"/>
 
-            {# Белый цилиндрический фюзеляж и тень брюшка (нос абсолютно чистый, без логотипов) #}
             <path d="M118 118 C200 143 302 173 360 191 C386 199 406 220 416 244 C420 255 409 264 386 259 C314 238 205 199 119 167 C113 150 113 132 118 118 Z" fill="var(--bg-canvas)"/>
             <path d="M116 153 C206 187 318 227 388 248 C404 253 414 250 416 244 C420 255 409 264 386 259 C314 238 205 199 119 167 Z" fill="var(--plane-shade)"/>
 
-            {# Хвостовой киль и один логотип #ais-logo строго внутри <clipPath> #}
             <path d="M57 34 L70 37 C86 68 102 98 118 118 C113 134 113 150 119 167 C96 154 80 138 74 124 L75 108 Z" fill="var(--plane-tail)"/>
             <g clip-path="url(#schedule-tail-clip)" style="color: var(--bg-canvas);">
               <use href="#ais-logo" x="72" y="81" width="32" height="15.6" transform="rotate(14 88 89)"/>
             </g>
 
-            {# Ближний левый стабилизатор #}
             <path d="M84 123 L12 128 L22 132 L94 132 Z" fill="var(--bg-canvas)"/>
             <path d="M12 128 L22 132 L94 132 L90 129 L22 129.5 Z" fill="var(--plane-shade)"/>
 
-            {# Обтекатель центроплана, пилон и гондола турбины (индигово-сланцевый заборник #475280) #}
             <path d="M168 178 C202 192 248 210 272 224 C254 230 205 212 168 178 Z" fill="var(--plane-shade-deep)"/>
             <path d="M160 219 L197 221 L201 236 L176 230 Z" fill="var(--plane-window)"/>
             <g>
@@ -130,11 +72,9 @@
               <ellipse cx="209.2" cy="254.6" rx="7.6" ry="10.6" transform="rotate(16 209.2 254.6)" fill="#475280"/>
             </g>
 
-            {# Ближнее широкое стреловидное крыло #}
             <path d="M194 189 L4 226 L19 231 L254 211 Z" fill="var(--bg-canvas)"/>
             <path d="M4 226 L19 231 L254 211 L246 207 L19 227 Z" fill="var(--plane-shade-deep)"/>
 
-            {# Остекление кабины пилотов A320 (#475280) #}
             <g fill="#475280">
               <path d="M355 226 L365 222 L364 228 L356 227.5 Z"/>
               <path d="M367 222.5 L376 223.5 L375 229.5 L366 228.5 Z"/>
@@ -142,7 +82,6 @@
               <path d="M394 221 L396 215.5 L401 222 L396.5 227.5 Z"/>
             </g>
 
-            {# Ровная линия из 19 иллюминаторов салона (#7D88B2) #}
             <g fill="#7D88B2">
               <ellipse cx="136.2" cy="154.0" rx="1.45" ry="2.5" transform="rotate(16 136.2 154.0)"/>
               <ellipse cx="146.0" cy="157.3" rx="1.45" ry="2.5" transform="rotate(16 146.0 157.3)"/>
@@ -172,19 +111,15 @@
       <svg class="hero-svg" viewBox="4 -4 538 214" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
         <g class="plane-entrance ais-plane-glide">
           <g class="plane-float ais-plane-group">
-            {# Хвостовой киль и стабилизаторы в глубоком ультрамарине #0A0A82 #}
             <path d="M206 138 L209 71 L222 62 L235 116 Z" fill="#0A0A82"/>
             <path d="M206 151 L102 144 L109 141 L209 164 Z" fill="#0A0A82"/>
             <path d="M228 166 L283 189 L275 192 L214 171 Z" fill="#0A0A82"/>
 
-            {# Чистый белый объёмный фюзеляж без наклеек на носовом обтекателе и под кабиной #}
             <path d="M196 164 C204 138 294 74 376 18 C398 6 422 10 432 24 C440 38 424 68 392 96 C340 140 268 174 206 179 C197 178 194 171 196 164 Z" fill="var(--bg-canvas)"/>
 
-            {# Чистая нижняя плоскость и обтекатель центроплана #}
             <path d="M196 170 C234 165 274 146 314 114 C338 95 352 98 378 80 C406 61 426 39 432 24 C440 38 424 68 392 96 C340 140 268 174 206 179 C198 178 195 174 196 170 Z" fill="var(--plane-shade)"/>
             <path d="M248 162 C284 138 328 100 356 94 L380 112 C352 148 324 166 286 169 C270 170 256 167 248 162 Z" fill="var(--plane-shade)"/>
 
-            {# Перспективный ряд иллюминаторов (#7D88B2) #}
             <g fill="#7D88B2">
               <ellipse cx="213.0" cy="145.0" rx="0.95" ry="1.95" transform="rotate(-32 213.0 145.0)"/>
               <ellipse cx="220.0" cy="140.0" rx="1.0" ry="2.05" transform="rotate(-32 220.0 140.0)"/>
@@ -199,13 +134,11 @@
               <ellipse cx="348.5" cy="44.0" rx="1.45" ry="2.95" transform="rotate(-32 348.5 44.0)"/>
             </g>
 
-            {# Широкие стреловидные крылья с белой передней кромкой #}
             <path d="M286 81 L12 67 L20 71 L246 118 Z" fill="var(--plane-shade)"/>
             <path d="M286 81 L12 67 L18 69.5 L280 87 Z" fill="var(--bg-canvas)"/>
             <path d="M366 102 L532 192 L522 197 L314 146 Z" fill="var(--plane-shade)"/>
             <path d="M366 102 L532 192 L527 194.5 L358 109 Z" fill="var(--bg-canvas)"/>
 
-            {# Левый турбовентиляторный двигатель (заборник #475280) #}
             <g>
               <path d="M242 74 C254 58 278 54 291 66 C298 76 292 92 278 96 C260 99 244 92 240 82 Z" fill="var(--bg-surface-soft)"/>
               <path d="M240 81 C246 93 262 98 278 95 C266 100 247 96 240 84 Z" fill="var(--plane-shade-deep)"/>
@@ -214,7 +147,6 @@
               <circle cx="277.6" cy="77.5" r="1.45" fill="var(--bg-canvas)"/>
             </g>
 
-            {# Правый турбовентиляторный двигатель (заборник #475280) #}
             <g>
               <path d="M412 118 C424 103 448 100 461 113 C468 123 462 140 447 144 C429 146 414 138 410 127 Z" fill="var(--bg-surface-soft)"/>
               <path d="M410 126 C416 138 432 145 447 143 C435 148 416 143 410 130 Z" fill="var(--plane-shade-deep)"/>
@@ -223,7 +155,6 @@
               <circle cx="441.8" cy="124.2" r="1.45" fill="var(--bg-canvas)"/>
             </g>
 
-            {# Остекление кабины пилотов на вершине носа (#475280) #}
             <g fill="#475280">
               <path d="M381 18.5 L389 13.5 L390 17.5 L383 21 Z"/>
               <path d="M391 13 L399 11.5 L399 16 L391.5 17 Z"/>
