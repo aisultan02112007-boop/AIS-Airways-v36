@@ -1,4 +1,4 @@
-/* AIS Airways · Единая чистая таблица стилей (v53 — Refined Gently Larger Zurich Board & UI Scale) */
+/* AIS Airways · Единая чистая таблица стилей (v54 — Full-Bodied Zurich Aircraft, Soft Clouds & Clean Footers) */
 :root{
   --corridor:1360px;
   --sticky-bar-h:66px;
@@ -150,6 +150,7 @@ dialog.dialog{
 .brand:hover{text-decoration:none}
 .brand-mark{width:72px;height:31px;overflow:hidden;flex-shrink:0;display:block}
 .brand-mark.brand-mark-sm{width:56px;height:24px}
+.brand-mark.brand-mark-footer{width:66px;height:28px}
 .brand-mark-img,.auth-mark-only img{
   width:100%;height:auto;display:block;
   filter:hue-rotate(34deg) saturate(1.55) brightness(0.76) contrast(1.18);
@@ -261,20 +262,20 @@ button.link{height:auto;padding:5px 9px;background:none;border:0;color:#71717a;f
 button.link:hover{background:#eceef2;text-decoration:none;color:#111827}
 form.inline{display:inline;margin:0}
 
-/* Hero секция Zurich Airport (просторный воздух, мягкая дымка и чисто-белые облака #FFFFFF) */
+/* Hero секция Zurich Airport (просторный воздух, мягкая дымка и деликатные приглушённые облака) */
 .hero-departures{
   position:relative;
   width:100vw;margin-left:calc(50% - 50vw);margin-top:-24px;
-  min-height:296px;padding:34px 0 36px;overflow:visible;
+  min-height:304px;padding:32px 0 34px;overflow:visible;
   contain:layout style;
-  background:linear-gradient(180deg,#ffffff 0%,#f4f6fc 48%,#eef1fa 78%,#ffffff 100%);
+  background:linear-gradient(180deg,#ffffff 0%,#f7f8fd 48%,#f2f4fb 78%,#ffffff 100%);
 }
 .hero-clouds-bg{
   position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0;
-  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 18%, rgba(0,0,0,1) 82%, rgba(0,0,0,0) 100%);
-  mask-image:linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 18%, rgba(0,0,0,1) 82%, rgba(0,0,0,0) 100%);
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 22%, rgba(0,0,0,1) 78%, rgba(0,0,0,0) 100%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,1) 22%, rgba(0,0,0,1) 78%, rgba(0,0,0,0) 100%);
 }
-.hero-clouds-svg{width:100%;height:100%;display:block;opacity:0.95;pointer-events:none}
+.hero-clouds-svg{width:100%;height:100%;display:block;opacity:0.46;pointer-events:none}
 .hero-grid{
   position:relative;z-index:2;
   width:100%;max-width:var(--corridor);margin:0 auto;padding:0 32px;
@@ -352,7 +353,7 @@ form.inline{display:inline;margin:0}
   display:flex;align-items:center;justify-content:center;
   will-change:transform,opacity;
 }
-.hero-flying-ghost .hero-svg{width:100%;max-width:560px;height:auto;display:block;overflow:visible}
+.hero-flying-ghost .hero-svg{width:100%;max-width:580px;height:auto;display:block;overflow:visible}
 .ais-contrail{
   stroke-dasharray:64 28;
   animation:ais-contrail-flow 2.2s linear infinite;
@@ -364,10 +365,10 @@ form.inline{display:inline;margin:0}
 .hero-search-wrap{transition:none}
 .hero-art{
   position:relative;display:flex;align-items:center;justify-content:center;
-  height:244px;min-height:244px;z-index:4;opacity:1;visibility:visible;transition:none;
+  height:268px;min-height:268px;z-index:4;opacity:1;visibility:visible;transition:none;
 }
 .hero-svg{
-  width:100%;max-width:512px;height:auto;display:block;overflow:visible;
+  width:100%;max-width:576px;height:auto;max-height:268px;display:block;overflow:visible;
   opacity:1;visibility:visible;transition:none;
 }
 .ais-plane-glide,.ais-plane-group{
