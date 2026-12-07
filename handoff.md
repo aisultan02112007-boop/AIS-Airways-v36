@@ -1,8 +1,11 @@
-# Handoff — v60 Unified Wide-Body Aircraft Fleet & Centered Tail Logo
+# Handoff — v61 Flughafen Zürich Two-Tier Adaptive Layout System
 
-**Status:** Complete and verified (`13/13` Django tests passing, SVG tail-logo geometry QA passed).
+**Status:** Complete and verified (`13/13` Django tests passing, CSS/HTML/render QA passed, live HTTP 200).
 
 ## Modified Files
-- **`airport/templates/airport/_hero_board.html`**:
-  - Replaced the thin `/schedule/` (`hero_tab == 'flights'`) aircraft SVG with a unified wide-body twinjet matching the stout proportions, wing thickness, `#475280` turbofan intakes + 4-pane cockpit glazing, `#7D88B2` perspective windows, and clean nose/fuselage of the `/departures/` aircraft — naturally modeled in a **down-right** descending approach perspective with an unobstructed `#0A0A82` tail fin on the upper-left.
-  - Scaled `#ais-logo` inside `<clipPath id="schedule-tail-clip">` down to `width="22" height="10.8"` (~47% of the tail chord) centered in the upper-middle third `(98.5, 76)` tilted `rotate(16 98.5 76)` with >9px `#0A0A82` breathing room on every edge.
+- **`airport/static/css/style.css` (`?v=60` in `base.html`)**:
+  - Preserved `--corridor: 1360px` wide layout on `/departures/` and `/schedule/`.
+  - Added Centered Editorial Layout (`.z-editorial` `820px`, `.z-offset` `48px` desktop offset, `.z-band` / full-bleed `.z-band-soft` `#F7F7FB` bands), Block A (`.z-heading`, `.z-prose`, `.z-list`), Block B floating frameless white accordions (`.z-acc-stack`, `.z-acc-item`, `.z-acc-btn`, CSS grid-rows collapse `.z-acc-collapse`), Block C structured key-value card (`.z-meta-card`, `.z-meta-row`), centered `.ref-shell` (`1040px`), and narrowed `.form-shell` (`720px`).
+- **`airport/templates/airport/search.html`**: Added full-width `#F7F7FB` reference band below search/results featuring Block B floating accordions (Alpine `openIdx`, links to `/flights/`, `/departures/`, `/references/`) and Block C «Справочная служба AIS Airways» card.
+- **`airport/templates/airport/flight_detail.html`**: Converted to the `820px` Centered Editorial Layout with borderless `.z-detail-head`, `#F7F7FB` band + Block C «Параметры маршрута» metadata card (including intermediate stops if present), and the frameless internal-scroll «Последние вылеты» list below.
+- **`airport/templates/airport/references.html`**: Wrapped in `.ref-shell` (`max-width: 1040px; margin: 0 auto`) keeping underline tabs, 40px search, and IATA-first tables intact.

@@ -2,133 +2,137 @@
 {% load airline_tags %}
 {% block title %}Рейс {{ flight.full_number }}{% endblock %}
 {% block content %}
-<a class="back-link" href="{% url 'flights' %}">
-  <i data-lucide="arrow-left" aria-hidden="true"></i>
-  <span>К расписанию рейсов</span>
-</a>
+<div class="z-editorial">
+  <a class="back-link" href="{% url 'flights' %}">
+    <i data-lucide="arrow-left" aria-hidden="true"></i>
+    <span>К расписанию рейсов</span>
+  </a>
 
-<article class="flight-card">
-  <header class="fc-head">
-    <div class="fc-carrier">
-      <span class="carrier-box">
-        <img src="{% airline_logo_url flight.airline.code %}" alt="" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
-        <span class="carrier-fallback">{{ flight.airline.code }}</span>
-      </span>
-      <div>
-        <div class="fc-num">{{ flight.full_number }}</div>
-        <div class="fc-airline">{{ flight.airline.name }}</div>
+  <header class="z-detail-head">
+    <div class="z-detail-top">
+      <div class="z-detail-title-wrap">
+        <span class="carrier-box">
+          <img src="{% airline_logo_url flight.airline.code %}" alt="" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+          <span class="carrier-fallback">{{ flight.airline.code }}</span>
+        </span>
+        <div>
+          <h1 class="z-detail-num">{{ flight.full_number }}</h1>
+          <p class="z-detail-route">{{ flight.origin.city }} → {{ flight.destination.city }} · {{ flight.airline.name }}</p>
+        </div>
       </div>
-    </div>
-    <div class="fc-actions">
-      {% if flight.active %}
-      <span class="st st-scheduled">Действует</span>
-      {% else %}
-      <span class="st st-departed">В архиве</span>
-      {% endif %}
-      {% if user.role != 'viewer' %}
-      <a class="btn ghost" href="{% url 'flight_edit' flight.pk %}">Изменить рейс</a>
-      <a class="btn primary" href="{% url 'departure_add' %}"><i data-lucide="plus" aria-hidden="true"></i> Новый вылет</a>
-      {% endif %}
+      <div class="z-detail-actions">
+        {% if flight.active %}
+        <span class="st st-scheduled">Действует</span>
+        {% else %}
+        <span class="st st-departed">В архиве</span>
+        {% endif %}
+        {% if user.role != 'viewer' %}
+        <a class="btn btn-admin-secondary" href="{% url 'flight_edit' flight.pk %}">Изменить рейс</a>
+        <a class="btn primary" href="{% url 'departure_add' %}"><i data-lucide="plus" aria-hidden="true"></i> Новый вылет</a>
+        {% endif %}
+      </div>
     </div>
   </header>
+</div>
 
-  <section class="fc-route-banner" aria-label="Маршрут рейса">
-    <div class="fc-point">
-      <div class="fc-iata">{{ flight.origin.code }}</div>
-      <div class="fc-city">{{ flight.origin.city }}</div>
-      <div class="fc-airport">{{ flight.origin.name }}</div>
-    </div>
+<section class="z-band-soft" aria-label="Параметры маршрута">
+  <div class="z-editorial">
+    <h2 class="z-heading">Параметры маршрута</h2>
+    <div class="z-offset">
+      <div class="z-meta-card">
+        <h3 class="z-meta-title">{{ flight.origin.code }} → {{ flight.destination.code }}</h3>
+        <p class="z-meta-sub">{{ flight.origin.name }} — {{ flight.destination.name }}</p>
+        <div class="z-meta-list">
+          <div class="z-meta-row">
+            <span class="z-meta-key"><i data-lucide="clock" aria-hidden="true"></i> Вылет (местное время)</span>
+            <span class="z-meta-val">{{ flight.local_time|time:"H:i" }}</span>
+          </div>
+          <div class="z-meta-row">
+            <span class="z-meta-key"><i data-lucide="calendar" aria-hidden="true"></i> Дни выполнения</span>
+            <span class="wd wd-inline">{% for name, on in flight.weekday_flags %}<i{% if on %} class="on"{% endif %}>{{ name }}</i>{% endfor %}</span>
+          </div>
+          <div class="z-meta-row">
+            <span class="z-meta-key"><i data-lucide="globe" aria-hidden="true"></i> Часовой пояс отправления</span>
+            <span class="z-meta-val">{{ flight.origin.timezone }}</span>
+          </div>
+          <div class="z-meta-row">
+            <span class="z-meta-key"><i data-lucide="plane" aria-hidden="true"></i> Перевозчик</span>
+            <span class="z-meta-val">{{ flight.airline.name }} ({{ flight.airline.code }})</span>
+          </div>
+          <div class="z-meta-row">
+            <span class="z-meta-key"><i data-lucide="map-pin" aria-hidden="true"></i> Тип рейса</span>
+            <span class="z-meta-val">{% if stops %}С посадками ({{ stops|length }}){% else %}Прямой рейс{% endif %}</span>
+          </div>
+        </div>
 
-    <div class="fc-track" aria-hidden="true">
-      <div class="fc-track-line"><i data-lucide="plane" class="icon-md"></i></div>
-      <span class="fc-track-meta">
-        {% if stops %}Посадок: {{ stops|length }}{% else %}Прямой рейс{% endif %}
-      </span>
-    </div>
-
-    <div class="fc-point end">
-      <div class="fc-iata">{{ flight.destination.code }}</div>
-      <div class="fc-city">{{ flight.destination.city }}</div>
-      <div class="fc-airport">{{ flight.destination.name }}</div>
-    </div>
-  </section>
-
-  <section class="fc-facts">
-    <div>
-      <span class="fc-fact-label">Вылет (местное)</span>
-      <div class="fc-fact-val"><span class="fc-time-big">{{ flight.local_time|time:"H:i" }}</span></div>
-    </div>
-    <div>
-      <span class="fc-fact-label">Дни выполнения</span>
-      <div class="fc-fact-val">
-        <span class="wd wd-inline">{% for name, on in flight.weekday_flags %}<i{% if on %} class="on"{% endif %}>{{ name }}</i>{% endfor %}</span>
+        {% if stops %}
+        <div class="z-stops-block">
+          <h4 class="z-stops-title">Промежуточные посадки</h4>
+          <ol class="route">
+            <li><b>{{ flight.origin.code }}</b>{{ flight.origin.name }}</li>
+            {% for s in stops %}<li><b>{{ s.airport.code }}</b>{{ s.airport.city }} <small class="help help-inline">· посадка {{ s.sequence_no }}</small></li>{% endfor %}
+            <li class="end"><b>{{ flight.destination.code }}</b>{{ flight.destination.name }}</li>
+          </ol>
+        </div>
+        {% endif %}
       </div>
     </div>
-    <div>
-      <span class="fc-fact-label">Часовой пояс отправления</span>
-      <div class="fc-fact-val"><span class="num">{{ flight.origin.timezone }}</span></div>
-    </div>
-  </section>
-
-  {% if stops %}
-  <section class="fc-stops">
-    <h2>Промежуточные посадки</h2>
-    <ol class="route">
-      <li><b>{{ flight.origin.code }}</b>{{ flight.origin.name }}</li>
-      {% for s in stops %}<li><b>{{ s.airport.code }}</b>{{ s.airport.city }} <small class="help help-inline">· посадка {{ s.sequence_no }}</small></li>{% endfor %}
-      <li class="end"><b>{{ flight.destination.code }}</b>{{ flight.destination.name }}</li>
-    </ol>
-  </section>
-  {% endif %}
-</article>
-
-<h2 class="rd-heading">Последние вылеты</h2>
-<div class="rd-scroll-wrap"
-     x-data="{
-       atBottom: true,
-       checkScroll(el) {
-         if (!el) return;
-         this.atBottom = (el.scrollHeight <= el.clientHeight + 2) || (el.scrollTop + el.clientHeight >= el.scrollHeight - 4);
-       },
-       init() {
-         this.$nextTick(() => this.checkScroll(this.$refs.box));
-       }
-     }"
-     @resize.window="checkScroll($refs.box)">
-  <div class="rd-scroll-box" x-ref="box" @scroll="checkScroll($el)">
-    <table class="rd-table {% if user.role == 'viewer' %}rd-viewer{% endif %}">
-      <thead>
-        <tr>
-          <th scope="col" class="rd-col-date">Дата</th>
-          <th scope="col" class="rd-col-time">Время</th>
-          <th scope="col" class="rd-col-price">Цена</th>
-          <th scope="col" class="rd-col-status">Статус</th>
-          {% if user.role != 'viewer' %}<th scope="col" class="rd-col-acts"><span class="sr-only">Действия</span></th>{% endif %}
-        </tr>
-      </thead>
-      <tbody>
-        {% for d in departures %}
-        <tr {% if user.role != 'viewer' %}tabindex="0" data-row-href="{% url 'departure_edit' d.pk %}"{% endif %}>
-          <td class="rd-col-date">
-            <span class="rd-date">{{ d.local_dt|date:"d.m.Y" }}</span><span class="rd-weekday">· {{ d.local_dt|date:"D" }}</span>
-          </td>
-          <td class="rd-col-time"><span class="rd-time">{{ d.local_dt|date:"H:i" }}</span></td>
-          <td class="rd-col-price"><span class="rd-price">{{ d.price_kzt|format_kzt }} <span class="rd-curr">₸</span></span></td>
-          <td class="rd-col-status">
-            <span class="st st-{{ d.status }}">{{ d.get_status_display }}</span>
-          </td>
-          {% if user.role != 'viewer' %}
-          <td class="rd-col-acts">
-            <a class="rd-edit-link" href="{% url 'departure_edit' d.pk %}">Изменить <i data-lucide="chevron-right" aria-hidden="true"></i></a>
-          </td>
-          {% endif %}
-        </tr>
-        {% empty %}
-        <tr><td colspan="{% if user.role != 'viewer' %}5{% else %}4{% endif %}" class="empty-cell">Вылетов нет.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
   </div>
-  <div class="rd-fade" :class="{ 'is-hidden': atBottom }" aria-hidden="true"></div>
-</div>
+</section>
+
+<section class="z-band" aria-label="Последние вылеты">
+  <div class="z-editorial">
+    <h2 class="z-heading">Последние вылеты</h2>
+    <div class="z-offset">
+      <div class="rd-scroll-wrap"
+           x-data="{
+             atBottom: true,
+             checkScroll(el) {
+               if (!el) return;
+               this.atBottom = (el.scrollHeight <= el.clientHeight + 2) || (el.scrollTop + el.clientHeight >= el.scrollHeight - 4);
+             },
+             init() {
+               this.$nextTick(() => this.checkScroll(this.$refs.box));
+             }
+           }"
+           @resize.window="checkScroll($refs.box)">
+        <div class="rd-scroll-box" x-ref="box" @scroll="checkScroll($el)">
+          <table class="rd-table {% if user.role == 'viewer' %}rd-viewer{% endif %}">
+            <thead>
+              <tr>
+                <th scope="col" class="rd-col-date">Дата</th>
+                <th scope="col" class="rd-col-time">Время</th>
+                <th scope="col" class="rd-col-price">Цена</th>
+                <th scope="col" class="rd-col-status">Статус</th>
+                {% if user.role != 'viewer' %}<th scope="col" class="rd-col-acts"><span class="sr-only">Действия</span></th>{% endif %}
+              </tr>
+            </thead>
+            <tbody>
+              {% for d in departures %}
+              <tr {% if user.role != 'viewer' %}tabindex="0" data-row-href="{% url 'departure_edit' d.pk %}"{% endif %}>
+                <td class="rd-col-date">
+                  <span class="rd-date">{{ d.local_dt|date:"d.m.Y" }}</span><span class="rd-weekday">· {{ d.local_dt|date:"D" }}</span>
+                </td>
+                <td class="rd-col-time"><span class="rd-time">{{ d.local_dt|date:"H:i" }}</span></td>
+                <td class="rd-col-price"><span class="rd-price">{{ d.price_kzt|format_kzt }} <span class="rd-curr">₸</span></span></td>
+                <td class="rd-col-status">
+                  <span class="st st-{{ d.status }}">{{ d.get_status_display }}</span>
+                </td>
+                {% if user.role != 'viewer' %}
+                <td class="rd-col-acts">
+                  <a class="rd-edit-link" href="{% url 'departure_edit' d.pk %}">Изменить <i data-lucide="chevron-right" aria-hidden="true"></i></a>
+                </td>
+                {% endif %}
+              </tr>
+              {% empty %}
+              <tr><td colspan="{% if user.role != 'viewer' %}5{% else %}4{% endif %}" class="empty-cell">Вылетов нет.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="rd-fade" :class="{ 'is-hidden': atBottom }" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}
