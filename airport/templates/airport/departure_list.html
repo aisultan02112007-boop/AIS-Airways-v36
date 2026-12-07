@@ -2,50 +2,72 @@
 {% load static airline_tags %}
 {% block title %}Вылеты{% endblock %}
 {% block content %}
-<div>
+<div x-data="{
+  q: '{{ q|escapejs }}',
+  open: false,
+  status: '{{ status_filter|escapejs }}',
+  sort: '{{ sort|escapejs }}',
+  _filterTimer: null,
+  statusLabels: {
+    'all': 'Все',
+    'scheduled': 'По расписанию',
+    'delayed': 'Задержан',
+    'cancelled': 'Отменён',
+    'departed': 'Вылетел'
+  },
+  sortLabels: {
+    'time': 'По времени',
+    'number': 'По номеру',
+    'price': 'По цене',
+    'status': 'По статусу'
+  },
+  items: [
+    {% for d in page %}
+    {
+      time: '{{ d.local_dt|date:"H:i" }}',
+      city: '{{ d.flight.destination.city|escapejs }}',
+      num: '{{ d.flight.full_number|escapejs }}',
+      airline: '{{ d.flight.airline.name|escapejs }}',
+      code: '{{ d.flight.airline.code|escapejs }}',
+      logo: '{% airline_logo_url d.flight.airline.code %}',
+      url: '{% url "flight_detail" d.flight.pk %}',
+      search: '{{ d.flight.full_number|escapejs }} {{ d.flight.airline.name|escapejs }} {{ d.flight.airline.code|escapejs }} {{ d.flight.origin.city|escapejs }} {{ d.flight.destination.city|escapejs }} {{ d.flight.origin.code|escapejs }} {{ d.flight.destination.code|escapejs }} {{ d.get_status_display|escapejs }}'.toLowerCase()
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ],
+  filtered() {
+    const s = this.q.trim().toLowerCase();
+    if (!s) return this.items.slice(0, 8);
+    return this.items.filter(i => i.search.includes(s)).slice(0, 10);
+  },
+  scheduleServerFilter() {
+    clearTimeout(this._filterTimer);
+    this._filterTimer = setTimeout(() => this.applyFilters(), 300);
+  },
+  applyFilters() {
+    const params = new URLSearchParams();
+    if (this.status && this.status !== 'all') params.set('status', this.status);
+    if (this.sort && this.sort !== 'time') params.set('sort', this.sort);
+    if (this.q && this.q.trim()) params.set('q', this.q.trim());
+    const qs = params.toString();
+    const url = '{% url "departures" %}' + (qs ? '?' + qs : '');
+    const bc = document.getElementById('board-container');
+    if (bc) {
+      bc.setAttribute('hx-get', url);
+    }
+    window.htmx.ajax('GET', url, {
+      target: '#board-zone-target',
+      select: '#board-swap',
+      swap: 'innerHTML'
+    }).then(() => {
+      window.history.pushState({ htmx: true }, '', url);
+    });
+  }
+}" @keydown.escape.window="open = false">
   {% url 'departure_add' as add_dep_url %}
-  {% include "airport/_hero_board.html" with hero_reverse=False hero_tab="departures" %}
+  {% include "airport/_hero_board.html" with hero_reverse=False hero_tab="departures" has_popover=True search_placeholder="Номер рейса, город, авиакомпания" %}
 
-  <section class="board-zone"
-           aria-label="Оперативное табло вылетов"
-           x-data="{
-             query: '{{ q|escapejs }}',
-             status: '{{ status_filter|escapejs }}',
-             sort: '{{ sort|escapejs }}',
-             statusLabels: {
-               'all': 'Все',
-               'scheduled': 'По расписанию',
-               'delayed': 'Задержан',
-               'cancelled': 'Отменён',
-               'departed': 'Вылетел'
-             },
-             sortLabels: {
-               'time': 'По времени',
-               'number': 'По номеру',
-               'price': 'По цене',
-               'status': 'По статусу'
-             },
-             applyFilters() {
-               const params = new URLSearchParams();
-               if (this.status && this.status !== 'all') params.set('status', this.status);
-               if (this.sort && this.sort !== 'time') params.set('sort', this.sort);
-               if (this.query && this.query.trim()) params.set('q', this.query.trim());
-               const qs = params.toString();
-               const url = '{% url "departures" %}' + (qs ? '?' + qs : '');
-               const bc = document.getElementById('board-container');
-               if (bc) {
-                 bc.setAttribute('hx-get', url);
-                 window.htmx.process(bc);
-               }
-               window.htmx.ajax('GET', url, {
-                 target: '#board-zone-target',
-                 select: '#board-swap',
-                 swap: 'innerHTML'
-               }).then(() => {
-                 window.history.pushState({ htmx: true }, '', url);
-               });
-             }
-           }">
+  <section class="board-zone" aria-label="Оперативное табло вылетов">
     <div id="board-container"
          hx-get="{{ request.get_full_path }}"
          hx-trigger="every 30s"
@@ -61,36 +83,13 @@
           <div class="board-zone-in">
             <div class="control-bar">
               <div class="control-bar-left">
-                <div class="search-field">
-                  <i data-lucide="search" class="search-field-icon" aria-hidden="true"></i>
-                  <input type="search"
-                         name="q"
-                         data-live-filter
-                         x-model="query"
-                         @input.debounce.300ms="applyFilters()"
-                         @search="applyFilters()"
-                         placeholder="Номер рейса, город или авиакомпания..."
-                         aria-label="Поиск по вылетам">
-                  <button type="button"
-                          class="search-clear-btn"
-                          x-show="query"
-                          x-cloak
-                          @click="query = ''; applyFilters(); $el.previousElementSibling.focus()"
-                          aria-label="Очистить поиск">
-                    <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
-                  </button>
-                </div>
-              </div>
-
-              <div class="control-bar-right">
-                {# Click-dropdown: Статус #}
+                {# Прозрачный click-dropdown: Статус #}
                 <div class="dd-wrap"
                      x-data="{ open: false }"
                      @click.outside="open = false"
                      @keydown.escape.window="open = false">
                   <button type="button"
                           class="dd-trigger"
-                          :class="{ 'is-active': status !== 'all' || open }"
                           @click="open = !open"
                           :aria-expanded="open"
                           aria-haspopup="menu">
@@ -146,14 +145,13 @@
                   </div>
                 </div>
 
-                {# Click-dropdown: Сортировка #}
+                {# Прозрачный click-dropdown: Сортировка #}
                 <div class="dd-wrap"
                      x-data="{ open: false }"
                      @click.outside="open = false"
                      @keydown.escape.window="open = false">
                   <button type="button"
                           class="dd-trigger"
-                          :class="{ 'is-active': sort !== 'time' || open }"
                           @click="open = !open"
                           :aria-expanded="open"
                           aria-haspopup="menu">
@@ -200,7 +198,9 @@
                     </a>
                   </div>
                 </div>
+              </div>
 
+              <div class="control-bar-right">
                 {% if user.role != 'viewer' %}
                 <a class="btn primary" href="{{ add_dep_url }}"><i data-lucide="plus" aria-hidden="true"></i> Добавить вылет</a>
                 {% endif %}

@@ -1,15 +1,19 @@
-# Handoff — Stage 1 & Stage 2 Complete (AIS Airways Flughafen Zürich Design System)
+# Handoff — v57 Rollback & Frameless White Canvas Controls (AIS Airways)
 
-**Status:** Stage 1 tweaks & Stage 2 complete and verified (`13/13` Django tests passing, static QA checks passed).
+**Status:** Complete and verified.
 
-## Modified Files
-- `airport/views.py`: Added live `?q=` search across `flight_list`, `departure_list`, and `references`; added elided `page_range` / `ellipsis` and clean querystring helpers (`query_no_sort`, `query_no_status`, `query_no_active`).
-- `airport/static/css/style.css` (`?v=56`): Updated `--corridor: 1220px` and `.nav-links a` (`17px`, weight `500`); added `--border-row`, WCAG 2.1 AA rectangular badge tokens (`--status-ok-*`, `--status-info-*`, `--status-delayed-*`, `--status-cancelled-*`, `--status-muted-*`), `.control-bar`, `.search-field`, `.dd-wrap` / `.dd-trigger` / `.dd-panel` / `.dd-item`, `.htmx-progress-track`, borderless `32×24` airline logo slot + `28×28` fallback, `.board-pagination`, and `.empty-state`.
-- `airport/templates/airport/base.html`: Bumped `style.css?v=56`; ensured HTMX `afterSwap` re-initializes icons for `#references-results`.
-- `airport/templates/airport/_hero_board.html`: Removed `.terminal-sign-count` and duplicate hero search bar.
-- `airport/templates/airport/_board.html`, `_board_pagination.html`, `_pager.html`: Pure rectangular `.st` badges (zero dots/icons), `inline-flex` logo fallbacks, elided pagination with `Показано start–end из total`, and centered `.empty-state` without empty table headers.
-- `airport/templates/airport/departure_list.html`, `flight_list.html`, `references.html`, `search.html`, `users.html`, `flight_detail.html`: Replaced flat filter pills with Alpine+HTMX ARIA click-dropdowns and `40px` live search, stripped all numeric counters from filters/tabs/titles, unified Segmented Control (`40px`) on `/references/`, and unified rectangular status badges across every page.
-
-## Verification Status
-- `$env:USE_SQLITE='1'; python manage.py test`: **13/13 passed (`OK`)**.
-- Static QA gate (`qa_stage2.py`): zero `font-mono` / `--mono`, zero `rgba(0,0,0,...)`, zero numeric counters in filters/tabs/titles, zero dots inside `.st` badges, `--corridor: 1220px`, `nav` `17px / 500`, `4px` status badges.
+## Summary of Changes (v57)
+- **`airport/static/css/style.css` (`?v=57` in `base.html`)**:
+  - Restored wide Zurich corridor (`--corridor: 1360px`) and generous board column proportions.
+  - Restored calm, light flight-board typography (`thead th` `13.5px` weight `400` sentence-case, `td` padding `24px 20px`, rows `94px`, times `27px` weight `400`, destinations `23px`/`22px` weight `500`, flight numbers & prices `18px` weight `400`, left-aligned prices).
+  - Stripped gray control-bar background wash and top/bottom borders (`.board-sticky-bar`, `.control-bar-inline`, `.toolbar` sit directly on `#FFFFFF`).
+  - Made click-dropdown triggers (`.dd-trigger`) completely transparent and frameless in rest state (`background: transparent; border: none; box-shadow: none`), with subtle `var(--bg-surface-soft)` (`#F7F7FB`) fill only on `:hover` / `[aria-expanded="true"]`, `#55618C` prefix, `#0A0A82` weight `500` value, `#868FB0` chevron, and clean popover `.dd-panel`.
+  - De-boxed `.sliding-tabs` and `.code-pill` on `#FFFFFF`.
+  - Preserved strict rectangular `.st` status badges (`border-radius: 4px`, WCAG 2.1 AA tokens) and `17px` (`500`) navbar links.
+- **`airport/templates/airport/_hero_board.html`, `departure_list.html`, `flight_list.html`**:
+  - Restored the Hero search pill (`.hero-search-pill` + `.search-popover`) with instant filtering and 300ms debounced server HTMX filtering (`?q=`), zero counters in Hero or control bar.
+  - Moved frameless `Статус:` and `Сортировка:` click-dropdowns cleanly onto the open `#FFFFFF` control bar.
+- **Airline Logos (`_board.html`, `flight_list.html`, `references.html`, `flight_detail.html`, `base.html`)**:
+  - Set `alt=""` and `decoding="async"` on airline logos (`loading="lazy"` removed) with `checkAirlineLogos()` fallback so raw `"Логотип FlyArystan"` alt text never renders in rows.
+- **`references.html`, `search.html`**:
+  - Restored `_quick_search.html` on `/references/` with frameless `.sliding-tabs` and zero counters; removed `.finder-meta` filter counter on `/search/`.

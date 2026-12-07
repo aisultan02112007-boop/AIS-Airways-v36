@@ -38,7 +38,7 @@
         <td>
           <div class="flight-cell">
             <span class="carrier-box">
-              <img src="{% airline_logo_url d.flight.airline.code %}" alt="Логотип {{ d.flight.airline.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+              <img src="{% airline_logo_url d.flight.airline.code %}" alt="" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
               <span class="carrier-fallback">{{ d.flight.airline.code }}</span>
             </span>
             <div class="flight-meta">

@@ -119,12 +119,6 @@
 
     <button type="submit" class="q-submit"><i data-lucide="search" aria-hidden="true"></i> Найти</button>
   </div>
-
-  {% if request.GET %}
-  <div class="finder-meta">
-    <span>Применено фильтров: <b class="num" x-text="filterCount">0</b></span>
-  </div>
-  {% endif %}
 </form>
 
 {% if page %}
@@ -142,7 +136,7 @@
              @click.outside="open = false"
              @keydown.escape.window="open = false">
           <button type="button"
-                  class="dd-trigger {% if sort != 'time' %}is-active{% endif %}"
+                  class="dd-trigger"
                   @click="open = !open"
                   :aria-expanded="open"
                   aria-haspopup="menu">

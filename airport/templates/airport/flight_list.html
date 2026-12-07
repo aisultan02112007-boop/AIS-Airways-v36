@@ -2,77 +2,77 @@
 {% load airline_tags %}
 {% block title %}Расписание{% endblock %}
 {% block content %}
-<div>
+<div x-data="{
+  q: '{{ q|escapejs }}',
+  open: false,
+  active: '{{ active_filter|escapejs }}',
+  sort: '{{ sort|escapejs }}',
+  _filterTimer: null,
+  statusLabels: {
+    'all': 'Все',
+    '1': 'Действующие',
+    '0': 'В архиве'
+  },
+  sortLabels: {
+    'number': 'По номеру',
+    'route': 'По маршруту',
+    'time': 'По времени'
+  },
+  items: [
+    {% for f in page %}
+    {
+      time: '{{ f.local_time|time:"H:i" }}',
+      city: '{{ f.origin.city|escapejs }} → {{ f.destination.city|escapejs }}',
+      num: '{{ f.full_number|escapejs }}',
+      airline: '{{ f.airline.name|escapejs }}',
+      code: '{{ f.airline.code|escapejs }}',
+      logo: '{% airline_logo_url f.airline.code %}',
+      url: '{% url "flight_detail" f.pk %}',
+      search: '{{ f.full_number|escapejs }} {{ f.airline.name|escapejs }} {{ f.airline.code|escapejs }} {{ f.origin.city|escapejs }} {{ f.destination.city|escapejs }} {{ f.origin.code|escapejs }} {{ f.destination.code|escapejs }} {% if f.active %}действует{% else %}в архиве{% endif %}'.toLowerCase()
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+  ],
+  filtered() {
+    const s = this.q.trim().toLowerCase();
+    if (!s) return this.items.slice(0, 8);
+    return this.items.filter(i => i.search.includes(s)).slice(0, 10);
+  },
+  scheduleServerFilter() {
+    clearTimeout(this._filterTimer);
+    this._filterTimer = setTimeout(() => this.applyFilters(), 300);
+  },
+  applyFilters() {
+    const params = new URLSearchParams();
+    if (this.active && this.active !== 'all') params.set('active', this.active);
+    if (this.sort && this.sort !== 'number') params.set('sort', this.sort);
+    if (this.q && this.q.trim()) params.set('q', this.q.trim());
+    const qs = params.toString();
+    const url = '{% url "flights" %}' + (qs ? '?' + qs : '');
+    window.htmx.ajax('GET', url, {
+      target: '#board-zone-target',
+      select: '#board-swap',
+      swap: 'innerHTML'
+    }).then(() => {
+      window.history.pushState({ htmx: true }, '', url);
+    });
+  }
+}" @keydown.escape.window="open = false">
   {% url 'flight_add' as add_fl_url %}
-  {% include "airport/_hero_board.html" with hero_reverse=True hero_tab="flights" %}
+  {% include "airport/_hero_board.html" with hero_reverse=True hero_tab="flights" has_popover=True search_placeholder="Фильтр по расписанию: номер, город, авиакомпания" %}
 
-  <section class="board-zone"
-           aria-label="Регулярное расписание рейсов"
-           x-data="{
-             query: '{{ q|escapejs }}',
-             active: '{{ active_filter|escapejs }}',
-             sort: '{{ sort|escapejs }}',
-             statusLabels: {
-               'all': 'Все',
-               '1': 'Действующие',
-               '0': 'В архиве'
-             },
-             sortLabels: {
-               'number': 'По номеру',
-               'route': 'По маршруту',
-               'time': 'По времени'
-             },
-             applyFilters() {
-               const params = new URLSearchParams();
-               if (this.active && this.active !== 'all') params.set('active', this.active);
-               if (this.sort && this.sort !== 'number') params.set('sort', this.sort);
-               if (this.query && this.query.trim()) params.set('q', this.query.trim());
-               const qs = params.toString();
-               const url = '{% url "flights" %}' + (qs ? '?' + qs : '');
-               window.htmx.ajax('GET', url, {
-                 target: '#board-zone-target',
-                 select: '#board-swap',
-                 swap: 'innerHTML'
-               }).then(() => {
-                 window.history.pushState({ htmx: true }, '', url);
-               });
-             }
-           }">
+  <section class="board-zone" aria-label="Регулярное расписание рейсов">
     <div class="sticky-sentinel" data-sticky-sentinel aria-hidden="true"></div>
     <div class="board-sticky-bar">
       <div class="board-zone-in">
         <div class="control-bar">
           <div class="control-bar-left">
-            <div class="search-field">
-              <i data-lucide="search" class="search-field-icon" aria-hidden="true"></i>
-              <input type="search"
-                     name="q"
-                     data-live-filter
-                     x-model="query"
-                     @input.debounce.300ms="applyFilters()"
-                     @search="applyFilters()"
-                     placeholder="Номер рейса, город или авиакомпания..."
-                     aria-label="Поиск по расписанию">
-              <button type="button"
-                      class="search-clear-btn"
-                      x-show="query"
-                      x-cloak
-                      @click="query = ''; applyFilters(); $el.previousElementSibling.focus()"
-                      aria-label="Очистить поиск">
-                <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
-              </button>
-            </div>
-          </div>
-
-          <div class="control-bar-right">
-            {# Click-dropdown: Статус #}
+            {# Прозрачный click-dropdown: Статус #}
             <div class="dd-wrap"
                  x-data="{ open: false }"
                  @click.outside="open = false"
                  @keydown.escape.window="open = false">
               <button type="button"
                       class="dd-trigger"
-                      :class="{ 'is-active': active !== 'all' || open }"
                       @click="open = !open"
                       :aria-expanded="open"
                       aria-haspopup="menu">
@@ -112,14 +112,13 @@
               </div>
             </div>
 
-            {# Click-dropdown: Сортировка #}
+            {# Прозрачный click-dropdown: Сортировка #}
             <div class="dd-wrap"
                  x-data="{ open: false }"
                  @click.outside="open = false"
                  @keydown.escape.window="open = false">
               <button type="button"
                       class="dd-trigger"
-                      :class="{ 'is-active': sort !== 'number' || open }"
                       @click="open = !open"
                       :aria-expanded="open"
                       aria-haspopup="menu">
@@ -158,7 +157,9 @@
                 </a>
               </div>
             </div>
+          </div>
 
+          <div class="control-bar-right">
             {% if user.role != 'viewer' %}
             <a class="btn primary" href="{{ add_fl_url }}"><i data-lucide="plus" aria-hidden="true"></i> Добавить рейс</a>
             {% endif %}
@@ -201,7 +202,7 @@
                     <td class="col-flight">
                       <div class="flight-cell">
                         <span class="carrier-box">
-                          <img src="{% airline_logo_url f.airline.code %}" alt="Логотип {{ f.airline.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+                          <img src="{% airline_logo_url f.airline.code %}" alt="" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
                           <span class="carrier-fallback">{{ f.airline.code }}</span>
                         </span>
                         <div class="flight-meta">

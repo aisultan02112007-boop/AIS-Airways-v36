@@ -11,7 +11,7 @@
   <header class="fc-head">
     <div class="fc-carrier">
       <span class="carrier-box">
-        <img src="{% airline_logo_url flight.airline.code %}" alt="Логотип {{ flight.airline.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
+        <img src="{% airline_logo_url flight.airline.code %}" alt="" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
         <span class="carrier-fallback">{{ flight.airline.code }}</span>
       </span>
       <div>

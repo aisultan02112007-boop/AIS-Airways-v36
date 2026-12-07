@@ -1,6 +1,6 @@
-/* AIS Airways · Система дизайн-токенов и базовых стилей (v56 — Stage 1 Tweaks + Stage 2 Full UI System) */
+/* AIS Airways · Система дизайн-токенов и базовых стилей (v57 — Zurich 1360px + Open White Controls) */
 :root{
-  --corridor:1220px;
+  --corridor:1360px;
   --sticky-bar-h:66px;
 
   /* 1. Поверхности (60% открытый белый воздух) */
@@ -487,7 +487,7 @@ form.inline{display:inline;margin:0}
 .big-tab.active{color:var(--brand)}
 .big-tab.active::after{background:var(--brand)}
 
-/* Открытая воздушная зона табло на едином белом листе --bg-canvas + полоса управления --bg-control-wash */
+/* Открытая воздушная зона табло на едином белом листе --bg-canvas (без серой полосы и рамок) */
 .board-zone{
   width:100vw;margin-left:calc(50% - 50vw);
   margin-bottom:-68px;padding:0 0 68px;
@@ -501,9 +501,9 @@ form.inline{display:inline;margin:0}
 .sticky-sentinel{height:1px;width:100%;pointer-events:none}
 .board-sticky-bar{
   position:sticky;top:0;z-index:38;
-  background:var(--bg-control-wash);
-  border-top:1px solid var(--border-subtle);
-  border-bottom:1px solid var(--border-subtle);
+  background:var(--bg-canvas);
+  border-top:0;
+  border-bottom:0;
   box-shadow:none;
   margin-bottom:0;
   transition:box-shadow var(--dur-3) var(--ease);
@@ -512,16 +512,17 @@ form.inline{display:inline;margin:0}
   background:var(--bg-canvas);
   box-shadow:var(--shadow-sticky);
 }
-/* Единая полоса управления: слева поиск/сегменты, справа click-dropdown + CTA */
+/* Единая открытая полоса управления на #FFFFFF: слева click-dropdowns/сегменты, справа CTA/поиск */
 .control-bar{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
-  padding:12px 0;
+  padding:14px 0;
+  background:transparent;
 }
-.control-bar-inline{margin-bottom:24px;padding:4px 0 18px;border-bottom:1px solid var(--border-subtle)}
+.control-bar-inline{margin-bottom:18px;padding:4px 0 8px;border-bottom:0}
 .control-bar-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:1 1 300px;min-width:0}
-.control-bar-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
-.control-bar .btn{height:40px;padding:0 16px;font-size:13.5px;border-radius:8px;font-weight:500}
-.control-bar .btn.primary{box-shadow:var(--shadow-dd-trigger)}
+.control-bar-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+.control-bar .btn{height:42px;padding:0 20px;font-size:15px;border-radius:999px;font-weight:500}
+.control-bar .btn.primary{box-shadow:var(--shadow-pill)}
 
 /* Единый поиск (40px, #F7F7FB в покое -> #FFFFFF + #1415FA + glow в фокусе) */
 .search-field{
@@ -548,34 +549,35 @@ form.inline{display:inline;margin:0}
 }
 .search-clear-btn:hover{background:var(--border-row);color:var(--text-primary)}
 
-/* Компактные ARIA click-dropdown селекторы (Статус / Сортировка) */
+/* Прозрачные открытые ARIA click-dropdown триггеры без рамок, фоновых коробок и теней */
 .dd-wrap{position:relative;display:inline-flex}
 .dd-trigger{
-  display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:8px;
-  background:var(--bg-canvas);border:1px solid var(--border-subtle);box-shadow:var(--shadow-dd-trigger);
-  cursor:pointer;font-family:var(--font-sans);font-size:13px;line-height:1;color:var(--text-primary);
-  transition:background-color var(--dur-2) var(--ease),border-color var(--dur-2) var(--ease),box-shadow var(--dur-2) var(--ease);
+  display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 12px;border-radius:6px;
+  background:transparent;border:none;box-shadow:none;
+  cursor:pointer;font-family:var(--font-sans);font-size:15px;font-weight:400;line-height:1;color:var(--text-primary);
+  transition:background-color var(--dur-2) var(--ease);
 }
-.dd-trigger:hover{background:var(--bg-surface-soft);border-color:var(--border-control)}
-.dd-trigger.is-active,.dd-trigger[aria-expanded="true"]{
-  background:var(--bg-surface-soft);border-color:var(--accent-brand);
+.dd-trigger:hover,
+.dd-trigger[aria-expanded="true"]{
+  background:var(--bg-surface-soft);border:none;box-shadow:none;
 }
 .dd-prefix{color:var(--text-secondary);font-weight:400}
-.dd-value{color:var(--text-primary);font-weight:600}
-.dd-chevron{width:14px;height:14px;color:var(--border-control);flex-shrink:0;transition:transform var(--dur-2) var(--ease)}
+.dd-value{color:var(--text-primary);font-weight:500}
+.dd-chevron{width:15px;height:15px;color:var(--border-control);flex-shrink:0;transition:transform var(--dur-2) var(--ease),color var(--dur-2) var(--ease)}
 .dd-chevron.is-open{transform:rotate(180deg);color:var(--accent-brand)}
 .dd-panel{
-  position:absolute;top:100%;right:0;margin-top:8px;min-width:204px;padding:5px;border-radius:10px;
-  background:var(--bg-canvas);border:1px solid hsl(var(--shadow-color) / 0.10);
+  position:absolute;top:100%;left:0;right:auto;margin-top:8px;min-width:204px;padding:5px;border-radius:10px;
+  background:var(--bg-canvas);border:0;
   box-shadow:var(--shadow-dd-panel);z-index:65;
 }
+.control-bar-right .dd-panel{left:auto;right:0}
 .dd-item{
   display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;
-  padding:8px 12px;border-radius:6px;font-size:13px;font-weight:400;color:var(--text-primary);
+  padding:8px 12px;border-radius:6px;font-size:14px;font-weight:400;color:var(--text-primary);
   text-decoration:none;transition:background-color var(--dur-2) var(--ease);
 }
 .dd-item:hover{background:var(--bg-surface-soft);color:var(--text-primary);text-decoration:none}
-.dd-item.is-selected{background:var(--bg-surface-soft);font-weight:600;color:var(--text-primary)}
+.dd-item.is-selected{background:var(--bg-surface-soft);font-weight:500;color:var(--text-primary)}
 .dd-check{width:15px;height:15px;color:var(--accent-brand);flex-shrink:0}
 
 /* Тонкая линия прогресса HTMX сверху над таблицей + мягкое снижение прозрачности tbody */
@@ -595,33 +597,32 @@ form.inline{display:inline;margin:0}
 .board-frame{background:var(--bg-canvas);border:0;border-radius:0;box-shadow:none}
 .board-frame .scroll{background:var(--bg-canvas);border:0;border-radius:0;box-shadow:none}
 
-/* Segmented Control (исключительно для равнозначных вкладок, без счётчиков, 40px) */
+/* Открытые переключатели вкладок на #FFFFFF без внешней коробки и рамки */
 .sliding-tabs{
-  position:relative;display:inline-flex;align-items:center;height:40px;
-  padding:4px;border-radius:999px;background:var(--bg-surface-soft);
-  border:1px solid hsl(var(--shadow-color) / 0.10);
+  position:relative;display:inline-flex;align-items:center;gap:4px;height:38px;
+  padding:0;border-radius:6px;background:transparent;border:0;
   touch-action:none;user-select:none;
 }
 .sliding-thumb{
-  position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;background:var(--bg-canvas);
-  box-shadow:var(--shadow-pill);
+  position:absolute;top:2px;bottom:2px;left:0;border-radius:6px;background:var(--bg-surface-soft);
+  box-shadow:none;
   transition:transform 0.24s var(--ease),width 0.24s var(--ease);
   pointer-events:none;z-index:0;
 }
 .sliding-tabs.is-dragging .sliding-thumb{transition:none}
 .sliding-tab{
-  position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:32px;
-  padding:0 16px;border-radius:999px;border:0;background:transparent;
-  font-size:13.5px;font-weight:500;color:var(--text-secondary);cursor:pointer;text-decoration:none;
+  position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;
+  padding:0 14px;border-radius:6px;border:0;background:transparent;
+  font-size:15px;font-weight:400;color:var(--text-secondary);cursor:pointer;text-decoration:none;
   transition:color var(--dur-2) var(--ease);
 }
 .sliding-tab:hover{color:var(--text-primary);background:transparent}
-.sliding-tab.active{color:var(--text-primary);font-weight:600}
+.sliding-tab.active{color:var(--text-primary);font-weight:500}
 
 /* Панель инструментов */
 .toolbar{
   display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px 16px;
-  margin-bottom:20px;padding:4px 0 16px;border-bottom:1px solid var(--line);
+  margin-bottom:18px;padding:4px 0 8px;border-bottom:0;
 }
 .toolbar-left{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
 .toolbar-sep{width:1px;height:18px;background:#ebeef3}
@@ -687,15 +688,15 @@ table.board,table.plain{
   box-shadow:none;
 }
 .plain thead th,.board thead th{
-  font-family:var(--font-sans);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;
+  font-family:var(--font-sans);font-size:13.5px;font-weight:400;text-transform:none;letter-spacing:0;
   color:var(--text-secondary);background:var(--bg-canvas);
-  text-align:left;padding:12px 16px;
+  text-align:left;padding:12px 20px;
   border:0;
   box-shadow:inset 0 -1px 0 var(--border-subtle);
   white-space:nowrap;
 }
 .plain td,.board td{
-  padding:16px;
+  padding:24px 20px;
   border-top:0;border-left:0 !important;border-right:0;border-bottom:1px solid var(--border-row);
   vertical-align:middle;background:var(--bg-canvas);
   box-shadow:none;
@@ -715,79 +716,79 @@ table.board,table.plain{
   .plain tbody tr:not(.empty-filter-row) td:last-child,
   .board tbody tr:not(.day):not(.empty-filter-row) td:last-child{border-radius:0 8px 8px 0}
 }
-.plain tr.dim td{opacity:.58}
+.plain tr.dim td{opacity:.54}
 
-/* Свободные пропорции колонок внутри 1220px коридора */
-.board .col-time{width:122px}
+/* Свободные пропорции колонок на открытом листе 1360px */
+.board .col-time{width:136px}
 .board .col-dest{width:31%}
-.board .col-flight{width:26%}
-.board .col-price{width:136px;text-align:right}
-.board .col-status{width:154px}
-.board .col-acts{width:122px}
+.board .col-flight{width:25%}
+.board .col-price{width:152px}
+.board .col-status{width:170px}
+.board .col-acts{width:134px}
 
-.schedule-table .col-time{width:110px}
+.schedule-table .col-time{width:126px}
 .schedule-table .col-route{width:29%}
-.schedule-table .col-flight{width:23%}
-.schedule-table .col-days{width:214px}
-.schedule-table .col-stops{width:84px;text-align:center}
-.schedule-table .col-status{width:144px}
-.schedule-table .col-acts{width:162px}
+.schedule-table .col-flight{width:22%}
+.schedule-table .col-days{width:224px}
+.schedule-table .col-stops{width:82px;text-align:center}
+.schedule-table .col-status{width:146px}
+.schedule-table .col-acts{width:174px}
 
-/* Типографика и иерархия: Inter + tabular-nums + ss04; время не жирное (500); город 600 */
+/* Типографика: Inter + tabular-nums + ss04; лёгкие спокойные начертания (без жирности) */
 .num{
-  font-family:var(--font-sans);font-weight:400;font-size:14.5px;
+  font-family:var(--font-sans);font-weight:400;font-size:17.5px;
   font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;
   white-space:nowrap;color:var(--text-primary);
 }
 .flight-time-main{
-  font-family:var(--font-sans);font-size:15px;font-weight:500;line-height:1.2;letter-spacing:-0.01em;
+  font-family:var(--font-sans);font-size:27px;font-weight:400;line-height:1.15;letter-spacing:-0.02em;
   color:var(--text-primary);white-space:nowrap;
   font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;
 }
-.route-city-main{font-size:15px;font-weight:600;line-height:1.25;color:var(--text-primary);letter-spacing:-0.01em;transition:color var(--dur-2) var(--ease)}
+.route-city-main{font-size:22px;font-weight:500;line-height:1.22;color:var(--text-primary);letter-spacing:-0.018em;transition:color var(--dur-2) var(--ease)}
 .route-arrow{font-weight:400;color:var(--text-secondary);margin:0 4px}
 .route-sub{
-  display:block;margin-top:3px;font-family:var(--font-sans);font-size:13px;line-height:1.35;
+  display:block;margin-top:4px;font-family:var(--font-sans);font-size:14px;line-height:1.35;
   color:var(--text-secondary);font-weight:400;letter-spacing:0.005em;
   font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;
   font-variant-ligatures:no-common-ligatures;
 }
 
-.flight-cell{display:flex;align-items:center;gap:12px}
+.flight-cell{display:flex;align-items:center;gap:14px}
 .flight-meta{display:flex;flex-direction:column;justify-content:center;gap:2px}
-/* Компактный слот логотипа 32x24 без коробок/рамок; fallback-код 28x28 с #F7F7FB и #D9DCE7 */
+/* Открытый слот логотипа без коробок/рамок; fallback-код на случай недоступного внешнего SVG */
 .carrier-box{
-  display:inline-flex;align-items:center;justify-content:center;width:32px;height:24px;
-  border-radius:0;flex-shrink:0;background:transparent;border:0;padding:0;
+  display:inline-flex;align-items:center;justify-content:center;width:52px;height:34px;
+  border-radius:0;flex-shrink:0;background:transparent;border:0;padding:2px;overflow:hidden;
 }
 .carrier-box img{width:100%;height:100%;object-fit:contain;display:block}
 .carrier-fallback{
-  display:none;width:28px;height:28px;border-radius:6px;
-  background:var(--bg-surface-soft);border:1px solid var(--border-subtle);
+  display:none;width:36px;height:28px;border-radius:6px;
+  background:var(--bg-surface-soft);border:0;
   align-items:center;justify-content:center;
-  font-family:var(--font-sans);font-size:11px;font-weight:600;color:var(--text-primary);
+  font-family:var(--font-sans);font-size:12px;font-weight:500;color:var(--text-primary);
   font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;
   font-variant-ligatures:no-common-ligatures;
 }
-td small,.carrier-name{display:block;color:var(--text-secondary);font-size:13px;line-height:1.3;font-weight:400}
+td small,.carrier-name{display:block;color:var(--text-secondary);font-size:13.5px;line-height:1.3;font-weight:400}
 
 /* Колонка «Дни» */
 .wd{white-space:nowrap}
 .wd-inline{text-transform:none;letter-spacing:0}
 .wd i{
-  display:inline-block;width:25px;height:24px;line-height:24px;text-align:center;
-  font:400 12px/24px var(--font-sans);font-style:normal;margin-right:2px;border-radius:4px;
+  display:inline-block;width:27px;height:26px;line-height:26px;text-align:center;
+  font:400 12.5px/26px var(--font-sans);font-style:normal;margin-right:2px;border-radius:6px;
   color:var(--border-control);border:0;background:transparent;
 }
 .wd i.on{
-  background:var(--bg-surface-soft);color:var(--text-primary);font-weight:600;
+  background:var(--bg-surface-soft);color:var(--text-primary);font-weight:500;
 }
 
 /* Второстепенные действия в строках (--text-secondary) */
 .acts{white-space:nowrap;text-align:right}
-.acts>*{margin-left:6px;font-size:13.5px;font-weight:400;vertical-align:middle}
+.acts>*{margin-left:6px;font-size:14.5px;font-weight:400;vertical-align:middle}
 .acts a:not(.row-chevron):not(.row-arrow){
-  display:inline-flex;align-items:center;padding:5px 9px;border-radius:6px;
+  display:inline-flex;align-items:center;padding:6px 10px;border-radius:6px;
   color:var(--text-secondary);font-weight:400;text-decoration:none;
   transition:background-color var(--dur-2) var(--ease),color var(--dur-2) var(--ease);
 }
@@ -798,45 +799,45 @@ td small,.carrier-name{display:block;color:var(--text-secondary);font-size:13px;
 /* Табло вылетов */
 .board{table-layout:auto}
 .board tr.day td{
-  background:var(--bg-canvas);color:var(--text-secondary);font-size:13px;font-weight:600;letter-spacing:0.01em;
-  padding:24px 16px 8px;border-bottom:1px solid var(--border-subtle);
+  background:var(--bg-canvas);color:var(--text-secondary);font-size:14.5px;font-weight:400;letter-spacing:-0.005em;
+  padding:32px 20px 10px;border-bottom:1px solid var(--border-subtle);
 }
-.board tr.day:first-child td{padding-top:16px}
-.board tbody tr:not(.day):not(.empty-filter-row){height:auto}
+.board tr.day:first-child td{padding-top:18px}
+.board tbody tr:not(.day):not(.empty-filter-row){height:94px}
 .board .time,.board .time-val{
-  font-family:var(--font-sans);font-size:15px;font-weight:500;line-height:1.2;letter-spacing:-0.01em;
+  font-family:var(--font-sans);font-size:27px;font-weight:400;line-height:1.15;letter-spacing:-0.02em;
   color:var(--text-primary);white-space:nowrap;
   font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;
 }
-.board .dest{display:block;font-size:15px;font-weight:600;line-height:1.25;letter-spacing:-0.01em;color:var(--text-primary);transition:color var(--dur-2) var(--ease)}
+.board .dest{display:block;font-size:23px;font-weight:500;line-height:1.2;letter-spacing:-0.018em;color:var(--text-primary);transition:color var(--dur-2) var(--ease)}
 .flight-num-link,.board .flight-num-link{
-  font-family:var(--font-sans);font-size:14.5px;font-weight:500;line-height:1.25;color:var(--text-primary);letter-spacing:0;text-decoration:none;
+  font-family:var(--font-sans);font-size:18px;font-weight:400;line-height:1.25;color:var(--text-primary);letter-spacing:0;text-decoration:none;
   font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;
   font-variant-ligatures:no-common-ligatures;
 }
 .flight-num-link:hover,.board .flight-num-link:hover{color:var(--accent-brand);text-decoration:underline}
 .board tr.st-cancelled .dest,.board tr.st-cancelled .time,.board tr.st-cancelled .time-val{text-decoration:line-through;opacity:.5}
-.board tr.st-departed td{opacity:.68}
+.board tr.st-departed td{opacity:.64}
 .board .price{
-  text-align:right;font-family:var(--font-sans);font-weight:400;white-space:nowrap;color:var(--text-primary);font-size:14.5px;
+  text-align:left;font-family:var(--font-sans);font-weight:400;white-space:nowrap;color:var(--text-primary);font-size:18px;
   font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;
 }
-.board .curr-sym{color:var(--text-secondary);font-weight:400;font-size:13.5px;margin-left:1px}
+.board .curr-sym{color:var(--text-secondary);font-weight:400;font-size:16px;margin-left:1px}
 
 .board tr.is-imminent td{background:var(--status-delayed-bg)}
 .imminent-tag{
-  display:none;margin-top:4px;font-family:var(--font-sans);font-size:11.5px;font-weight:500;
+  display:none;margin-top:4px;font-family:var(--font-sans);font-size:12px;font-weight:500;
   letter-spacing:.01em;color:var(--status-delayed-text);
 }
 .board tr.is-imminent .imminent-tag{display:block}
 
 .row-chevron{
-  display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:6px;
+  display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:6px;
   color:var(--text-secondary);transition:background-color var(--dur-2) var(--ease),color var(--dur-2) var(--ease),transform var(--dur-3) var(--ease);
 }
 .row-arrow{
-  display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:6px;
-  color:var(--text-secondary);font-weight:400;font-size:13.5px;text-decoration:none;
+  display:inline-flex;align-items:center;gap:4px;padding:6px 10px;border-radius:6px;
+  color:var(--text-secondary);font-weight:400;font-size:14.5px;text-decoration:none;
   transition:background-color var(--dur-2) var(--ease),color var(--dur-2) var(--ease);
 }
 .board tbody tr:hover .row-chevron,.plain tbody tr:hover .row-chevron,
@@ -851,8 +852,8 @@ td small,.carrier-name{display:block;color:var(--text-secondary);font-size:13px;
 /* Строгие прямоугольные бейджи статусов (rounded-[4px], WCAG 2.1 AA >= 4.5:1) */
 .st{
   display:inline-flex;align-items:center;justify-content:center;
-  border-radius:4px;padding:4px 10px;
-  font-size:12px;font-weight:500;line-height:1;letter-spacing:0.01em;
+  border-radius:4px;padding:5px 11px;
+  font-size:13px;font-weight:500;line-height:1;letter-spacing:0.01em;
   white-space:nowrap;height:auto;
 }
 .st-scheduled .st,.st.st-scheduled{
@@ -1105,14 +1106,14 @@ span.flatpickr-weekday{font-weight:600;color:var(--text-secondary);font-size:12p
 .dir-grid.dir-single{grid-template-columns:1fr}
 .staff-section{margin-bottom:36px}
 .log-time{color:var(--text-secondary)}
-.section-cap{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:15px;font-weight:700;color:var(--text-primary)}
+.section-cap{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:15px;font-weight:500;color:var(--text-primary)}
 .cap-count{font-family:var(--font-sans);font-size:13px;font-weight:400;color:var(--text-secondary);font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1}
 .tz-pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-sans);font-size:13.5px;color:var(--text-secondary);white-space:nowrap;font-variant-ligatures:no-common-ligatures}
 .tz-pill svg{width:14px;height:14px;color:var(--accent-brand)}
 .actor-cell{display:inline-flex;align-items:center;gap:10px}
-.who-avatar{width:27px;height:27px;border-radius:999px;background:var(--accent-brand);color:var(--bg-canvas);display:grid;place-items:center;font-size:12px;font-weight:700}
-.who-avatar.sm{width:26px;height:26px;font-size:11.5px;background:var(--bg-accent-tint);color:var(--accent-brand);border:1px solid var(--border-subtle)}
-.code-pill{display:inline-block;padding:3px 8px;border-radius:6px;background:var(--bg-surface-soft);border:1px solid var(--border-subtle);color:var(--text-primary);font-family:var(--font-sans);font-weight:600;font-size:13px;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;font-variant-ligatures:no-common-ligatures}
+.who-avatar{width:27px;height:27px;border-radius:999px;background:var(--accent-brand);color:var(--bg-canvas);display:grid;place-items:center;font-size:12px;font-weight:600}
+.who-avatar.sm{width:26px;height:26px;font-size:11.5px;background:var(--bg-accent-tint);color:var(--accent-brand);border:0}
+.code-pill{display:inline-block;padding:0;border-radius:0;background:transparent;border:0;color:var(--text-primary);font-family:var(--font-sans);font-weight:500;font-size:15.5px;white-space:nowrap;font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;font-variant-ligatures:no-common-ligatures}
 .role-pill{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:600;border:1px solid transparent}
 .role-pill.role-viewer{background:var(--off-bg);color:var(--off-fg);border-color:var(--off-bd)}
 .role-pill.role-operator{background:var(--brand-wash);color:var(--brand);border-color:rgba(20,21,250,.22)}
@@ -1295,11 +1296,11 @@ dialog.dialog .dialog-close:hover{background:var(--bg-surface-soft);color:var(--
   .board tbody tr:not(.day):not(.empty-filter-row) td:nth-child(4){grid-area:price;text-align:right}
   .board tbody tr:not(.day):not(.empty-filter-row) td:nth-child(5){grid-area:status}
   .board tbody tr:not(.day):not(.empty-filter-row) td:nth-child(6){grid-area:act;text-align:right}
-  .board .time,.board .time-val{font-size:17px}
+  .board .time,.board .time-val{font-size:21px}
   .board .tz-tag{display:none}
-  .board .dest{font-size:16px}
+  .board .dest{font-size:17px}
   .board .route-sub{font-size:12.5px}
-  .carrier-box{width:28px;height:22px}
+  .carrier-box{width:38px;height:28px}
   .board .price{font-size:15px}
   .acts>*{margin-left:0}
 }
