@@ -87,71 +87,83 @@
     {# Полноразмерный объёмный лайнер в двухконтейнерной обёртке (.plane-entrance -> .plane-float) #}
     <div class="hero-art" data-flip-plane aria-hidden="true">
       {% if hero_tab == 'flights' %}
-      {# /schedule/ («Расписание»): ровно ОДИН знак #ais-logo строго внутри киля через <clipPath>, абсолютно чистый нос #}
-      <svg class="hero-svg" viewBox="-6 24 440 256" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
+      {# /schedule/ («Расписание»): широкофюзеляжный лайнер единого флота в снижении вниз-вправо, логотип по центру киля #}
+      <svg class="hero-svg" viewBox="0 12 460 268" preserveAspectRatio="xMidYMid meet" fill="none" xmlns="http://www.w3.org/2000/svg">
         <defs>
           <clipPath id="schedule-tail-clip">
-            <path d="M57 34 L70 37 C86 68 102 98 118 118 C113 134 113 150 119 167 C96 154 80 138 74 124 L75 108 Z"/>
+            <path d="M64 26 L88 29 C114 62 134 94 154 114 C146 134 142 152 144 166 C116 154 96 140 86 124 Z"/>
           </clipPath>
         </defs>
         <g class="plane-entrance ais-plane-glide">
           <g class="plane-float ais-plane-group">
-            <path d="M295 173 L352 107 L357 110 L311 179 Z" fill="var(--bg-canvas)"/>
-            <path d="M352 107 L357 110 L311 179 L307 177 Z" fill="var(--plane-shade)"/>
-
-            <path d="M102 106 L134 82 L145 86 L116 116 Z" fill="var(--plane-shade)"/>
-            <path d="M76 119 L64 110 L67 105 L81 113 Z" fill="var(--plane-shade-deep)"/>
-
-            <path d="M118 118 C200 143 302 173 360 191 C386 199 406 220 416 244 C420 255 409 264 386 259 C314 238 205 199 119 167 C113 150 113 132 118 118 Z" fill="var(--bg-canvas)"/>
-            <path d="M116 153 C206 187 318 227 388 248 C404 253 414 250 416 244 C420 255 409 264 386 259 C314 238 205 199 119 167 Z" fill="var(--plane-shade)"/>
-
-            <path d="M57 34 L70 37 C86 68 102 98 118 118 C113 134 113 150 119 167 C96 154 80 138 74 124 L75 108 Z" fill="var(--plane-tail)"/>
-            <g clip-path="url(#schedule-tail-clip)" style="color: var(--bg-canvas);">
-              <use href="#ais-logo" x="72" y="81" width="32" height="15.6" transform="rotate(14 88 89)"/>
-            </g>
-
-            <path d="M84 123 L12 128 L22 132 L94 132 Z" fill="var(--bg-canvas)"/>
-            <path d="M12 128 L22 132 L94 132 L90 129 L22 129.5 Z" fill="var(--plane-shade)"/>
-
-            <path d="M168 178 C202 192 248 210 272 224 C254 230 205 212 168 178 Z" fill="var(--plane-shade-deep)"/>
-            <path d="M160 219 L197 221 L201 236 L176 230 Z" fill="var(--plane-window)"/>
+            {# Дальнее правое крыло и дальний турбовентиляторный двигатель #}
+            <path d="M312 166 L378 96 L384 100 L332 174 Z" fill="var(--bg-canvas)"/>
+            <path d="M378 96 L384 100 L332 174 L327 171 Z" fill="var(--plane-shade)"/>
             <g>
-              <path d="M176 228 C192 229 208 236 216 244 C222 252 218 266 207 268 C192 266 177 256 171 245 C168 238 170 230 176 228 Z" fill="var(--bg-surface-soft)"/>
-              <path d="M171 243 C184 253 198 261 212 264 C209 268 204 268 198 266 C185 261 174 252 171 243 Z" fill="var(--plane-shade-deep)"/>
-              <ellipse cx="209" cy="254.5" rx="9.8" ry="13.2" transform="rotate(16 209 254.5)" fill="var(--bg-surface-soft)"/>
-              <ellipse cx="209.2" cy="254.6" rx="7.6" ry="10.6" transform="rotate(16 209.2 254.6)" fill="#475280"/>
+              <path d="M340 144 C350 135 368 136 376 146 C380 153 375 162 365 164 C352 165 342 158 340 149 Z" fill="var(--bg-surface-soft)"/>
+              <ellipse cx="366" cy="149.5" rx="7.5" ry="9.5" transform="rotate(14 366 149.5)" fill="#475280"/>
+              <circle cx="367" cy="149.5" r="1.2" fill="var(--bg-canvas)"/>
             </g>
 
-            <path d="M194 189 L4 226 L19 231 L254 211 Z" fill="var(--bg-canvas)"/>
-            <path d="M4 226 L19 231 L254 211 L246 207 L19 227 Z" fill="var(--plane-shade-deep)"/>
+            {# Дальний горизонтальный стабилизатор и хвостовой конус #}
+            <path d="M128 100 L166 72 L177 77 L142 110 Z" fill="var(--plane-shade)"/>
+            <path d="M91 124 L76 113 L79 108 L96 118 Z" fill="var(--plane-shade-deep)"/>
 
+            {# Широкий объёмный фюзеляж и плавная тень брюшка (нос и корпус абсолютно чистые) #}
+            <path d="M150 114 C232 138 328 168 390 189 C418 199 434 218 436 237 C437 251 421 262 394 258 C316 242 214 206 142 166 C137 148 140 128 150 114 Z" fill="var(--bg-canvas)"/>
+            <path d="M142 152 C222 192 324 230 396 247 C416 251 430 247 436 237 C437 251 421 262 394 258 C316 242 214 206 142 166 Z" fill="var(--plane-shade)"/>
+            <path d="M194 179 C232 195 276 214 300 229 C280 237 230 218 194 179 Z" fill="var(--plane-shade-deep)"/>
+
+            {# Хвостовой киль #0A0A82 и миниатюрный логотип #ais-logo строго по центру верхней/средней трети #}
+            <path d="M64 26 L88 29 C114 62 134 94 154 114 C146 134 142 152 144 166 C116 154 96 140 86 124 Z" fill="var(--plane-tail)"/>
+            <g clip-path="url(#schedule-tail-clip)" style="color: var(--bg-canvas);">
+              <use href="#ais-logo" x="87.5" y="70.6" width="22" height="10.8" transform="rotate(16 98.5 76)"/>
+            </g>
+
+            {# Ближний левый стабилизатор #}
+            <path d="M98 122 L20 130 L32 135 L108 133 Z" fill="var(--bg-canvas)"/>
+            <path d="M20 130 L32 135 L108 133 L103 129 L32 131.5 Z" fill="var(--plane-shade)"/>
+
+            {# Крупная турбина ближнего крыла (#475280) и пилон #}
+            <path d="M182 214 L224 217 L228 235 L199 227 Z" fill="var(--plane-window)"/>
+            <g>
+              <path d="M194 221 C214 220 236 229 246 241 C254 252 249 269 235 271 C215 269 197 256 189 242 C185 232 188 223 194 221 Z" fill="var(--bg-surface-soft)"/>
+              <path d="M189 240 C205 253 224 263 241 267 C237 271 231 271 224 269 C207 263 193 251 189 240 Z" fill="var(--plane-shade-deep)"/>
+              <ellipse cx="236" cy="253" rx="12.5" ry="16" transform="rotate(17 236 253)" fill="var(--bg-surface-soft)"/>
+              <ellipse cx="236.2" cy="253.2" rx="9.8" ry="12.8" transform="rotate(17 236.2 253.2)" fill="#475280"/>
+              <circle cx="234.5" cy="253.8" r="1.4" fill="var(--bg-canvas)"/>
+            </g>
+
+            {# Ближнее стреловидное крыло (полностью ниже хвоста) #}
+            <path d="M218 189 L16 226 L32 232 L276 213 Z" fill="var(--bg-canvas)"/>
+            <path d="M16 226 L32 232 L276 213 L268 209 L32 227.5 Z" fill="var(--plane-shade-deep)"/>
+
+            {# Остекление кабины пилотов (#475280) #}
             <g fill="#475280">
-              <path d="M355 226 L365 222 L364 228 L356 227.5 Z"/>
-              <path d="M367 222.5 L376 223.5 L375 229.5 L366 228.5 Z"/>
-              <path d="M378 223.5 L392 222 L393 229 L377 229.5 Z"/>
-              <path d="M394 221 L396 215.5 L401 222 L396.5 227.5 Z"/>
+              <path d="M376 210 L386 205 L385 212 L377 212 Z"/>
+              <path d="M388 205 L398 206 L397 213.5 L387.5 212 Z"/>
+              <path d="M400 206.5 L414 206.5 L415 215 L399.5 213.5 Z"/>
+              <path d="M416 206.5 L421 202.5 L426 211 L418 215 Z"/>
             </g>
 
+            {# Перспективный ряд иллюминаторов (#7D88B2) #}
             <g fill="#7D88B2">
-              <ellipse cx="136.2" cy="154.0" rx="1.45" ry="2.5" transform="rotate(16 136.2 154.0)"/>
-              <ellipse cx="146.0" cy="157.3" rx="1.45" ry="2.5" transform="rotate(16 146.0 157.3)"/>
-              <ellipse cx="155.8" cy="160.7" rx="1.45" ry="2.5" transform="rotate(16 155.8 160.7)"/>
-              <ellipse cx="165.6" cy="164.0" rx="1.45" ry="2.5" transform="rotate(16 165.6 164.0)"/>
-              <ellipse cx="175.4" cy="167.3" rx="1.45" ry="2.5" transform="rotate(16 175.4 167.3)"/>
-              <ellipse cx="185.2" cy="170.7" rx="1.45" ry="2.5" transform="rotate(16 185.2 170.7)"/>
-              <ellipse cx="195.0" cy="174.0" rx="1.45" ry="2.5" transform="rotate(16 195.0 174.0)"/>
-              <ellipse cx="204.8" cy="177.3" rx="1.45" ry="2.5" transform="rotate(16 204.8 177.3)"/>
-              <ellipse cx="214.6" cy="180.7" rx="1.45" ry="2.5" transform="rotate(16 214.6 180.7)"/>
-              <ellipse cx="224.4" cy="184.0" rx="1.45" ry="2.5" transform="rotate(16 224.4 184.0)"/>
-              <ellipse cx="234.1" cy="187.3" rx="1.45" ry="2.5" transform="rotate(16 234.1 187.3)"/>
-              <ellipse cx="243.9" cy="190.7" rx="1.45" ry="2.5" transform="rotate(16 243.9 190.7)"/>
-              <ellipse cx="253.7" cy="194.0" rx="1.45" ry="2.5" transform="rotate(16 253.7 194.0)"/>
-              <ellipse cx="263.5" cy="197.3" rx="1.45" ry="2.5" transform="rotate(16 263.5 197.3)"/>
-              <ellipse cx="273.3" cy="200.7" rx="1.45" ry="2.5" transform="rotate(16 273.3 200.7)"/>
-              <ellipse cx="283.1" cy="204.0" rx="1.45" ry="2.5" transform="rotate(16 283.1 204.0)"/>
-              <ellipse cx="292.9" cy="207.3" rx="1.45" ry="2.5" transform="rotate(16 292.9 207.3)"/>
-              <ellipse cx="302.7" cy="210.7" rx="1.45" ry="2.5" transform="rotate(16 302.7 210.7)"/>
-              <ellipse cx="312.5" cy="214.0" rx="1.45" ry="2.5" transform="rotate(16 312.5 214.0)"/>
+              <ellipse cx="168.0" cy="148.5" rx="1.6" ry="2.7" transform="rotate(17 168.0 148.5)"/>
+              <ellipse cx="179.5" cy="152.2" rx="1.6" ry="2.7" transform="rotate(17 179.5 152.2)"/>
+              <ellipse cx="191.0" cy="155.9" rx="1.6" ry="2.7" transform="rotate(17 191.0 155.9)"/>
+              <ellipse cx="202.5" cy="159.6" rx="1.6" ry="2.7" transform="rotate(17 202.5 159.6)"/>
+              <ellipse cx="214.0" cy="163.3" rx="1.6" ry="2.7" transform="rotate(17 214.0 163.3)"/>
+              <ellipse cx="225.5" cy="167.0" rx="1.6" ry="2.7" transform="rotate(17 225.5 167.0)"/>
+              <ellipse cx="237.0" cy="170.7" rx="1.6" ry="2.7" transform="rotate(17 237.0 170.7)"/>
+              <ellipse cx="248.5" cy="174.4" rx="1.6" ry="2.7" transform="rotate(17 248.5 174.4)"/>
+              <ellipse cx="260.0" cy="178.1" rx="1.6" ry="2.7" transform="rotate(17 260.0 178.1)"/>
+              <ellipse cx="271.5" cy="181.8" rx="1.6" ry="2.7" transform="rotate(17 271.5 181.8)"/>
+              <ellipse cx="283.0" cy="185.5" rx="1.6" ry="2.7" transform="rotate(17 283.0 185.5)"/>
+              <ellipse cx="294.5" cy="189.2" rx="1.6" ry="2.7" transform="rotate(17 294.5 189.2)"/>
+              <ellipse cx="306.0" cy="192.9" rx="1.6" ry="2.7" transform="rotate(17 306.0 192.9)"/>
+              <ellipse cx="317.5" cy="196.6" rx="1.6" ry="2.7" transform="rotate(17 317.5 196.6)"/>
+              <ellipse cx="329.0" cy="200.3" rx="1.6" ry="2.7" transform="rotate(17 329.0 200.3)"/>
+              <ellipse cx="340.5" cy="204.0" rx="1.6" ry="2.7" transform="rotate(17 340.5 204.0)"/>
             </g>
           </g>
         </g>
