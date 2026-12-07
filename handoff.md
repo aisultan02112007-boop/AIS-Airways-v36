@@ -1,19 +1,12 @@
-# Handoff — v57 Rollback & Frameless White Canvas Controls (AIS Airways)
+# Handoff — v58 Swiss Minimalism: /search/, /references/ & Animated Header Search
 
-**Status:** Complete and verified.
+**Status:** Complete and verified (`13/13` Django tests passing, static QA passed, live HTTP 200).
 
-## Summary of Changes (v57)
-- **`airport/static/css/style.css` (`?v=57` in `base.html`)**:
-  - Restored wide Zurich corridor (`--corridor: 1360px`) and generous board column proportions.
-  - Restored calm, light flight-board typography (`thead th` `13.5px` weight `400` sentence-case, `td` padding `24px 20px`, rows `94px`, times `27px` weight `400`, destinations `23px`/`22px` weight `500`, flight numbers & prices `18px` weight `400`, left-aligned prices).
-  - Stripped gray control-bar background wash and top/bottom borders (`.board-sticky-bar`, `.control-bar-inline`, `.toolbar` sit directly on `#FFFFFF`).
-  - Made click-dropdown triggers (`.dd-trigger`) completely transparent and frameless in rest state (`background: transparent; border: none; box-shadow: none`), with subtle `var(--bg-surface-soft)` (`#F7F7FB`) fill only on `:hover` / `[aria-expanded="true"]`, `#55618C` prefix, `#0A0A82` weight `500` value, `#868FB0` chevron, and clean popover `.dd-panel`.
-  - De-boxed `.sliding-tabs` and `.code-pill` on `#FFFFFF`.
-  - Preserved strict rectangular `.st` status badges (`border-radius: 4px`, WCAG 2.1 AA tokens) and `17px` (`500`) navbar links.
-- **`airport/templates/airport/_hero_board.html`, `departure_list.html`, `flight_list.html`**:
-  - Restored the Hero search pill (`.hero-search-pill` + `.search-popover`) with instant filtering and 300ms debounced server HTMX filtering (`?q=`), zero counters in Hero or control bar.
-  - Moved frameless `Статус:` and `Сортировка:` click-dropdowns cleanly onto the open `#FFFFFF` control bar.
-- **Airline Logos (`_board.html`, `flight_list.html`, `references.html`, `flight_detail.html`, `base.html`)**:
-  - Set `alt=""` and `decoding="async"` on airline logos (`loading="lazy"` removed) with `checkAirlineLogos()` fallback so raw `"Логотип FlyArystan"` alt text never renders in rows.
-- **`references.html`, `search.html`**:
-  - Restored `_quick_search.html` on `/references/` with frameless `.sliding-tabs` and zero counters; removed `.finder-meta` filter counter on `/search/`.
+## Modified Files
+- **`airport/static/css/style.css` (`?v=58` in `base.html`)**:
+  - **`/search/`**: Stripped `.q-search-card` box/shadow and outer `.q-bar` border; unified all `.q-seg` fields to `52px` (`#F7F7FB` rest, `#F0F2FA` hover, `#FFFFFF` + `#1415FA` focus ring, `11px` `#868FB0` label, `14px` `#55618C` regular default vs `#0A0A82` weight `500` when `.has-value`); smooth `180deg` `.q-swap-btn` rotation; `52px` `#0A0A82` submit button.
+  - **`/references/`**: Added `.btn-admin-secondary` (`#FFFFFF` + `1px solid #D9DCE7` + `#0A0A82`), `.ref-toolbar` with underline `.ref-tabs` and `40px` `.ref-search`, stacked full-width `.ref-sections`, and unified 4-column `.ref-table` (`96px` IATA code first in both Airports and Airlines, `28×28` frameless airline logo, clean timezone/meta text without globe icons, chevron shift on hover).
+  - **Navbar Search**: Added GPU-smooth `.nav-search-slot` / `.nav-search-pill` (`46px` → `350px`, `cubic-bezier(0.22, 1, 0.36, 1)` open / `220ms` `cubic-bezier(0.4, 0, 1, 1)` close, staggered inner field fade/slide).
+- **`airport/templates/airport/search.html`**: Added `.has-value` tracking per `.q-seg` on load and changes, rotated swap button state, muted inactive reset button, and `#id_number` placeholder.
+- **`airport/templates/airport/references.html`**: Removed compass badge and bright blue CTA; replaced 2-column `.dir-grid` with full-width `.ref-sections`, underline tabs without counters, and identical IATA-first column layout for Airports and Airlines.
+- **`airport/templates/airport/base.html`**: Bumped `style.css?v=58`, replaced static search button with animated `.nav-search-pill` form submitting to `/search/`, updated Flatpickr empty placeholder to `"Любая дата"`, and included `.ref-carrier-logo img` in `checkAirlineLogos()`.

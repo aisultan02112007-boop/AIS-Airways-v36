@@ -4,44 +4,53 @@
 {% block content %}
 <div class="page-title-row">
   <div class="terminal-sign">
-    <span class="terminal-sign-badge" aria-hidden="true">
-      <i data-lucide="compass" class="terminal-sign-lucide"></i>
-    </span>
     <h1 class="terminal-sign-title">Справочники</h1>
   </div>
   {% if user.role == 'admin' %}
-  <a class="btn primary" href="/admin/airport/" hx-boost="false"><i data-lucide="sliders-horizontal" aria-hidden="true"></i> Редактировать в админке</a>
+  <a class="btn btn-admin-secondary" href="/admin/airport/" hx-boost="false"><i data-lucide="sliders-horizontal" aria-hidden="true"></i> Редактировать в админке</a>
   {% endif %}
 </div>
 
 <div x-data="{ tab: 'all', q: '{{ q|escapejs }}' }">
-  <div class="control-bar control-bar-inline">
-    <div class="control-bar-left">
-      <div class="sliding-tabs" data-sliding-tabs role="tablist" aria-label="Раздел справочника">
-        <span class="sliding-thumb" aria-hidden="true"></span>
-        <button type="button"
-                role="tab"
-                class="sliding-tab"
-                :class="{ active: tab === 'all' }"
-                :aria-selected="tab === 'all'"
-                @click="tab = 'all'; $nextTick(() => { window.updateSlidingThumb($el.closest('[data-sliding-tabs]')); window.BoardFilter.apply(q); })">Все</button>
-        <button type="button"
-                role="tab"
-                class="sliding-tab"
-                :class="{ active: tab === 'airports' }"
-                :aria-selected="tab === 'airports'"
-                @click="tab = 'airports'; $nextTick(() => { window.updateSlidingThumb($el.closest('[data-sliding-tabs]')); window.BoardFilter.apply(q); })">Аэропорты</button>
-        <button type="button"
-                role="tab"
-                class="sliding-tab"
-                :class="{ active: tab === 'airlines' }"
-                :aria-selected="tab === 'airlines'"
-                @click="tab = 'airlines'; $nextTick(() => { window.updateSlidingThumb($el.closest('[data-sliding-tabs]')); window.BoardFilter.apply(q); })">Авиакомпании</button>
-      </div>
+  <div class="ref-toolbar">
+    <div class="ref-tabs" role="tablist" aria-label="Раздел справочника">
+      <button type="button"
+              role="tab"
+              class="ref-tab"
+              :class="{ active: tab === 'all' }"
+              :aria-selected="tab === 'all'"
+              @click="tab = 'all'; $nextTick(() => window.BoardFilter.apply(q))">Все</button>
+      <button type="button"
+              role="tab"
+              class="ref-tab"
+              :class="{ active: tab === 'airports' }"
+              :aria-selected="tab === 'airports'"
+              @click="tab = 'airports'; $nextTick(() => window.BoardFilter.apply(q))">Аэропорты</button>
+      <button type="button"
+              role="tab"
+              class="ref-tab"
+              :class="{ active: tab === 'airlines' }"
+              :aria-selected="tab === 'airlines'"
+              @click="tab = 'airlines'; $nextTick(() => window.BoardFilter.apply(q))">Авиакомпании</button>
     </div>
 
-    <div class="control-bar-right">
-      {% include "airport/_quick_search.html" with label="Поиск по справочникам" %}
+    <div class="ref-search">
+      <i data-lucide="search" aria-hidden="true"></i>
+      <input type="text"
+             data-live-filter
+             x-model="q"
+             @input="window.BoardFilter.apply(q)"
+             placeholder="Код, город или название"
+             aria-label="Поиск по справочникам">
+      <button type="button"
+              class="quick-clear"
+              x-show="q"
+              x-cloak
+              @click="q = ''; window.BoardFilter.apply(''); $el.previousElementSibling.focus()"
+              aria-label="Очистить поиск">
+        <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+      </button>
+      <kbd class="key-hint" x-show="!q" aria-hidden="true">/</kbd>
     </div>
   </div>
 
@@ -49,18 +58,18 @@
     <div class="htmx-progress-track" aria-hidden="true"><div class="htmx-progress-bar"></div></div>
 
     {% if airports or airlines %}
-    <div class="dir-grid" :class="{ 'dir-single': tab !== 'all' }">
+    <div class="ref-sections">
       <section x-show="tab === 'all' || tab === 'airports'" x-transition.opacity.duration.200ms>
-        <div class="section-cap">Аэропорты</div>
+        <h2 class="ref-section-title">Аэропорты</h2>
         {% if airports %}
         <div class="scroll">
-          <table class="plain">
+          <table class="plain ref-table">
             <thead>
               <tr>
-                <th scope="col">Код</th>
-                <th scope="col">Аэропорт и город</th>
-                <th scope="col">Часовой пояс</th>
-                <th scope="col"><span class="sr-only">Рейсы</span></th>
+                <th scope="col" class="col-code">Код</th>
+                <th scope="col">Город и аэропорт</th>
+                <th scope="col" class="col-meta">Часовой пояс</th>
+                <th scope="col" class="col-acts"><span class="sr-only">Рейсы</span></th>
               </tr>
             </thead>
             <tbody data-auto-animate data-filter-body data-colspan="4">
@@ -69,10 +78,13 @@
                   data-row-href="{% url 'search' %}?origin={{ a.pk }}"
                   data-filter-row
                   data-search-text="{{ a.code }} {{ a.city }} {{ a.name }} {{ a.timezone }}">
-                <td><span class="code-pill">{{ a.code }}</span></td>
-                <td><span class="route-city-main">{{ a.city }}</span><span class="route-sub">{{ a.name }}</span></td>
-                <td><span class="tz-pill"><i data-lucide="globe" aria-hidden="true"></i> {{ a.timezone }}</span></td>
-                <td class="acts">
+                <td class="col-code"><span class="ref-code">{{ a.code }}</span></td>
+                <td>
+                  <span class="ref-name">{{ a.city }}</span>
+                  <span class="ref-sub">{{ a.name }}</span>
+                </td>
+                <td class="col-meta"><span class="ref-tz">{{ a.timezone }}</span></td>
+                <td class="acts col-acts">
                   <a class="row-chevron" href="{% url 'search' %}?origin={{ a.pk }}" aria-label="Рейсы из {{ a.city }}">
                     <i data-lucide="chevron-right" class="icon-md" aria-hidden="true"></i>
                   </a>
@@ -93,34 +105,36 @@
       </section>
 
       <section x-show="tab === 'all' || tab === 'airlines'" x-transition.opacity.duration.200ms>
-        <div class="section-cap">Авиакомпании</div>
+        <h2 class="ref-section-title">Авиакомпании</h2>
         {% if airlines %}
         <div class="scroll">
-          <table class="plain">
+          <table class="plain ref-table">
             <thead>
               <tr>
+                <th scope="col" class="col-code">Код</th>
                 <th scope="col">Перевозчик</th>
-                <th scope="col">Код</th>
-                <th scope="col"><span class="sr-only">Рейсы</span></th>
+                <th scope="col" class="col-meta">Маршруты</th>
+                <th scope="col" class="col-acts"><span class="sr-only">Рейсы</span></th>
               </tr>
             </thead>
-            <tbody data-auto-animate data-filter-body data-colspan="3">
+            <tbody data-auto-animate data-filter-body data-colspan="4">
               {% for a in airlines %}
               <tr tabindex="0"
                   data-row-href="{% url 'search' %}?number={{ a.code }}"
                   data-filter-row
                   data-search-text="{{ a.code }} {{ a.name }}">
+                <td class="col-code"><span class="ref-code">{{ a.code }}</span></td>
                 <td>
                   <div class="flight-cell">
-                    <span class="carrier-box">
+                    <span class="ref-carrier-logo">
                       <img src="{% airline_logo_url a.code %}" alt="" decoding="async" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-flex'">
                       <span class="carrier-fallback">{{ a.code }}</span>
                     </span>
-                    <span class="route-city-main">{{ a.name }}</span>
+                    <span class="ref-name">{{ a.name }}</span>
                   </div>
                 </td>
-                <td><span class="code-pill">{{ a.code }}</span></td>
-                <td class="acts">
+                <td class="col-meta"><span class="ref-tz">Регулярные рейсы</span></td>
+                <td class="acts col-acts">
                   <a class="row-chevron" href="{% url 'search' %}?number={{ a.code }}" aria-label="Рейсы {{ a.name }}">
                     <i data-lucide="chevron-right" class="icon-md" aria-hidden="true"></i>
                   </a>
@@ -145,13 +159,7 @@
       <i data-lucide="search-x" class="empty-state-icon" aria-hidden="true"></i>
       <h2 class="empty-state-title">Ничего не найдено</h2>
       <p class="empty-state-desc">Попробуйте изменить параметры поиска или сбросить выбранные фильтры</p>
-      <a class="empty-state-reset"
-         href="{% url 'references' %}"
-         hx-get="{% url 'references' %}"
-         hx-target="#references-results"
-         hx-select="#references-results"
-         hx-swap="outerHTML"
-         hx-push-url="true">Сбросить фильтры</a>
+      <a class="empty-state-reset" href="{% url 'references' %}">Сбросить фильтры</a>
     </div>
     {% endif %}
   </div>

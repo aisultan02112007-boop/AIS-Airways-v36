@@ -14,14 +14,23 @@
       class="q-search-card"
       @change="recalcCount()"
       @input="recalcCount()"
+      @ais:controls-ready.window="recalcCount()"
       x-data="{
         mode: '{% if form.number.value %}number{% else %}route{% endif %}',
         filterCount: 0,
+        swapped: false,
         init() {
+          const num = this.$el.querySelector('#id_number');
+          if (num && !num.placeholder) num.placeholder = 'Например, KC 901';
           this.$nextTick(() => this.recalcCount());
         },
         recalcCount() {
           let n = 0;
+          this.$el.querySelectorAll('.q-seg').forEach(seg => {
+            const field = seg.querySelector('input[name], select[name]');
+            const hasVal = !!(field && field.value && field.value.trim() !== '');
+            seg.classList.toggle('has-value', hasVal);
+          });
           this.$el.querySelectorAll('input[name], select[name]').forEach(el => {
             if (el.type === 'hidden') return;
             if (this.mode === 'route' && el.name === 'number') return;
@@ -44,6 +53,7 @@
           this.recalcCount();
         },
         swapRoute() {
+          this.swapped = !this.swapped;
           const orig = this.$el.querySelector('#id_origin');
           const dest = this.$el.querySelector('#id_destination');
           if (!orig || !dest) return;
@@ -64,7 +74,7 @@
       <button type="button" role="tab" class="q-tab" :class="{ active: mode === 'route' }" @click="switchMode('route')">По маршруту</button>
       <button type="button" role="tab" class="q-tab" :class="{ active: mode === 'number' }" @click="switchMode('number')">По номеру рейса</button>
     </div>
-    <a class="q-reset-link" href="{% url 'search' %}">Сбросить фильтры</a>
+    <a class="q-reset-link" :class="{ 'is-muted': filterCount === 0 }" href="{% url 'search' %}">Сбросить фильтры</a>
   </div>
 
   <div class="q-row">
@@ -78,6 +88,7 @@
       <div class="q-swap-cell" x-show="mode === 'route'">
         <button type="button"
                 class="q-swap-btn"
+                :class="{ 'is-rotated': swapped }"
                 @click.stop="swapRoute()"
                 data-tooltip="Поменять местами"
                 data-side="top"

@@ -22,7 +22,7 @@
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat.cdn.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-<link rel="stylesheet" href="{% static 'css/style.css' %}?v=57">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=58">
 {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}" hx-boost="true" hx-target="#main-content" hx-select="#main-swap" hx-swap="innerHTML">
@@ -114,13 +114,51 @@
           </div>
         </div>
       </div>
-      <a href="{% url 'search' %}"
-         class="nav-pill-btn nav-pill-icon"
-         aria-label="Поиск рейсов"
-         data-tooltip="Поиск рейсов"
-         data-side="bottom">
-        <i data-lucide="search" aria-hidden="true"></i>
-      </a>
+      <div class="nav-search-slot"
+           x-data="{
+             open: false,
+             q: '',
+             openSearch() {
+               this.open = true;
+               this.$nextTick(() => {
+                 setTimeout(() => this.$refs.navSearchInput && this.$refs.navSearchInput.focus(), 140);
+               });
+             },
+             closeSearch() {
+               this.open = false;
+             }
+           }"
+           @click.outside="closeSearch()"
+           @keydown.escape.window="if (open) closeSearch()">
+        <form method="get"
+              action="{% url 'search' %}"
+              class="nav-search-pill"
+              :class="{ 'is-open': open }"
+              @submit="if (!q.trim()) { $event.preventDefault(); window.htmx ? window.htmx.ajax('GET', '{% url 'search' %}', {target:'#main-content', select:'#main-swap', swap:'innerHTML'}) : window.location.assign('{% url 'search' %}'); } closeSearch()">
+          <button type="button"
+                  class="nav-search-trigger"
+                  :aria-expanded="open"
+                  aria-label="Поиск рейсов"
+                  @click="if (!open) { openSearch(); } else if (q.trim()) { $el.closest('form').requestSubmit(); } else { closeSearch(); }">
+            <i data-lucide="search" aria-hidden="true"></i>
+          </button>
+          <div class="nav-search-fields">
+            <input type="text"
+                   name="number"
+                   x-ref="navSearchInput"
+                   x-model="q"
+                   class="nav-search-input"
+                   placeholder="Номер рейса, например KC 901"
+                   aria-label="Поиск по номеру рейса">
+            <button type="button"
+                    class="nav-search-close"
+                    @click="q = ''; closeSearch()"
+                    aria-label="Закрыть поиск">
+              <i data-lucide="x" class="icon-sm" aria-hidden="true"></i>
+            </button>
+          </div>
+        </form>
+      </div>
       <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Открыть меню"><i data-lucide="menu" aria-hidden="true"></i></button>
       {% endif %}
     </div>
@@ -274,12 +312,13 @@
           },
           onReady: function(d, s, inst) {
             if (inst.altInput && !inst.altInput.placeholder) {
-              inst.altInput.placeholder = "любая";
+              inst.altInput.placeholder = "Любая дата";
             }
           }
         });
       });
     }
+    document.dispatchEvent(new CustomEvent("ais:controls-ready"));
   };
 
   // Синхронизация активного пункта меню при SPA-переходах HTMX
@@ -804,7 +843,7 @@
 
   window.checkAirlineLogos = function(root) {
     const scope = root || document;
-    scope.querySelectorAll(".carrier-box img, .sp-logo img").forEach(function(img) {
+    scope.querySelectorAll(".carrier-box img, .sp-logo img, .ref-carrier-logo img").forEach(function(img) {
       if (img.complete && img.naturalWidth === 0) {
         img.style.display = "none";
         if (img.nextElementSibling) {
