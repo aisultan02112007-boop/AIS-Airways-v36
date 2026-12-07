@@ -4,16 +4,33 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Справочная{% endblock %} · AIS Airways</title>
+<script>
+(function(){
+  try {
+    var p = location.pathname;
+    var prev = sessionStorage.getItem("ais_last_path");
+    if (prev === p) {
+      document.documentElement.classList.add("skip-plane-intro");
+    }
+    sessionStorage.setItem("ais_last_path", p);
+  } catch (e) {}
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap&subset=cyrillic,cyrillic-ext,latin" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/basecoat-css@1.3.0/dist/basecoat.cdn.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.7.0/dist/css/tom-select.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
-<link rel="stylesheet" href="{% static 'css/style.css' %}?v=54">
+<link rel="stylesheet" href="{% static 'css/style.css' %}?v=55">
 {% block extra_head %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}" hx-boost="true" hx-target="#main-content" hx-select="#main-swap" hx-swap="innerHTML">
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:clip">
+  <symbol id="ais-logo" viewBox="0 0 348 170" fill="currentColor">
+    <path d="M4 155 C54 118 102 48 134 10 C142 1 153 1 162 11 C182 34 202 64 222 66 C242 68 264 44 286 45 C301 46 312 56 310 66 C304 60 294 60 284 66 C264 78 256 98 264 116 C276 136 308 148 344 152 C320 168 282 172 244 158 C206 144 172 126 128 122 C164 108 206 112 262 134 C232 110 198 78 164 46 C152 35 142 36 132 48 C96 90 54 128 4 155 Z"/>
+  </symbol>
+</svg>
 {% block chrome_top %}
 <div class="top-utility">
   <div class="top-utility-in">
@@ -34,7 +51,7 @@
   <div class="nav-in">
     <a class="brand" href="{% url 'flights' %}">
       <span class="brand-mark" aria-hidden="true">
-        <img class="brand-mark-img" src="{% static 'img/ais_logo.png' %}?v=17" alt="">
+        <svg class="brand-svg" aria-hidden="true"><use href="#ais-logo"/></svg>
       </span>
       <span class="brand-title"><span class="brand-ais">AIS</span><span class="brand-airways">Airways</span></span>
     </a>
@@ -158,7 +175,7 @@
     <div class="footer-bottom">
       <div class="footer-brand-wrap">
         <span class="brand-mark brand-mark-footer" aria-label="AIS Airways">
-          <img class="brand-mark-img" src="{% static 'img/ais_logo.png' %}?v=17" alt="AIS Airways">
+          <svg class="brand-svg" aria-hidden="true"><use href="#ais-logo"/></svg>
         </span>
       </div>
       <span>© 2026 AIS Airways · Справочная служба аэропорта</span>
@@ -387,63 +404,17 @@
       }
     },
 
-    // Живое крейсерское парение в облаках (хорошо заметное глазу, плавное 60fps)
-    startIdle: function(resumeProgress) {
+    // Бесшовное парение передано CSS .plane-float в двухконтейнерной архитектуре без конфликтов трансформаций
+    startIdle: function() {
       if (this.idleTl) { this.idleTl.kill(); this.idleTl = null; }
-      const plane = document.querySelector(".ais-plane-group");
-      if (!plane) return;
-      if (prefersReducedMotion() || !window.gsap) {
-        this.clearInlineStyles(plane.closest("[data-hero-board]") || document);
-        return;
-      }
-      this.ensureTicker();
-      window.gsap.killTweensOf(plane);
-      window.gsap.set(plane, { x: 0, y: 0, rotation: 0, transformOrigin: "50% 50%", force3D: true });
-      // Едва заметная невесомая левитация: длинный 14-секундный цикл, микро-амплитуда, нулевая скорость в крайних точках
-      this.idleTl = window.gsap.timeline({ repeat: -1, defaults: { ease: "sine.inOut", force3D: true } });
-      this.idleTl
-        .to(plane, { y: -2.0, x: 0.6, rotation: -0.22, duration: 4.8 })
-        .to(plane, { y: 1.6, x: -0.5, rotation: 0.16, duration: 5.0 })
-        .to(plane, { y: 0, x: 0, rotation: 0, duration: 4.2 });
-      if (typeof resumeProgress === "number" && resumeProgress > 0 && resumeProgress < 1) {
-        this.idleTl.progress(resumeProgress);
-      }
-      if (document.hidden) {
-        this.idleTl.pause();
-      }
     },
 
-    // Спуск сверху при первом заходе на сайт (плавный заход на глиссаду)
+    // Спуск сверху при первом заходе на сайт выполняется нативным CSS .plane-entrance
     playInitialArrival: function() {
       const hero = document.querySelector("[data-hero-board]");
       if (!hero) return;
       this.killAll(true, document);
-      if (prefersReducedMotion() || !window.gsap) return;
-      this.ensureTicker();
-
-      const planeWrap = hero.querySelector("[data-flip-plane]");
-      const glide = hero.querySelector(".ais-plane-glide");
-
-      if (planeWrap && glide) {
-        window.gsap.set(planeWrap, { x: -72, y: -155, opacity: 0, force3D: true });
-        window.gsap.set(glide, { rotation: 3.5, transformOrigin: "50% 50%", force3D: true });
-
-        this.arrivalTl = window.gsap.timeline({
-          defaults: { force3D: true },
-          onComplete: function() {
-            window.gsap.set(planeWrap, { clearProps: "transform,opacity" });
-            window.gsap.set(glide, { clearProps: "transform" });
-            window.HeroMotion.arrivalTl = null;
-            // Бесшовно переходим в спокойную левитацию только после полной остановки прилёта
-            window.HeroMotion.startIdle(0);
-          }
-        });
-        this.arrivalTl
-          .to(planeWrap, { x: 0, y: 0, opacity: 1, duration: 1.05, ease: "power3.out" }, 0)
-          .to(glide, { rotation: 0, duration: 1.05, ease: "sine.out" }, 0);
-      } else {
-        this.startIdle(0);
-      }
+      document.documentElement.classList.remove("skip-plane-intro");
     },
 
     // Анимация переключения Вылеты <-> Рейсы: 1) взлёт наверх, 2) плавный спуск сверху в открывшейся вкладке
@@ -454,6 +425,7 @@
       this.killAll(true, main);
       if (prefersReducedMotion() || !window.gsap) return;
       this.ensureTicker();
+      document.documentElement.classList.add("skip-plane-intro");
 
       const planeWrap = hero.querySelector("[data-flip-plane]");
       const searchWrap = hero.querySelector("[data-flip-search]");
@@ -810,6 +782,26 @@
     }
   };
 
+  // Наблюдатель сентинела для деликатной тени при фиксации полосы управления
+  let stickyObserver = null;
+  window.initStickySentinels = function() {
+    if (stickyObserver) {
+      stickyObserver.disconnect();
+      stickyObserver = null;
+    }
+    const sentinels = document.querySelectorAll("[data-sticky-sentinel]");
+    if (!sentinels.length || typeof window.IntersectionObserver !== "function") return;
+    stickyObserver = new window.IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        const bar = entry.target.nextElementSibling;
+        if (bar && bar.classList.contains("board-sticky-bar")) {
+          bar.classList.toggle("is-stuck", !entry.isIntersecting);
+        }
+      });
+    }, { threshold: 0 });
+    sentinels.forEach(function(s) { stickyObserver.observe(s); });
+  };
+
   function reinitPageUI() {
     window.syncActiveNav();
     window.initIcons();
@@ -823,6 +815,7 @@
     window.attachBoardAutoAnimate();
     window.initSlidingTabs();
     window.syncStickyBarHeight();
+    window.initStickySentinels();
   }
 
   // Жизненный цикл HTMX (теперь на живом #main-content через innerHTML — события ВСЕГДА срабатывают!)
@@ -904,18 +897,27 @@
       explicitFlightNavClick = false;
 
       if (newHero) {
-        try { sessionStorage.setItem("ais_hero_section", nextTab || ""); } catch (e) {}
+        const curPath = window.location.pathname;
+        let prevPath = "";
+        try {
+          prevPath = sessionStorage.getItem("ais_last_path") || "";
+          sessionStorage.setItem("ais_last_path", curPath);
+          sessionStorage.setItem("ais_hero_section", nextTab || "");
+        } catch (e) {}
         if (prev && prev.tab && nextTab && prev.tab !== nextTab) {
           window.HeroMotion.playTabFlight(prev);
-        } else if (prev && !prev.tab && nextTab) {
+        } else if (prevPath !== curPath && nextTab) {
           window.HeroMotion.playInitialArrival();
         } else {
-          // Пагинация (1/5), сортировка или фильтр внутри той же страницы: самолёт НЕ прилетает заново, а спокойно продолжает парить!
+          // Пагинация, сортировка или фильтр внутри того же пути: без повторного прилёта
+          document.documentElement.classList.add("skip-plane-intro");
           window.HeroMotion.killAll(true, main);
-          window.HeroMotion.startIdle(prev ? prev.idleProgress : 0);
         }
       } else {
-        try { sessionStorage.setItem("ais_hero_section", "other"); } catch (e) {}
+        try {
+          sessionStorage.setItem("ais_last_path", window.location.pathname);
+          sessionStorage.setItem("ais_hero_section", "other");
+        } catch (e) {}
         window.HeroMotion.killAll(false, document);
         window.scrollTo({ top: 0, behavior: "auto" });
       }
@@ -923,6 +925,7 @@
     }
 
     if (target.id !== "board-container" && target.id !== "board-zone-target") return;
+    document.documentElement.classList.add("skip-plane-intro");
     window.initIcons();
     if (window.basecoat && typeof window.basecoat.initAll === "function") {
       window.basecoat.initAll();
@@ -934,6 +937,7 @@
     window.BoardFilter.apply(input ? input.value : "");
     window.attachBoardAutoAnimate();
     window.syncStickyBarHeight();
+    window.initStickySentinels();
 
     if (!prefersReducedMotion() && window.gsap) {
       target.querySelectorAll("tr[data-dep-id]").forEach(function(tr) {
@@ -1067,13 +1071,9 @@
     reinitPageUI();
     const heroEl = document.querySelector("[data-hero-board]");
     const curSection = heroEl ? (heroEl.dataset.heroTab || "") : "other";
-    let prevSection = "";
     try {
-      prevSection = sessionStorage.getItem("ais_hero_section") || "";
       sessionStorage.setItem("ais_hero_section", curSection);
     } catch (e) {}
-    // Прилёт запускается ТОЛЬКО при первом входе или смене главного раздела, а не при смене query-фильтров той же страницы
-    window.HeroMotion.resetAndStart(curSection !== "other" && prevSection !== curSection);
 
     const nav = document.getElementById("site-nav");
     if (nav) {
