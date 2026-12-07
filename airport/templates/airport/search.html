@@ -211,27 +211,27 @@
 </div>
 {% endif %}
 
-<section class="z-band-soft z-band-soft-end" aria-label="Справочная информация" x-data="{ openIdx: -1 }">
+<section class="z-band-soft z-band-soft-end" aria-label="Полезная информация" x-data="{ openIdx: -1 }">
   <div class="z-editorial">
-    <h2 class="z-heading">Справочная информация</h2>
+    <h2 class="z-heading">Полезная информация</h2>
     <div class="z-offset">
-      <p class="z-lead">Здесь собраны правила поиска рейсов, расшифровка статусов табло и порядок выгрузки справок — выберите нужный раздел ниже, чтобы посмотреть детали.</p>
+      <p class="z-lead">Ищите рейсы по городу, дате или номеру — актуальное расписание открывается сразу. Ниже коротко о том, как устроены поиск, статусы и справки.</p>
       <div class="z-acc-stack">
         <div class="z-acc-item" :class="{ 'is-open': openIdx === 0 }">
           <button type="button"
                   class="z-acc-btn"
                   :aria-expanded="openIdx === 0"
                   @click="openIdx = (openIdx === 0 ? -1 : 0)">
-            <span>Как работает поиск по номеру рейса и маршруту</span>
+            <span>Поиск по маршруту и номеру</span>
             <i data-lucide="chevron-down" class="z-acc-chev" :class="{ 'is-open': openIdx === 0 }" aria-hidden="true"></i>
           </button>
           <div class="z-acc-collapse" :class="{ 'is-open': openIdx === 0 }">
             <div class="z-acc-inner">
               <div class="z-acc-body">
-                <p>Все выбранные параметры объединяются по строгому условию «И». В режиме «По номеру рейса» допускается частичное совпадение — например, достаточно ввести код авиакомпании KC или первые цифры номера.</p>
+                <p>Можно задать сразу несколько параметров — например, направление, дату и статус рейса. Если ищете по номеру, вводить его целиком не нужно: хватит кода авиакомпании (KC) или нескольких цифр.</p>
                 <a class="z-acc-link" href="{% url 'flights' %}">
                   <i data-lucide="chevron-right" aria-hidden="true"></i>
-                  <span>Открыть расписание рейсов</span>
+                  <span>Открыть расписание</span>
                 </a>
               </div>
             </div>
@@ -243,16 +243,16 @@
                   class="z-acc-btn"
                   :aria-expanded="openIdx === 1"
                   @click="openIdx = (openIdx === 1 ? -1 : 1)">
-            <span>Статусы рейсов и оперативное обновление табло</span>
+            <span>Статусы рейсов</span>
             <i data-lucide="chevron-down" class="z-acc-chev" :class="{ 'is-open': openIdx === 1 }" aria-hidden="true"></i>
           </button>
           <div class="z-acc-collapse" :class="{ 'is-open': openIdx === 1 }">
             <div class="z-acc-inner">
               <div class="z-acc-body">
-                <p>На табло вылетов отображаются актуальные статусы: «По расписанию», «Задержан», «Отменён» и «Вылетел». Вылеты в ближайшие 60 минут автоматически подсвечиваются для диспетчеров и пассажиров.</p>
+                <p>На табло отображается текущее состояние каждого вылета: по расписанию, регистрация, посадка, задержка или отмена. Изменения появляются сразу после обновления данных.</p>
                 <a class="z-acc-link" href="{% url 'departures' %}">
                   <i data-lucide="chevron-right" aria-hidden="true"></i>
-                  <span>Перейти на табло вылетов</span>
+                  <span>Табло вылетов</span>
                 </a>
               </div>
             </div>
@@ -264,16 +264,16 @@
                   class="z-acc-btn"
                   :aria-expanded="openIdx === 2"
                   @click="openIdx = (openIdx === 2 ? -1 : 2)">
-            <span>Местное время аэропортов и выгрузка справки в PDF</span>
+            <span>Время вылета и справка в PDF</span>
             <i data-lucide="chevron-down" class="z-acc-chev" :class="{ 'is-open': openIdx === 2 }" aria-hidden="true"></i>
           </button>
           <div class="z-acc-collapse" :class="{ 'is-open': openIdx === 2 }">
             <div class="z-acc-inner">
               <div class="z-acc-body">
-                <p>Время отправления всегда приводится по часовому поясу аэропорта вылета (IANA). По результатам любого фильтра можно сформировать официальную печатную справку в формате PDF объёмом до 1 000 записей.</p>
+                <p>Время на сайте всегда указано местное — по часовому поясу аэропорта вылета. Нужный рейс или результаты поиска можно сохранить в PDF.</p>
                 <a class="z-acc-link" href="{% url 'references' %}">
                   <i data-lucide="chevron-right" aria-hidden="true"></i>
-                  <span>Справочник аэропортов и перевозчиков</span>
+                  <span>Аэропорты и авиакомпании</span>
                 </a>
               </div>
             </div>
@@ -282,24 +282,24 @@
       </div>
 
       <div class="z-meta-card z-meta-card-gap">
-        <h3 class="z-meta-title">Справочная служба AIS Airways</h3>
-        <p class="z-meta-sub">Ключевые стандарты отображения расписания, тарифов и выгрузки документов.</p>
+        <h3 class="z-meta-title">Справочная AIS Airways</h3>
+        <p class="z-meta-sub">Основные детали по расписанию и отображению рейсов.</p>
         <div class="z-meta-list">
           <div class="z-meta-row">
             <span class="z-meta-key"><i data-lucide="clock" aria-hidden="true"></i> Время вылета</span>
-            <span class="z-meta-val">Местное (IANA)</span>
+            <span class="z-meta-val">Местное время аэропорта</span>
           </div>
           <div class="z-meta-row">
             <span class="z-meta-key"><i data-lucide="banknote" aria-hidden="true"></i> Валюта тарифов</span>
-            <span class="z-meta-val">KZT (₸)</span>
+            <span class="z-meta-val">Тенге (₸)</span>
           </div>
           <div class="z-meta-row">
-            <span class="z-meta-key"><i data-lucide="file-text" aria-hidden="true"></i> Выгрузка справки PDF</span>
-            <span class="z-meta-val">До 1 000 записей</span>
+            <span class="z-meta-key"><i data-lucide="file-text" aria-hidden="true"></i> Выгрузка данных</span>
+            <span class="z-meta-val">Справка в PDF</span>
           </div>
           <div class="z-meta-row">
-            <span class="z-meta-key"><i data-lucide="refresh-cw" aria-hidden="true"></i> Автообновление табло</span>
-            <span class="z-meta-val">Каждые 30 секунд</span>
+            <span class="z-meta-key"><i data-lucide="refresh-cw" aria-hidden="true"></i> Обновление табло</span>
+            <span class="z-meta-val">Автоматически</span>
           </div>
         </div>
       </div>

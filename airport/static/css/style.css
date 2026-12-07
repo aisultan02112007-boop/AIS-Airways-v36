@@ -9,8 +9,9 @@
   --bg-control-wash:linear-gradient(180deg, rgba(10, 10, 130, 0.05) 0%, #FFFFFF 100%);
   --bg-accent-tint:rgba(20, 21, 250, 0.07);
 
-  /* 2. Типографика и акценты (30% глубокий индиго и холодные нейтральные / 10% бренд-акцент) */
+  /* 2. Типографика и акценты (30% глубокий индиго и графит для чтения / 10% бренд-акцент) */
   --text-primary:#0A0A82;
+  --text-body:#141624;
   --text-input:#141432;
   --text-secondary:#55618C;
   --accent-brand:#1415FA;
@@ -159,7 +160,7 @@ a:focus-visible,button:focus-visible,.btn:focus-visible,.nav-links a:focus-visib
 
 h1{font-size:44px;line-height:1.15;margin:0;font-weight:600;letter-spacing:-0.02em;color:var(--text-primary)}
 h2{font-size:18px;margin:28px 0 12px;font-weight:700;color:var(--text-primary);letter-spacing:-0.02em}
-.sub{color:var(--text-secondary);margin:6px 0 0;font-size:15px}
+.sub{color:var(--text-body);margin:6px 0 0;font-size:15.5px;line-height:1.5}
 
 /* Чистый фон оверлеев через семантический токен */
 .dropdown-menu [data-popover],
@@ -945,7 +946,7 @@ td small,.carrier-name{display:block;color:var(--text-secondary);font-size:13.5p
 .empty-state{padding:64px 20px;text-align:center;background:var(--bg-canvas)}
 .empty-state-icon{width:32px;height:32px;color:var(--border-control);margin:0 auto 12px;display:block}
 .empty-state-title{margin:0;font-size:16px;font-weight:600;color:var(--text-primary)}
-.empty-state-desc{margin:4px 0 0;font-size:14px;color:var(--text-secondary)}
+.empty-state-desc{margin:4px 0 0;font-size:14.5px;color:var(--text-body)}
 .empty-state-reset{
   display:inline-flex;align-items:center;justify-content:center;
   margin-top:20px;height:38px;padding:0 16px;border-radius:8px;
@@ -1164,18 +1165,18 @@ span.flatpickr-weekday{font-weight:600;color:var(--text-secondary);font-size:12p
 }
 .z-band-soft-end{margin-bottom:-68px}
 .z-heading{
-  margin:0;font-size:32px;line-height:1.18;font-weight:400;
+  margin:0;font-size:34px;line-height:1.16;font-weight:400;
   letter-spacing:-0.02em;color:var(--text-primary);
 }
 .z-heading + .z-offset{margin-top:24px}
 .z-lead{
-  margin:20px 0 40px;max-width:660px;font-size:15px;line-height:1.6;font-weight:400;
-  color:var(--text-secondary);
+  margin:20px 0 36px;max-width:660px;font-size:16.5px;line-height:1.55;font-weight:400;
+  color:var(--text-body);
 }
-.z-prose{font-size:15.5px;line-height:1.65;color:var(--text-secondary);margin:0}
+.z-prose{font-size:16px;line-height:1.65;color:var(--text-body);margin:0}
 .z-list{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
 .z-list li{
-  position:relative;padding-left:18px;font-size:15px;line-height:1.6;color:var(--text-secondary);
+  position:relative;padding-left:18px;font-size:15.5px;line-height:1.6;color:var(--text-body);
 }
 .z-list li::before{
   content:"";position:absolute;left:0;top:10px;width:5px;height:5px;border-radius:50%;
@@ -1183,7 +1184,7 @@ span.flatpickr-weekday{font-weight:600;color:var(--text-secondary);font-size:12p
 }
 
 /* Блок Б: Точные пропорции и плавное раскрытие аккордеонов Flughafen Zürich (4px углы, #FFFFFF без рамок) */
-.z-acc-stack{display:flex;flex-direction:column;gap:12px}
+.z-acc-stack{display:flex;flex-direction:column;gap:10px}
 .z-acc-item{
   background:var(--bg-canvas);border:0;border-radius:4px;
   box-shadow:0 4px 20px rgba(10, 10, 130, 0.04), 0 1px 3px rgba(10, 10, 130, 0.02);
@@ -1193,14 +1194,16 @@ span.flatpickr-weekday{font-weight:600;color:var(--text-secondary);font-size:12p
   box-shadow:0 8px 26px rgba(10, 10, 130, 0.07), 0 2px 6px rgba(10, 10, 130, 0.03);
 }
 .z-acc-btn{
-  display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;min-height:80px;height:auto;
-  padding:24px 32px;border:0;border-radius:4px;background:transparent;
-  font-family:var(--font-sans);font-size:18px;font-weight:600;line-height:1.35;text-align:left;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;width:100%;min-height:84px;height:auto;
+  padding:28px 36px;border:0;border-radius:4px;background:transparent;
+  font-family:var(--font-sans);font-size:19px;font-weight:700;letter-spacing:-0.015em;line-height:1.32;text-align:left;
   color:var(--text-primary);cursor:pointer;transition:color var(--dur-3) var(--ease);
 }
 .z-acc-btn:hover{background:transparent;color:var(--accent-brand)}
+.z-acc-chev,
+.z-acc-chev *{stroke-width:2.2 !important}
 .z-acc-chev{
-  width:20px;height:20px;stroke-width:1.75;color:var(--text-primary);flex-shrink:0;
+  width:20px;height:20px;color:var(--text-primary);flex-shrink:0;
   transition:transform 340ms cubic-bezier(0.22, 1, 0.36, 1),color var(--dur-3) var(--ease);
 }
 .z-acc-chev.is-open{transform:rotate(180deg);color:var(--accent-brand)}
@@ -1211,7 +1214,7 @@ span.flatpickr-weekday{font-weight:600;color:var(--text-secondary);font-size:12p
 .z-acc-collapse.is-open{grid-template-rows:1fr}
 .z-acc-inner{min-height:0;overflow:hidden}
 .z-acc-body{
-  padding:4px 32px 32px;font-size:15.5px;line-height:1.65;color:var(--text-secondary);
+  padding:2px 36px 34px;font-size:16px;line-height:1.6;color:var(--text-body);
   opacity:0;transform:translateY(-6px);
   transition:opacity 180ms ease,transform 220ms cubic-bezier(0.4, 0, 1, 1);
 }
@@ -1231,20 +1234,20 @@ span.flatpickr-weekday{font-weight:600;color:var(--text-secondary);font-size:12p
 @media (min-width:1024px){
   .z-band{padding:64px 0}
   .z-heading{font-size:36px}
-  .z-lead{font-size:16px}
-  .z-acc-btn{padding:28px 40px}
-  .z-acc-body{padding:8px 40px 40px;font-size:16px}
-  .z-meta-card{padding:32px 40px}
+  .z-lead{font-size:17px}
+  .z-acc-btn{padding:28px 36px;font-size:20px}
+  .z-acc-body{padding:4px 36px 36px;font-size:16px}
+  .z-meta-card{padding:32px 36px}
 }
 
 /* Блок В: Структурированная карточка метаданных и справки */
 .z-meta-card{
-  background:var(--bg-canvas);border:0;border-radius:4px;padding:28px 32px;
+  background:var(--bg-canvas);border:0;border-radius:4px;padding:28px 36px;
   box-shadow:0 4px 20px rgba(10, 10, 130, 0.04), 0 1px 3px rgba(10, 10, 130, 0.02);
 }
 .z-meta-card-gap{margin-top:32px}
-.z-meta-title{margin:0;font-size:18px;font-weight:500;line-height:1.3;color:var(--text-primary);letter-spacing:-0.015em}
-.z-meta-sub{margin:6px 0 0;font-size:14px;line-height:1.5;color:var(--text-secondary)}
+.z-meta-title{margin:0;font-size:18px;font-weight:600;line-height:1.3;color:var(--text-primary);letter-spacing:-0.015em}
+.z-meta-sub{margin:6px 0 0;font-size:15px;line-height:1.5;color:var(--text-body)}
 .z-meta-list{margin-top:20px}
 .z-meta-row{
   display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 20px;
@@ -1270,7 +1273,7 @@ span.flatpickr-weekday{font-weight:600;color:var(--text-secondary);font-size:12p
   font-variant-numeric:lining-nums tabular-nums;font-feature-settings:"ss04" 1;font-variant-ligatures:no-common-ligatures;
 }
 .z-detail-route{
-  margin:6px 0 0;font-size:16px;font-weight:400;color:var(--text-secondary);
+  margin:6px 0 0;font-size:16px;font-weight:400;color:var(--text-body);
 }
 .z-detail-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .z-stops-block{margin-top:28px;padding-top:22px;border-top:1px solid var(--border-row)}
@@ -1478,7 +1481,7 @@ dialog.dialog{border:1px solid var(--border-subtle);border-radius:14px;padding:0
 dialog.dialog::backdrop{background:hsl(var(--shadow-color) / 0.45)}
 dialog.dialog .dialog-inner{padding:24px;position:relative}
 dialog.dialog header h2{margin:0 0 8px;font-size:18px;color:var(--text-primary)}
-dialog.dialog header p{margin:0;font-size:14.5px;color:var(--text-secondary);line-height:1.5}
+dialog.dialog header p{margin:0;font-size:15px;color:var(--text-body);line-height:1.5}
 dialog.dialog footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
 dialog.dialog .dialog-close{position:absolute;top:14px;right:14px;width:32px;height:32px;padding:0;border-radius:999px;background:transparent;border:1px solid transparent;color:var(--text-secondary)}
 dialog.dialog .dialog-close:hover{background:var(--bg-surface-soft);color:var(--text-primary);border-color:var(--border-subtle)}
@@ -1570,10 +1573,10 @@ dialog.dialog .dialog-close:hover{background:var(--bg-surface-soft);color:var(--
   .ref-table .col-meta{width:auto}
   .rd-table{table-layout:auto}
   .z-band-soft{padding:44px 16px 56px}
-  .z-heading{font-size:26px}
-  .z-lead{margin:16px 0 28px;font-size:15px}
-  .z-acc-btn{min-height:70px;padding:20px 22px;font-size:16.5px}
-  .z-acc-body{padding:4px 22px 24px;font-size:15px}
+  .z-heading{font-size:28px}
+  .z-lead{margin:16px 0 28px;font-size:15.5px}
+  .z-acc-btn{min-height:74px;padding:22px 24px;font-size:17.5px}
+  .z-acc-body{padding:2px 24px 24px;font-size:15.5px}
   .z-meta-card{padding:22px 22px}
   .z-detail-num{font-size:26px}
   .form-section{padding:20px 16px}

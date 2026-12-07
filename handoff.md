@@ -1,12 +1,15 @@
-# Handoff — v62 Zurich Accordion Proportions & Smooth Downward Motion
+# Handoff — v63 High-Contrast #141624 Typography & Airline Copywriting
 
 **Status:** Complete and verified (`13/13` Django tests passing, static & render QA passed).
 
 ## Modified Files
-- **`airport/static/css/style.css` (`?v=61` in `base.html`)**:
-  - Updated `.z-band-soft` padding (`64px 32px 80px`), `.z-heading` (`32px`/`36px`, `font-weight: 400`, `-0.02em`), added `.z-lead` (`margin: 20px 0 40px`, `max-width: 660px`, `15px`/`16px`).
-  - Refined `.z-acc-item` to strict Swiss `4px` corners with `#FFFFFF` over `#F7F7FB` and layered indigo shadow (`0 4px 20px rgba(10, 10, 130, 0.04)` / hover `0 8px 26px rgba(10, 10, 130, 0.07)`), `12px` stack gap, spacious `.z-acc-btn` (`min-height: 80px`, `18px` `600`), generous `.z-acc-body` padding (`8px 40px 40px` desktop), and smooth downward CSS Grid-row + opacity/translateY reveal (`340ms cubic-bezier(0.22, 1, 0.36, 1)`).
-  - Deduplicated `.nav-search-slot` rule so only the top-level desktop+responsive rule remains.
+- **`airport/static/css/style.css` (`?v=62` in `base.html`)**:
+  - Added `--text-body: #141624` for high-contrast reading text across `.sub`, `.empty-state-desc`, `.z-lead`, `.z-prose`, `.z-list li`, `.z-acc-body`, `.z-meta-sub`, `.z-detail-route`, and `dialog.dialog header p` (reserving `#55618C` for metadata and column labels).
+  - Updated Zurich accordion & section typography: `.z-heading` (`34px`/`36px`, `font-weight: 400`), `.z-lead` (`16.5px`/`17px`), `.z-acc-stack` (`gap: 10px`), `.z-acc-btn` (`min-height: 84px`, `28px 36px` padding, `19px`/`20px` `font-weight: 700` `-0.015em`), `.z-acc-chev` (`stroke-width: 2.2 !important`), and `.z-acc-body` (`16px`, `line-height: 1.6`).
+- **`airport/templates/airport/base.html`**:
+  - Switched Inter Google Fonts stylesheet to `https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap` and bumped `style.css?v=62`.
+  - Replaced technical footer copy with clean airline copy (`Информация`).
 - **`airport/templates/airport/search.html`**:
-  - Changed accordion initial state to closed (`openIdx: -1`).
-  - Added offset introductory paragraph `.z-lead` below `.z-heading` and `.is-open` state binding on `.z-acc-item`.
+  - Rewrote «Полезная информация» heading, intro paragraph, 3 accordions, and «Справочная AIS Airways» metadata card in plain, crisp airline language (`Местное время аэропорта`, `Тенге (₸)`, `Справка в PDF`, `Автоматически`).
+- **`airport/templates/airport/flight_detail.html`, `references.html`, `flight_form.html`, `departure_form.html`**:
+  - Simplified labels and helper descriptions to natural airline wording.

@@ -35,32 +35,32 @@
   </header>
 </div>
 
-<section class="z-band-soft" aria-label="Параметры маршрута">
+<section class="z-band-soft" aria-label="О рейсе">
   <div class="z-editorial">
-    <h2 class="z-heading">Параметры маршрута</h2>
+    <h2 class="z-heading">О рейсе</h2>
     <div class="z-offset">
       <div class="z-meta-card">
         <h3 class="z-meta-title">{{ flight.origin.code }} → {{ flight.destination.code }}</h3>
         <p class="z-meta-sub">{{ flight.origin.name }} — {{ flight.destination.name }}</p>
         <div class="z-meta-list">
           <div class="z-meta-row">
-            <span class="z-meta-key"><i data-lucide="clock" aria-hidden="true"></i> Вылет (местное время)</span>
-            <span class="z-meta-val">{{ flight.local_time|time:"H:i" }}</span>
+            <span class="z-meta-key"><i data-lucide="clock" aria-hidden="true"></i> Время вылета</span>
+            <span class="z-meta-val">{{ flight.local_time|time:"H:i" }} (местное)</span>
           </div>
           <div class="z-meta-row">
-            <span class="z-meta-key"><i data-lucide="calendar" aria-hidden="true"></i> Дни выполнения</span>
+            <span class="z-meta-key"><i data-lucide="calendar" aria-hidden="true"></i> Дни вылета</span>
             <span class="wd wd-inline">{% for name, on in flight.weekday_flags %}<i{% if on %} class="on"{% endif %}>{{ name }}</i>{% endfor %}</span>
           </div>
           <div class="z-meta-row">
-            <span class="z-meta-key"><i data-lucide="globe" aria-hidden="true"></i> Часовой пояс отправления</span>
+            <span class="z-meta-key"><i data-lucide="globe" aria-hidden="true"></i> Часовой пояс</span>
             <span class="z-meta-val">{{ flight.origin.timezone }}</span>
           </div>
           <div class="z-meta-row">
-            <span class="z-meta-key"><i data-lucide="plane" aria-hidden="true"></i> Перевозчик</span>
+            <span class="z-meta-key"><i data-lucide="plane" aria-hidden="true"></i> Авиакомпания</span>
             <span class="z-meta-val">{{ flight.airline.name }} ({{ flight.airline.code }})</span>
           </div>
           <div class="z-meta-row">
-            <span class="z-meta-key"><i data-lucide="map-pin" aria-hidden="true"></i> Тип рейса</span>
+            <span class="z-meta-key"><i data-lucide="map-pin" aria-hidden="true"></i> Маршрут</span>
             <span class="z-meta-val">{% if stops %}С посадками ({{ stops|length }}){% else %}Прямой рейс{% endif %}</span>
           </div>
         </div>
